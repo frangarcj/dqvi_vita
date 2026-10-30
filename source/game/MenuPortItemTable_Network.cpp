@@ -19,7 +19,7 @@ void AppendUtf8(std::string& s, uint32_t c) {
 
 MenuPortItem* MenuPortItemTable::Make_NetworkRoot(short port, short type) {
   MenuPortItem* menuPortItem = new MenuPortItem(port, type);
-  MenuParts* menuParts = MenuParts::CreateBuildFrameParts(291 + type, 6, 0.f, 0.f, -2.f);
+  MenuParts* menuParts = MenuParts::CreateBuildFrameParts(311 + type, 6, 0.f, 0.f, -2.f);
   menuParts->AddTextMesh(Vector3(117.5f, 4.f, (type != 0) ? 224.f : 336.f), 9.5f, TextAlignment::Center, TextAnchor::MiddleCenter);
   short framePartsNo = menuPortItem->AddParts(menuParts);
   menuPortItem->SetTableForItemParam(4, 0, framePartsNo, 1);
@@ -35,7 +35,7 @@ MenuPortItem* MenuPortItemTable::Make_NetworkRoot(short port, short type) {
 MenuPortItem* MenuPortItemTable::Make_NetworkPLST(short port, short type) {
   const std::vector<PRESENT_CODE>& plist = PresentList();
   MenuPortItem* menuPortItem = new MenuPortItem(port, type);
-  MenuParts* menuParts = MenuParts::CreateBuildFrameParts(293, 6, 0.f, 0.f, -2.f);
+  MenuParts* menuParts = MenuParts::CreateBuildFrameParts(313, 6, 0.f, 0.f, -2.f);
   auto texts = std::make_shared<std::array<TextMesh*, 6>>();            // texts[page row][field]
   int pmax = (int)plist.size() / 2;
   if ((plist.size() & 1) == 0) pmax--;
@@ -86,17 +86,17 @@ MenuPortItem* MenuPortItemTable::Make_NetworkPLST(short port, short type) {
 
 MenuPortItem* MenuPortItemTable::Make_NetworkCODE(short port, short type) {
   MenuPortItem* menuPortItem = new MenuPortItem(port, type);
-  MenuParts* menuParts = MenuParts::CreateBuildFrameParts(295, 4, 0.f, 0.f, 120.f);
+  MenuParts* menuParts = MenuParts::CreateBuildFrameParts(315, 4, 0.f, 0.f, 120.f);
   short num = 0;
   std::string text;
   for (char c : InputCode()) {
     int num2 = c;
-    if (num == 4) { text += "\t-\t"; num = 0; }
-    else if (!text.empty()) text += "\t\t";
+    if (num == 4) { text += "-"; num = 0; }
+    else if (!text.empty()) text += " ";
     AppendUtf8(text, (uint32_t)(num2 - 32 + 65280));        // full-width form of the ASCII char
     num++;
   }
-  TextMesh* component = menuParts->AddTextMesh(Vector3(-3.f, 4.f, 0.f), 8.5f, TextAlignment::Center, TextAnchor::MiddleCenter)->GetComponent<TextMesh>();
+  TextMesh* component = menuParts->AddTextMesh(Vector3(-3.f, 4.f, 0.f), 7.5f, TextAlignment::Center, TextAnchor::MiddleCenter)->GetComponent<TextMesh>();
   component->text = text;
   component->tabSize = 1.f;
   menuPortItem->AddParts(menuParts);
@@ -105,7 +105,7 @@ MenuPortItem* MenuPortItemTable::Make_NetworkCODE(short port, short type) {
 
 MenuPortItem* MenuPortItemTable::Make_NetworkITEM(short port, short type) {
   MenuPortItem* menuPortItem = new MenuPortItem(port, type);
-  MenuParts* menuParts = MenuParts::CreateBuildFrameParts(294, 1, 0.f, 0.f, 0.f);
+  MenuParts* menuParts = MenuParts::CreateBuildFrameParts(314, 1, 0.f, 0.f, 0.f);
   menuParts->AddTextMesh(1, 0.f, 4.f, -132.5f, 9.5f, TextAlignment::Center, TextAnchor::MiddleCenter);
   menuParts->AddTextMesh(1, 0.f, 4.f, -160.f, 9.5f, TextAlignment::Center, TextAnchor::UpperCenter, 1.5f);
   short partsNo = menuPortItem->AddParts(menuParts);

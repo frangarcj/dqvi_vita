@@ -14,12 +14,14 @@ MenuPortItem* MenuPortItemTable::Make_License(short port, short type) {
   TextAsset* textAsset = Resources::Load<TextAsset>("Menu/License_list_A");
   std::string text = textAsset ? textAsset->text() : std::string();
   int num2 = 0, num3 = 0, num4 = 0;
-  float num5 = 0.f, num6 = 4.525f;
-  switch (GetLangages::m_langagesNumber) {
-    case 1: num5 = 13.912499f; num6 *= 1.05f; break;
-    case 2: num5 = 11.6375f; num6 *= 0.875f; break;
-    case 3:
-    case 4: num5 = 13.3f; break;
+  float num5 = 13.3f, num6 = 4.525f;
+  if (GetLangages::m_langagesNumber != 0) {
+    switch (GetLangages::m_langagesNumber) {
+      case 1: num5 = 13.912499f; num6 *= 1.05f; break;
+      case 2: num5 = 11.6375f; num6 *= 0.875f; break;
+      case 3:
+      case 4: num5 = 13.3f; break;
+    }
   }
   if (textAsset) Resources::UnloadAsset(textAsset);
   for (char c : text) {
@@ -29,7 +31,6 @@ MenuPortItem* MenuPortItemTable::Make_License(short port, short type) {
       if (num2 == 244) num4 = num3;
     }
   }
-  Debug::Log("license lines %d", num2);
   menuParts2->Build(8, 8, 2.f, 0.f, -2.f);
   licenseNobu->Build(8, Vector3(-6.75f, 4.f, 6.25f), menuParts->transform());
   licenseNobu->transform()->localScale = Vector3(0.8f, 1.f, 1.f);

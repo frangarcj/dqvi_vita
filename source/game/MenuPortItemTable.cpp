@@ -8,7 +8,7 @@
 short MenuPortItemTable::s_yesNoPort = 0;
 
 // the native screen id (MenuPort::Open type) indexes this table; ids that share a function differ by their offset from the first occurrence (the `type` argument)
-static const MenuPortItemTable::Make_FUNC makeFuncList[102] = {
+static const MenuPortItemTable::Make_FUNC makeFuncList[114] = {
   MenuPortItemTable::Make_Debug, // 0
   MenuPortItemTable::Make_YesNo,
   MenuPortItemTable::Make_Money,
@@ -90,35 +90,47 @@ static const MenuPortItemTable::Make_FUNC makeFuncList[102] = {
   MenuPortItemTable::Make_NetworkCODE,
   MenuPortItemTable::Make_NetworkITEM,
   MenuPortItemTable::Make_License, // 80
-  MenuPortItemTable::Make_MonG_Root,
   MenuPortItemTable::Make_MonG_Button,
-  MenuPortItemTable::Make_MonsG_Name,
+  MenuPortItemTable::Make_MonG_Button,
   MenuPortItemTable::Make_MonsG_MessageUpChar,
   MenuPortItemTable::Make_LuidaRoot,
-  MenuPortItemTable::Make_SugorokuRoot,
-  MenuPortItemTable::Make_Sugoroku_Arrow,
-  MenuPortItemTable::Make_Sugoroku_Dice,
-  MenuPortItemTable::Make_Sugoroku_Timer,
-  MenuPortItemTable::Make_Sugoroku_Shop, // 90
-  MenuPortItemTable::Make_SugorokuDrop,
+  MenuPortItemTable::Make_ChangeName_Root,
+  MenuPortItemTable::Make_ChangeName_Select,
   MenuPortItemTable::Make_ScopeBack,
   MenuPortItemTable::Make_SlimeTouch_Root,
   MenuPortItemTable::Make_SlimeTouch_Score,
-  MenuPortItemTable::Make_SlimeRace_BetA,
+  MenuPortItemTable::Make_SlimeRace_BetA, // 90
   MenuPortItemTable::Make_SlimeRace_BetB,
   MenuPortItemTable::Make_SlimeRace_Coin,
   MenuPortItemTable::Make_SlimeRace_MoneyCoin,
   MenuPortItemTable::Make_SlimeRace_Entry,
-  MenuPortItemTable::Make_SlimeRace_Result, // 100
-  MenuPortItemTable::Make_SlimeRace_BetC,
+  MenuPortItemTable::Make_SlimeRace_Result,
+  MenuPortItemTable::Make_MenuSelectA,
+  MenuPortItemTable::Make_MenuSelectB,
+  MenuPortItemTable::Make_Status_Detail,
+  MenuPortItemTable::Make_Status_Detail,
+  MenuPortItemTable::Make_Status_Detail, // 100
+  MenuPortItemTable::Make_DamaRoot,
+  MenuPortItemTable::Make_DamaList,
+  MenuPortItemTable::Make_CurlingRoot,
+  MenuPortItemTable::Make_CurlingSelect,
+  MenuPortItemTable::Make_CurlingScore,
+  MenuPortItemTable::Make_CurlingScore,
+  MenuPortItemTable::Make_BlackSmithItemList,
+  MenuPortItemTable::Make_ContestRoot,
+  MenuPortItemTable::Make_BattleSlime_Complete,
+  MenuPortItemTable::Make_BattleSlime_List, // 110
+  MenuPortItemTable::Make_BattleSlime_Select,
+  MenuPortItemTable::Make_ShopPicture,
+  MenuPortItemTable::Make_TargetCharaList2,
 };
 
 MenuPortItem* MenuPortItemTable::CreateMenuPortItem(short port, short type) {
-  if (102 <= type || type < 0) {
+  if (114 <= type || type < 0) {
     Debug::Log("No Menu Type : %d", (int)type);
     type = 0;
   }
-  int first = (int)(std::find(makeFuncList, makeFuncList + 102, makeFuncList[type]) - makeFuncList);
+  int first = (int)(std::find(makeFuncList, makeFuncList + 114, makeFuncList[type]) - makeFuncList);
   l_info("MenuPortItemTable: port %d screen id %d -> table slot %d (subtype %d)", (int)port, (int)type, first, (int)(type - first));
   return makeFuncList[type](port, (short)(type - first));
 }
@@ -268,7 +280,7 @@ void MenuPortItemTable::Sub_StartMenuButtonLong(MenuPortItem* item, Transform* p
 
 MenuPortItem* MenuPortItemTable::Make_StartMenuFirst(short port, short type) {
   MenuPortItem* menuPortItem = new MenuPortItem(port, type);
-  MenuParts* menuParts = MenuParts::CreateBuildFrameParts(214, 6, 0.f, 0.f, -2.f);
+  MenuParts* menuParts = MenuParts::CreateBuildFrameParts(234, 6, 0.f, 0.f, -2.f);
   menuPortItem->AddParts(menuParts);
   Sub_StartMenuButtonLong(menuPortItem, menuParts->transform(), 0, 317.f);
   return menuPortItem;
@@ -285,19 +297,37 @@ MenuPortItem* MenuPortItemTable::Make_StartMenuSecond(short port, short type) {
   menuParts->AddIcon(4, 0.f, 4.f, 0.f, 21, false, 1.3f);
   menuParts->Build(4, 6, 412.5f, 4.f, 34.f);
   item->AddParts(menuParts);
-  MenuParts* menuParts2 = MenuParts::CreateButton(129.f, 23.5f, 8, 16);
-  menuParts2->Build(4, 7, 66.5f, 4.f, 34.f, frame->transform());
-  menuParts2->AddTextMesh(Vector3(0.f, 4.f, 0.f), 9.5f, TextAlignment::Center, TextAnchor::MiddleCenter);
+  MenuParts* menuParts2;
+  if (GetLangages::m_langagesNumber != 0) {
+    menuParts2 = MenuParts::CreateButton(129.f, 23.5f, 8, 16);
+    menuParts2->Build(4, 7, 66.5f, 4.f, 34.f, frame->transform());
+    menuParts2->AddTextMesh(Vector3(0.f, 4.f, 0.f), 9.5f, TextAlignment::Center, TextAnchor::MiddleCenter);
+  } else {
+    menuParts2 = MenuParts::CreateButton(64.f, 23.5f, 8, 16);
+    menuParts2->Build(4, 7, 99.5f, 4.f, 34.f, frame->transform());
+    menuParts2->AddTextMesh(Vector3(0.f, 4.f, 0.f), 9.5f, TextAlignment::Center, TextAnchor::MiddleCenter);
+  }
   short p2 = item->AddParts(menuParts2);
   item->SetTableForItemParam(5, 0, p2, 1);
-  item->SetTableForCode(0, [item, frame](short code) {
-    if (code == 0) {
-      frame->m_list[0]->m_intChanger(216);
-      item->m_partsList[1]->gameObject->SetActiveRecursively(false);
-    } else {
-      frame->m_list[0]->m_intChanger(218);
-    }
-  });
+  if (GetLangages::m_langagesNumber != 0) {
+    item->SetTableForCode(0, [item, frame](short code) {
+      if (code == 0) {
+        frame->m_list[0]->m_intChanger(236);
+        item->m_partsList[1]->gameObject->SetActiveRecursively(false);
+      } else {
+        frame->m_list[0]->m_intChanger(238);
+      }
+    });
+  } else {
+    item->SetTableForCode(0, [item, frame](short code) {
+      if (code == 0) {
+        frame->m_list[0]->m_intChanger(235);
+        item->m_partsList[1]->gameObject->SetActiveRecursively(false);
+      } else {
+        frame->m_list[0]->m_intChanger(237);
+      }
+    });
+  }
   MenuParts* menuParts3 = MenuParts::CreateButton(82.f, 23.5f, 11, 16);
   menuParts3->Build(4, 6, 62.5f, 4.f, 34.f, frame->transform());
   menuParts3->AddTextMesh(Vector3(0.f, 4.f, 0.f), 9.5f, TextAlignment::Center, TextAnchor::MiddleCenter);
@@ -311,10 +341,14 @@ static void Sub_StartSelectButton(MenuPortItem* item, Transform* parent, short i
   GameObject* go[2];
   p->Build(4, 7, 0.f, 4.f, y, parent);
   go[0] = p->AddTextMesh(Vector3(-205.5f, 4.f, -1.f), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft);
-  switch (GetLangages::m_langagesNumber) {
-    case 1: go[1] = p->AddTextMesh(Vector3(-6.f, 4.f, -1.f), 8.5f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.1f); break;
-    case 2: go[1] = p->AddTextMesh(Vector3(-6.f, 4.f, -1.f), 7.5f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.1f); break;
-    default: go[1] = p->AddTextMesh(Vector3(-14.f, 4.f, -1.f), 7.5f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.1f); break;
+  if (GetLangages::m_langagesNumber != 0) {
+    switch (GetLangages::m_langagesNumber) {
+      case 1: go[1] = p->AddTextMesh(Vector3(-6.f, 4.f, -1.f), 8.5f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.1f); break;
+      case 2: go[1] = p->AddTextMesh(Vector3(-6.f, 4.f, -1.f), 7.5f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.1f); break;
+      default: go[1] = p->AddTextMesh(Vector3(-14.f, 4.f, -1.f), 7.5f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.1f); break;
+    }
+  } else {
+    go[1] = p->AddTextMesh(Vector3(-59.5f, 4.f, -1.f), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.1f);
   }
   short partsNo = item->AddParts(p);
   item->SetTableForItemParam(i, 0, partsNo, 0);
@@ -347,10 +381,14 @@ MenuPortItem* MenuPortItemTable::Make_SaveOverwrite(short port, short type) {
   menuParts->AddSquare(Vector3::zero, 0, true, 420.f, 44.f);
   menuParts->Build(4, 4, 0.f, 0.f, 14.f);
   menuParts->AddTextMesh(Vector3(-205.5f, 4.f, 0.5f), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft);
-  switch (GetLangages::m_langagesNumber) {
-    case 1: menuParts->AddTextMesh(Vector3(-6.f, 4.f, 0.5f), 8.5f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.1f); break;
-    case 2: menuParts->AddTextMesh(Vector3(-6.f, 4.f, 0.5f), 7.5f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.1f); break;
-    default: menuParts->AddTextMesh(Vector3(-14.f, 4.f, 0.5f), 7.5f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.1f); break;
+  if (GetLangages::m_langagesNumber != 0) {
+    switch (GetLangages::m_langagesNumber) {
+      case 1: menuParts->AddTextMesh(Vector3(-6.f, 4.f, 0.5f), 8.5f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.1f); break;
+      case 2: menuParts->AddTextMesh(Vector3(-6.f, 4.f, 0.5f), 7.5f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.1f); break;
+      default: menuParts->AddTextMesh(Vector3(-14.f, 4.f, 0.5f), 7.5f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.1f); break;
+    }
+  } else {
+    menuParts->AddTextMesh(Vector3(-59.5f, 4.f, 0.5f), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.1f);
   }
   menuPortItem->AddParts(menuParts);
   menuPortItem->SetTableForItemParam(0, 0, 0, 1);
@@ -367,20 +405,22 @@ MenuPortItem* MenuPortItemTable::Make_StartMenuSelect(short port, short type) {
   for (short num = 0; num < 3; num++) Sub_StartSelectButton(item, frame->transform(), num, CalcStartButtonYpos((short)(num + 1)));
   Sub_BackButton(item)->transform()->SetParent(frame->transform());
   item->SetTableForCode(3, [item, frame, title](short code) {
-    int prm = 219 + code;
+    int prm = 239 + code;
     frame->m_list[0]->m_intChanger(prm);
     if (code != 2) {
       Vector3 localPosition = item->m_buttonList[0]->transform()->localPosition;
       localPosition.z = 217.f;
       item->m_buttonList[0]->transform()->localPosition = localPosition;
       for (int i = 1; i < 3; i++) item->m_buttonList[i]->gameObject->SetActiveRecursively(true);
-      title->localPosition = Vector3(117.5f, 4.f, 283.f + MenuParts::BIAS_FONT_Y);
+      if (GetLangages::m_langagesNumber != 0) title->localPosition = Vector3(117.5f, 4.f, 283.f + MenuParts::BIAS_FONT_Y);
+      else title->localPosition = Vector3(117.5f, 4.f, 283.f);
     } else {
       Vector3 localPosition2 = item->m_buttonList[0]->transform()->localPosition;
       localPosition2.z = 135.75f;
       item->m_buttonList[0]->transform()->localPosition = localPosition2;
       for (int j = 1; j < 3; j++) item->m_buttonList[j]->gameObject->SetActiveRecursively(false);
-      title->localPosition = Vector3(148.f, 4.f, 226.5f + MenuParts::BIAS_FONT_Y);
+      if (GetLangages::m_langagesNumber != 0) title->localPosition = Vector3(148.f, 4.f, 226.5f + MenuParts::BIAS_FONT_Y);
+      else title->localPosition = Vector3(148.f, 4.f, 226.5f);
     }
   });
   return item;

@@ -75,8 +75,7 @@ public:
 
   class IButton : public IBase {
   public:
-    static constexpr int c_textColorChange = 1, c_reversed = 2;
-    int m_flag = 0;
+    bool m_enableTextColorChange = false;
     IButton(MenuParts* parts, Material* material, Color baseColor);
     explicit IButton(Material* material);
     IButton();
@@ -114,7 +113,7 @@ public:
   static constexpr int ICON_ITEM = 0, ICON_CHAR = 1, ICON_MENU = 3, PARTS_WINDOW0 = 4, ICON_CURSOR = 5, ICON_FONT = 6, PARTS_BUTTON = 7, ICON_TRIANGLE = 8, ICON_BTL_BAR = 9,
                        ICON_ALLOW = 10, ICON_HOPNUM = 11, ICON_ITEM_NUM = 12, ICON_STATUS = 13, ICON_SUGOROKU_ARROW = 14;
   static constexpr int TEXT_COLOR_WHITE = 0, TEXT_COLOR_YELLOW = 1, TEXT_COLOR_RED = 2, TEXT_COLOR_GRAY = 3, TEXT_COLOR_BLACK = 4, TEXT_COLOR_CYAN = 5, TEXT_COLOR_GREEN = 6;
-  static constexpr int BUTTON_STATE_NORMAL = 0, BUTTON_STATE_PUSHED = 1, BUTTON_STATE_UNVISIBLE = 2, BUTTON_STATE_GRAY = 3, BUTTON_STATE_REVERSE = 4, BUTTON_STATE_REVERSE2 = 5, BUTTON_STATE_UNREVERSE = 6;
+  static constexpr int BUTTON_STATE_NORMAL = 0, BUTTON_STATE_PUSHED = 1, BUTTON_STATE_UNVISIBLE = 2, BUTTON_STATE_GRAY = 3, BUTTON_STATE_REVERSE = 4, BUTTON_STATE_REVERSE2 = 5;
 
   // ---- statics ----
   static std::string FONT_NAME;
@@ -142,7 +141,7 @@ public:
   static void SystemInit();
   static void SetRiseupMaterial(Material* m, int partsNo, int no);
   static void SetTextColor(Renderer* a, int color);
-  void SetEnableButtonTextColorChange() { m_button->m_flag |= 1; }
+  void SetEnableButtonTextColorChange() { m_button->m_enableTextColorChange = true; }
   void SetTextColor(int color);
   bool defaultIsHit(Ray& ray);
   void Awake() override;

@@ -4,7 +4,8 @@ Usage: tools/menu_cs2cpp.py Make_ItemList Sub_ItemButton ...   (prints C++ to st
 It only does the mechanical rewrites (types, ->, ::, lambdas, literals, named args); read the result and fix what the compiler complains about
 (GameObject.transform vs Component.transform(), foreach, arrays, out/ref).  See the recipe in game/MenuPortItemTable.hpp."""
 import re, sys
-SRC = '/Users/frangar/Fun/dqvi/work/re/cs_out/Assembly-CSharp/MenuPortItemTable.cs'
+import os
+SRC = os.environ.get('MENU_CS_SRC', '/Users/frangar/Fun/dqvi/work/re/cs_out/Assembly-CSharp/MenuPortItemTable.cs')   # MENU_CS_SRC = the DQ5 C# for 3-way merges (see tools/menu_merge.py)
 STATIC = ['MenuParts','eIndent','Vector3','Vector2','Color','Mathf','MenuMessage','TextAlignment','TextAnchor','FRAME_ENUM','GetLangages','Sound','Global','Time','Screen',
           'Quaternion','MainLoop','TouchPad','Fade','Resources','Object','MenuPortItemTable','HoppingNumber','MeshMaker','Boot','Application','Input','MenuPortItem','MenuPort','Camera','Debug',
           'SceneCamera','Chara','NativeCall','Mesh','Rect','TextureFormat','Shader','Matrix4x4','Bounds','PrimitiveType','Array','Math','Texture2D','UnityEngine']
