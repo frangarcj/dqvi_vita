@@ -1,6 +1,6 @@
 // game/MenuMessage.hpp -- OWNER: WP4a.  Port of MenuMessage.cs: category-2 port, the message window. The window text itself is rasterised by libdq6core
 // (TextCanvas) into the 512x512 GL_ALPHA texture whose GL name we send at creation; every frame MenuPortSystem::LateUpdate -> UnityRenderEvent(1)
-// glTexSubImage2D()s the dirty rows. Here: window frame (FRAME_ENUM 191..194), canvas quad + V-scroll, page-feed cursor, shake, speaker name (EN).
+// glTexSubImage2D()s the dirty rows. Here: window frame (FRAME_ENUM 211..214), canvas quad + V-scroll, page-feed cursor, shake, speaker name (EN).
 #pragma once
 #include "game/MenuParts.hpp"
 #include "game/MenuPort.hpp"

@@ -1,10 +1,11 @@
-// game/Endroll.cpp -- OWNER: WP6. Line-by-line port of Endroll.cs + EndrollPort.cs.
+// game/Endroll.cpp -- OWNER: WP6. Line-by-line port of Endroll.cs + EndrollPort.cs (Dragon Quest VI: Retro6_endroll_{en,ja}_NN resources, no petal cues, scroll 1.55).
 #include "game/Endroll.hpp"
 
 #include <cfloat>
 #include <cstdio>
 #include <cstdlib>
 
+#include "game/GetLangages.hpp"
 #include "game/Global.hpp"
 #include "game/MainLoop.hpp"
 #include "game/MenuParts.hpp"
@@ -12,10 +13,6 @@
 #include "utils/logger.h"
 
 namespace {
-const int anim[62] = { 2, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 2, 0, 2, 1, 0, 1, 0, 1, 0, 0, 1, 1, 2, 0, 1, 0, 0,
-                       1, 0, 2, 1, 2, 0, 1, 2, 0, 1, 0, 0, 1, 0, 1, 0, 2, 1, 2, 2, 0, 0 };
-const int anim_start[6] = { 0, 4, 9, 13, 18, 24 };
-
 // BinaryReader over a TextAsset (little endian)
 struct Reader {
   const std::vector<uint8_t>& b; size_t p = 0;
@@ -23,46 +20,55 @@ struct Reader {
   unsigned short U16() { unsigned short v = p + 1 < b.size() ? (unsigned short)(b[p] | (b[p + 1] << 8)) : 0; p += 2; return v; }
   unsigned U32() { unsigned lo = U16(), hi = U16(); return lo | (hi << 16); }
 };
-char* name2(char* buf, size_t n, const char* base, int idx, const char* ext) { snprintf(buf, n, "endroll/Retro5_endroll_en_%02d%s%s", idx, base, ext); return buf; }
+// Endroll.LoadResource: "endroll/Retro6_endroll_<en|ja>_NN[_N][.bin]"
+std::string LoadName(int _index, int _index2, const char* _ext) {
+  char b[96]; snprintf(b, sizeof(b), "endroll/Retro6_endroll_%s_%02d", GetLangages::m_langagesNumber != 0 ? "en" : "ja", _index + 1);
+  std::string text = b;
+  if (_index2 != 0) text += "_" + std::to_string(_index2);
+  if (_ext) text += _ext;
+  return text;
+}
+Texture2D* LoadTexture(int index, int index2 = 0) { return Resources::Load<Texture2D>(LoadName(index, index2, nullptr)); }
+TextAsset* LoadText(int index, int index2 = 0) { return Resources::Load<TextAsset>(LoadName(index, index2, ".bin")); }
 }  // namespace
 
 void Endroll::Setup(MenuPort* port, int index) {
   m_port = port;
   m_index = index;
-  char path[96];
-  TextAsset* textAsset = Resources::Load<TextAsset>(name2(path, sizeof(path), "", index + 1, ".bin"));
-  if (!textAsset) { l_error("Endroll: %s missing", path); return; }
+  TextAsset* textAsset = LoadText(index);
+  if (!textAsset) { l_error("Endroll: %s missing", LoadName(index, 0, ".bin").c_str()); return; }
   Reader br(textAsset->bytes);
   unsigned short num = br.U16();
   m_width = br.U16();
   m_height = br.U16();
   m_scale = 256.f / (float)(int)m_width;
-  m_counter = m_scale * (float)(int)m_height - POSITIVE_H * 2.f;
+  m_counter = m_scale * (float)(int)m_height - 455.11f;
+  if (m_index == 4) m_counter -= 198.f;
   MeshFilter* meshFilter = gameObject->AddComponent<MeshFilter>();
   Mesh* mesh = meshFilter->mesh();
   MeshRenderer* meshRenderer = gameObject->AddComponent<MeshRenderer>();
   m_material = new Material(MenuParts::l_fontShader);
-  m_texture = Resources::Load<Texture2D>(name2(path, sizeof(path), "", index + 1, ""));
+  m_texture = LoadTexture(index);
+  int num2 = num;
   TextAsset* textAsset2 = nullptr;
   Reader* br2 = nullptr;
-  unsigned short num2 = 0, num3 = 0;
-  if (index == 5) {
-    textAsset2 = Resources::Load<TextAsset>("endroll/Retro5_endroll_en_06_2.bin");
-    m_texture_2 = Resources::Load<Texture2D>("endroll/Retro5_endroll_en_06_2");
+  unsigned short num3 = 0, num4 = 0;
+  if (GetLangages::m_langagesNumber != 0 && index == 4) {
+    textAsset2 = LoadText(index, 2);
+    m_texture_2 = LoadTexture(index, 2);
     m_material_2 = new Material(MenuParts::l_fontShader);
     m_material_2->mainTexture = m_texture_2;
     m_material_2->color = Color::white;
     br2 = new Reader(textAsset2->bytes);
-    num3 += (unsigned short)(br2->U32() & 0xFFFF);
-    num2 += br2->U16();
-    m_counter += m_scale * (float)(int)num2;
+    num4 += (unsigned short)(br2->U32() & 0xFFFF);
+    num3 += br2->U16();
+    m_counter += m_scale * (float)(int)num3;
     m_uol.Adds(m_material_2);
+    num2 += num4;
   }
-  int num4 = num + num3;
-  m_petal.assign(num4, 0.f);
-  std::vector<Vector3> array(num4 << 2);
-  std::vector<Vector2> array2(num4 << 2);
-  std::vector<Color32> array3(num4 << 2);
+  std::vector<Vector3> array(num2 << 2);
+  std::vector<Vector2> array2(num2 << 2);
+  std::vector<Color32> array3(num2 << 2);
   int width = m_texture ? m_texture->width : 1, height = m_texture ? m_texture->height : 1;
   int num5 = m_width >> 1;
   float num7 = 1.f / (float)width, num8 = 1.f / (float)height;
@@ -76,7 +82,6 @@ void Endroll::Setup(MenuPort* port, int index) {
     array2[n + 1] = Vector2((float)(u + w) * num7, (float)(height - v) * num8);
     array2[n + 2] = Vector2((float)(u + w) * num7, (float)(height - (v + h)) * num8);
     array2[n + 3] = Vector2((float)(int)u * num7, (float)(height - (v + h)) * num8);
-    if ((flags & 1) != 0) m_petal[m_nPetal++] = m_scale * (float)(int)y - POSITIVE_H;
     array3[n] = ((flags & 2) == 0) ? Color32(255, 255, 255, 255) : Color32(94, 255, 255, 255);
     array3[n + 1] = array3[n]; array3[n + 2] = array3[n]; array3[n + 3] = array3[n];
   };
@@ -85,8 +90,8 @@ void Endroll::Setup(MenuPort* port, int index) {
     quad(i, f, w, h, x, y, u, v);
   }
   Resources::UnloadAsset(textAsset);
-  if (index == 5) {
-    for (int i = num; i < num4; i++) {
+  if (GetLangages::m_langagesNumber != 0 && index == 4) {
+    for (int i = num; i < num2; i++) {
       unsigned short f = br2->U16(), w = br2->U16(), h = br2->U16(), x = br2->U16();
       unsigned short y = (unsigned short)(br2->U16() + m_height);
       unsigned short u = br2->U16(), v = br2->U16();
@@ -96,18 +101,26 @@ void Endroll::Setup(MenuPort* port, int index) {
     delete br2;
   }
   const int array4[6] = { 0, 1, 2, 0, 2, 3 };
-  std::vector<int> array5(num * 6), array6(num3 * 6);
+  std::vector<int> array5(num * 6), array6;
   for (int i = 0; i < num; i++) for (int j = 0; j < 6; j++) array5[i * 6 + j] = array4[j] + (i << 2);
-  for (int i = 0; i < num3; i++) for (int j = 0; j < 6; j++) array6[i * 6 + j] = array4[j] + ((num + i) << 2);
+  if (GetLangages::m_langagesNumber != 0 && num4 != 0) {
+    array6.assign(num4 * 6, 0);
+    for (int i = 0; i < num4; i++) for (int j = 0; j < 6; j++) array6[i * 6 + j] = array4[j] + ((num + i) << 2);
+  }
   mesh->vertices = array;
   mesh->uv = array2;
   mesh->colors32 = array3;
-  mesh->SetSubMeshCount(2);
-  mesh->SetTriangles(array5, 0);
-  mesh->SetTriangles(array6, 1);
   m_material->mainTexture = m_texture;
   m_material->color = Color::white;
-  meshRenderer->setMaterials(std::vector<Material*>{ m_material, m_material_2 });
+  if (GetLangages::m_langagesNumber != 0) {
+    mesh->SetSubMeshCount(2);
+    mesh->SetTriangles(array5, 0);
+    mesh->SetTriangles(array6, 1);
+    meshRenderer->setMaterials(std::vector<Material*>{ m_material, m_material_2 });
+  } else {
+    mesh->setTriangles(array5);
+    meshRenderer->setMaterial(m_material);
+  }
   gameObject->layer = 11;
   transform()->localScale = Vector3::one * m_scale;
   m_uol.Adds(meshFilter, mesh, meshRenderer, m_material);
@@ -116,25 +129,17 @@ void Endroll::Setup(MenuPort* port, int index) {
 void Endroll::OnDestroy() {
   m_uol.Destroy();
   if (m_texture) { Resources::UnloadAsset(m_texture); m_texture = nullptr; }
-  if (m_texture_2) { Resources::UnloadAsset(m_texture_2); m_texture_2 = nullptr; }
+  if (GetLangages::m_langagesNumber != 0 && m_texture_2) { Resources::UnloadAsset(m_texture_2); m_texture_2 = nullptr; }
 }
 
 void Endroll::internalUpdate() {
   if ((m_exclude & 0xF) != 0 || (Global::Flag & 0x10000) != 0) return;
-  transform()->Translate(0.f, 1.82f, 0.f);
-  m_counter -= 1.82f;
+  transform()->Translate(0.f, 1.55f, 0.f);
+  m_counter -= 1.55f;
   if ((m_exclude & 0x10) == 0 && m_counter <= 0.f) {
     m_port->Send(1);
     m_exclude |= 16;
-  }
-  for (int i = 0; i < m_nPetal; i++) {
-    m_petal[i] -= 1.82f;
-    if (m_petal[i] <= 0.f) {
-      if (anim_start[m_index] + i < 62) m_port->Send(0, (short)anim[anim_start[m_index] + i]);
-      else { short num = (short)(std::rand() % 3); m_port->Send(0, num); }
-      m_petal[i] = FLT_MAX;
-      if (m_index == 5 && i == m_nPetal - 1) { m_port->Send(1); m_exclude |= 2; }
-    }
+    if (m_index == 4) m_exclude |= 1;
   }
 }
 

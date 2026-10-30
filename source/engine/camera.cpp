@@ -213,6 +213,11 @@ static void RenderCamera(Camera* cam) {
     dc.texture = tex ? tex->GetNativeTextureID() : 0;
     dc.tint = it.mat->color;
     dc.brightness = it.mat->HasProperty("_Brightness") ? it.mat->GetFloat("_Brightness") : 0.3f;     // ButtonGray is the only user; shader property default = 0.3
+    if (it.sd->uvgen == backend::UVGEN_PEGASUS) dc.param[0] = it.mat->HasProperty("_Bias") ? it.mat->GetFloat("_Bias") : 0.5f;
+    else if (it.sd->uvgen == backend::UVGEN_IDO) { dc.param[0] = it.mat->GetFloat("_BiasA"); dc.param[1] = it.mat->GetFloat("_BiasB"); }
+    else if (it.sd->pass[0].op == backend::OP_HUE_GRAY || it.sd->pass[0].op == backend::OP_HUE_ICE) {
+      dc.param[0] = it.mat->HasProperty("_Hue") ? it.mat->GetFloat("_Hue") : 0.f; dc.param[1] = it.mat->HasProperty("_UnHue") ? it.mat->GetFloat("_UnHue") : 1.f;
+    }
     dc.stScale = it.mat->mainTextureScale; dc.stOffset = it.mat->mainTextureOffset;
     dc.positions = m->vertices.data(); dc.vertexCount = (int)nv;
     dc.uvs = m->uv.size() == nv ? m->uv.data() : nullptr;

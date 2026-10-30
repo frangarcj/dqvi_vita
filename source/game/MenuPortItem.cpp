@@ -92,7 +92,7 @@ void MenuPortItem::NoticeReceive(Param prm) {
     case 10: SetItemParam(prm[1], prm[2], prm[3] | (prm[4] << 16)); break;
     case 11: {
       auto it = m_partsControl.find((prm[1] << 16) | prm[2]);
-      if (it != m_partsControl.end()) it->second->m_sprm = prm[3];
+      if (it != m_partsControl.end() && GetLangages::m_langagesNumber != 0) it->second->m_sprm = prm[3];
       SetItemParam(prm[1], prm[2], Receive().ConvertString());
       break;
     }
@@ -117,9 +117,10 @@ void MenuPortItem::Update(int pushState, Ray& ray) {
     case 1:
       for (MenuParts* button : m_buttonList) {
         if (button->m_isHit(ray)) {
+          int num = (!button->m_externalToggle) ? 2064 : 2560;
           m_pushing = button;
           m_pushing->SetPush(m_bHit = true);
-          if (button->m_se) Sound::PlaySE(300);
+          if ((button->m_gamepad & num) != 0) Sound::PlaySE(300);
           break;
         }
       }

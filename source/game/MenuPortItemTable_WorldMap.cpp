@@ -3,50 +3,51 @@
 #include "utils/logger.h"
 
 namespace {
+// DQ6: the "revealed region" patches are stored in the same RGB24 resource as the map, after the 1024*1024*3 image bytes (MAP_DIFF.m_offset).
 struct MAP_DIFF {
-  const char* m_fname; int m_x, m_y, m_width;
-  void Apply(std::vector<Color32>& dest) const {
-    TextAsset* textAsset = Resources::Load<TextAsset>(std::string("Menu/map/") + m_fname);
-    if (!textAsset) return;
-    const std::vector<uint8_t>& bytes = textAsset->bytes;
+  int m_offset, m_x, m_y, m_width, m_height;
+  void Apply(std::vector<Color32>& dst, const std::vector<uint8_t>& src) const {
     int num = 1024 * m_y + m_x;
-    size_t num2 = 0;
-    size_t num3 = bytes.size();
-    while (num2 + 3 <= num3) {
-      int num4 = 0;
-      int num5 = num;
-      while (num4 < m_width && num2 + 3 <= num3) {
-        dest[num5].r = bytes[num2++];
-        dest[num5].g = bytes[num2++];
-        dest[num5].b = bytes[num2++];
+    int num2 = 0;
+    size_t offset = (size_t)m_offset;
+    while (num2 < m_height) {
+      int num3 = 0;
+      int num4 = num;
+      while (num3 < m_width && offset + 3 <= src.size()) {
+        dst[num4].r = src[offset++];
+        dst[num4].g = src[offset++];
+        dst[num4].b = src[offset++];
+        num3++;
         num4++;
-        num5++;
       }
+      num2++;
       num += 1024;
     }
-    Resources::UnloadAsset(textAsset);
   }
 };
-const MAP_DIFF c_mapDiff[4] = { { "P0_352_64_64", 352, 64, 64 }, { "P1_864_448_64", 864, 448, 64 }, { "P2_32_448_64", 32, 448, 64 }, { "P3_608_288_32", 608, 288, 32 } };
+const MAP_DIFF c_mapDiff[8] = {
+  { 3145728, 288, 128, 32, 32 }, { 3148800, 608, 320, 64, 32 }, { 3154944, 864, 384, 64, 64 }, { 3167232, 160, 160, 96, 64 },
+  { 3185664, 96, 448, 64, 64 }, { 3197952, 352, 768, 64, 64 }, { 3210240, 768, 736, 64, 64 }, { 3145728, 512, 576, 32, 64 } };
 
 Texture2D* LoadLargeWorldMap(short flag) {
+  static const char* const names[2] = { "dq6ds_ulmap0", "dq6ds_dlmap0" };
   Texture2D* texture2D = new Texture2D(1024, 1024, TextureFormat::RGB24, false);
-  std::vector<Color32> array(1048576, Color32(0, 0, 0, 0));
-  TextAsset* textAsset = Resources::Load<TextAsset>("Menu/map/dq6ds_lmap0");
+  std::vector<Color32> array2(1048576, Color32(0, 0, 0, 255));
+  std::vector<uint8_t> bytes;
+  TextAsset* textAsset = Resources::Load<TextAsset>(std::string("Menu/map/") + names[flag & 1]);
   if (textAsset) {
-    const std::vector<uint8_t>& bytes = textAsset->bytes;
-    size_t num = 0;
-    for (int i = 0; i < 1048576 && num + 3 <= bytes.size(); i++) {
-      array[i].r = bytes[num++];
-      array[i].g = bytes[num++];
-      array[i].b = bytes[num++];
-      array[i].a = 255;
-    }
+    bytes = textAsset->bytes;      // the C# keeps using .bytes after UnloadAsset: copy before the asset is deleted
     Resources::UnloadAsset(textAsset);
-  } else l_error("LoadLargeWorldMap: Menu/map/dq6ds_lmap0 missing");
-  for (int j = 0; j < 4; j++)
-    if ((flag & (1 << j)) != 0) c_mapDiff[j].Apply(array);
-  texture2D->SetPixels32(array.data(), (int)array.size());
+  } else l_error("LoadLargeWorldMap: Menu/map/%s missing", names[flag & 1]);
+  size_t num = 0;
+  for (int i = 0; i < 1048576 && num + 3 <= bytes.size(); i++) {
+    array2[i].r = bytes[num++];
+    array2[i].g = bytes[num++];
+    array2[i].b = bytes[num++];
+  }
+  for (int j = 0; j < 8; j++)
+    if ((flag & (2 << j)) != 0) c_mapDiff[j].Apply(array2, bytes);
+  texture2D->SetPixels32(array2.data(), (int)array2.size());
   texture2D->Apply();
   return texture2D;
 }

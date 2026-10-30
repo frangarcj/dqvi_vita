@@ -8,6 +8,7 @@
 #include "config.h"
 #include "pack/dqvi_pack.h"
 #include "utils/logger.h"
+#include "platform/cfg.hpp"
 
 #include <vitaGL.h>
 #include <psp2/io/stat.h>
@@ -63,6 +64,8 @@ static GLuint MakeTexture(int w, int h, int fmt, const void* px) {
 static bool LoadCg(int i);
 static void FreeMeshBuffers(unsigned vbo, const std::vector<unsigned>& ibo);
 
+static bool LoadCg(int i);
+static void LoadCgForWarmup(int i) { LoadCg(i); }
 bool Init(int viewW, int viewH, int viewX0, int viewY0, bool rotated90) {
   if (g_inited) return true;
   g_viewW = viewW; g_viewH = viewH; g_viewX0 = viewX0; g_viewY0 = viewY0; g_rot90 = rotated90;
@@ -100,6 +103,7 @@ bool Init(int viewW, int viewH, int viewX0, int viewY0, bool rotated90) {
   for (int i = 0; i < 4; i++) { glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT); vglSwapBuffers(GL_FALSE); }
   { const uint8_t w4[4] = {255,255,255,255}; s_white = MakeTexture(1, 1, DQVI_TF_RGBA8888, w4); }
   g_inited = true;
+  if (Cfg::GetInt("cg_precompile", 0)) { for (int i = 0; i < 5; i++) LoadCgForWarmup(i); }      // dev: compile every CG program once so the blobs land in ux0:data/dqvi/cg (copy them to extras/cg)
   g_meshGpuFree = FreeMeshBuffers;
   for (int i = 0; i < 3; i++) LoadCg(i);                // compile or load the CG programs now (a first-use compile mid-frame would hitch)
   return true;
@@ -210,10 +214,12 @@ static void SetupTexEnv(int op) {
 // ux0:data/dqvi/cg/<name>.bin (glGetProgramBinary): with the blobs in place libshacccg is not needed at run time; without them the sources compiled into
 // the executable are built with the runtime compiler (needs libshacccg.suprx; Vita3K has it) and the blob is written. If neither works the op falls back to the
 // fixed-function approximation (MODULATE).
-struct CgProg { GLuint prog = 0; bool tried = false; GLint uMvp[4] = {-1,-1,-1,-1}, uSt = -1, uTint = -1, uBright = -1, uAtest = -1; };
-static CgProg g_cg[3];                                   // OP_GRAY, OP_SEPIA_SCR, OP_SEPIA_FLD
-static const char* const kCgName[3] = { "dqvi_gray", "dqvi_sepia_scr", "dqvi_sepia_fld" };
-static const char* const* const kCgFrag[3] = { &kCg_dqvi_gray_f, &kCg_dqvi_sepia_scr_f, &kCg_dqvi_sepia_fld_f };
+struct CgProg { GLuint prog = 0; bool tried = false; GLint uMvp[4] = {-1,-1,-1,-1}, uSt = -1, uTint = -1, uBright = -1, uAtest = -1, uHue = -1, uUnHue = -1; };
+static constexpr int kCgCount = 5;
+static CgProg g_cg[kCgCount];                            // OP_GRAY, OP_SEPIA_SCR, OP_SEPIA_FLD, OP_HUE_GRAY, OP_HUE_ICE
+static const char* const kCgName[kCgCount] = { "dqvi_gray", "dqvi_sepia_scr", "dqvi_sepia_fld", "dqvi_hue_gray", "dqvi_hue_ice" };
+static const char* const* const kCgFrag[kCgCount] = { &kCg_dqvi_gray_f, &kCg_dqvi_sepia_scr_f, &kCg_dqvi_sepia_fld_f, &kCg_dqvi_hue_gray_f, &kCg_dqvi_hue_ice_f };
+static int CgIndexOf(int op) { return op == OP_GRAY ? 0 : op == OP_SEPIA_SCR ? 1 : op == OP_SEPIA_FLD ? 2 : op == OP_HUE_GRAY ? 3 : op == OP_HUE_ICE ? 4 : -1; }
 
 static bool LinkedOk(GLuint p) { GLint ok = 0; glGetProgramiv(p, GL_LINK_STATUS, &ok); return ok != 0; }
 static void BindCgAttribs(GLuint p) { glBindAttribLocation(p, 0, "position"); glBindAttribLocation(p, 1, "texcoord"); glBindAttribLocation(p, 2, "color"); }
@@ -269,6 +275,7 @@ static bool LoadCg(int i) {
   for (int k = 0; k < 4; k++) c.uMvp[k] = glGetUniformLocation(p, mvpn[k]);
   c.uSt = glGetUniformLocation(p, "st"); c.uTint = glGetUniformLocation(p, "tint");
   c.uBright = glGetUniformLocation(p, "brightness"); c.uAtest = glGetUniformLocation(p, "atest");
+  c.uHue = glGetUniformLocation(p, "hue"); c.uUnHue = glGetUniformLocation(p, "unhue");
   return true;
 }
 
@@ -288,6 +295,8 @@ static bool DrawCg(const DrawCall& dc, const PassDesc& ps, const ShaderDesc& s, 
   if (c.uTint >= 0) { float t[4] = { tint.r, tint.g, tint.b, tint.a }; glUniform4fv(c.uTint, 1, t); }
   if (c.uBright >= 0) glUniform1f(c.uBright, dc.brightness);
   if (c.uAtest >= 0) glUniform1f(c.uAtest, ps.atest != AT_NONE ? 1.f : 0.f);
+  if (c.uHue >= 0) glUniform1f(c.uHue, dc.param[0]);
+  if (c.uUnHue >= 0) glUniform1f(c.uUnHue, dc.param[1]);
 
   glEnable(GL_TEXTURE_2D);
   BindTex(dc.texture ? dc.texture : s_white);
@@ -379,9 +388,28 @@ void Draw(const DrawCall& dc) {
 
   ApplyPassState(ps);
 
-  if (ps.op == OP_GRAY || ps.op == OP_SEPIA_SCR || ps.op == OP_SEPIA_FLD) {
-    if (DrawCg(dc, ps, s, ps.op == OP_GRAY ? 0 : ps.op == OP_SEPIA_SCR ? 1 : 2)) return;
+  if (s.uvgen != UVGEN_NONE && !dc.uvs && dc.positions) {
+    // DQ6 clip-space effect shaders (CaptureBlur2, Pegasus, Ido) compute their UVs in the vertex program from the clip-space position: done here on the CPU
+    static std::vector<Vector2> s_gen;
+    s_gen.resize(dc.vertexCount);
+    for (int i = 0; i < dc.vertexCount; i++) {
+      const Vector3& v = dc.positions[i];
+      float ux = v.x * 0.5f + 0.5f, uy = v.y * 0.5f + 0.5f;
+      if (s.uvgen == UVGEN_PEGASUS) {
+        float k = (v.x * v.x + v.y * v.y + v.z * v.z) * dc.param[0];
+        ux -= v.x * k; uy -= v.y * k;
+      } else if (s.uvgen == UVGEN_IDO) {
+        float z = v.z * 2.f;
+        ux = ux + (ux * z) * dc.param[0] + (ux * (1.f - z)) * dc.param[1];
+        uy = uy + (uy * z) * dc.param[0] + (uy * (1.f - z)) * dc.param[1];
+      }
+      s_gen[i] = Vector2(ux, uy);
+    }
+    DrawCall d2 = dc; d2.uvs = s_gen.data(); d2.mesh = nullptr;
+    Draw(d2);
+    return;
   }
+  { int cgi = CgIndexOf(ps.op); if (cgi >= 0 && DrawCg(dc, ps, s, cgi)) return; }
   // ---- matrices (model; view/projection were loaded by BeginCamera). Clip-space shaders ignore all of them.
   glMatrixMode(GL_MODELVIEW);
   glPushMatrix();

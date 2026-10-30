@@ -31,7 +31,6 @@ public:
     Global::InitCamera(0);
     SceneCamera::SetAngleDeg(Global::CameraInitParams[0].GetAngleVector());
     Chara::SetSleepNear(0, 0);
-    Chara::SetPriorityShader();
     const int cols = 4;
     for (int i = 0; i < g_count; i++) {
       int tex = (g_first + i) | (4 << 16);                       // CharaTex/hNNN, 4 pattern rows, size type 0 (32x64 sprite)
@@ -46,6 +45,8 @@ public:
       Chara* c = charas.back(); c->SetSleepPose(true); c->SetSleepDir(0);
       charas[1]->SetColor(Color(1.f, 1.f, 1.f, 0.5f));          // translucent: shadow alpha follows
     }
+    if (g_count > 3) { charas[2]->SetupHue(false, 0.7f); charas[3]->SetupHue(true, 0.8f); }   // DQ6: CharaHueGray / CharaHueIce
+    if (g_count > 0) charas[0]->ChangeBillboardCalc();                                        // DQ6: normalBillboard2
     l_info("CharaTest: %d sprites from CharaTex/h%03d", (int)charas.size(), g_first);
   }
   void Update() override {

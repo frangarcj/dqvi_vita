@@ -1,12 +1,19 @@
 // game/MenuPortItemTable_NewGame.cpp -- OWNER: WP4b (New Game path): Make_PortalButton (id 74), Make_StartNameEntry (id 55).
 #include "game/InputName.hpp"
 #include "game/MenuPortItemTable.hpp"
+#include "game/PortalButton.hpp"
 
-MenuPortItem* MenuPortItemTable::Make_PortalButton(short port, short type) { return new MenuPortItem(port, type); }
+MenuPortItem* MenuPortItemTable::Make_PortalButton(short port, short type) {
+  MenuPortItem* menuPortItem = new MenuPortItem(port, type);
+  if (GetLangages::m_langagesNumber == 0) {
+    menuPortItem->AddParts((new GameObject())->AddComponent<PortalButton>()->Setup());
+  }
+  return menuPortItem;
+}
 
 MenuPortItem* MenuPortItemTable::Make_StartNameEntry(short port, short type) {
   MenuPortItem* menuPortItem = new MenuPortItem(port, type);
-  MenuParts* menuParts = MenuParts::CreateBuildFrameParts(222, 6, 0.f, 0.f, -2.f);
+  MenuParts* menuParts = MenuParts::CreateBuildFrameParts(242, 6, 0.f, 0.f, -2.f);
   menuParts->AddTextMesh(Vector3(117.5f, 4.f, 382.f), 9.f, TextAlignment::Center, TextAnchor::MiddleCenter);
   menuParts->AddTextMesh(Vector3(342.f, 4.f, 382.f), 9.f, TextAlignment::Center, TextAnchor::MiddleCenter);
   short partsNo = menuPortItem->AddParts(menuParts);

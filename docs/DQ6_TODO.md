@@ -10,12 +10,15 @@ Everything below logs a message at run time (`l_warn`), so `build/dqvin.log` sho
 ## Re-derived
 - `field_patch` (world-map widening): four sites, see `source/native/field_patch.cpp`. In DQ6 the tile list no longer comes from the host: `FieldSet(Vector2[] dst, int opt)` -> `fld::FieldData::setMeshInfo` fills the UVs from the native world map.
 
-## Unported DQ6 delta that the boot flow already calls (logged `UNPORTED ...` once; delete the stub when you port the class)
-- `source/game/DeltaUnported.cpp`: `FldObject::{MoveToEventCameraFirstKey, FixSlotPosition, SystemInit}`, `Chara::{ChangeBillboardCalc, SetupHue, SetHue}`.
-- `Field::Init(int type)` / `Field::SetIndexList(Vector3, int)`: signatures follow DQ6 but the body is still the single-mesh DQ5 world map (`MeshField` x2, `Field/symbol`, 21 symbols, camera z 850).
-- `dqvi_CreateSlimeCurlingPort` (MenuPort category 5): weak stub, returns nullptr (`UNPORTED SlimeCurlingPort`).
-- MenuPort port-0 command 6 (open the Dragon Quest Portal site): ignored.
+## DQ6 delta ported (game systems)
+- `FldObject` (FLD_MESH_VTX/FLD_VTX_DATA vertex animation, UpdateChecker + `updater` per motion, MoveToEventCameraFirstKey, FixSlotPosition, SystemInit), `Chara` (ChangeBillboardCalc, SetupHue, SetHue, m_position), `Field` (Init(type), MeshField x2, `Field/field0..3`, `Field/symbol`, camera y 850 / far 950), `FieldSymbol` (53 symbols, SetInfo/ChangeMesh), `Endroll` (Retro6_endroll_{en,ja}, scroll 1.55, no petals), `Capture` (Pegasus 9, IDO 10, mask 11). `DeltaUnported.cpp` is gone.
+- Sound, SceneCamera, MeshChara, Spotlight, NetConnection needed no more than the earlier delta (NetConnectionStub is offline: cloud save names / first-data check are never used).
+- Shaders new in DQ6: `CaptureBlur2`, `Pegasus`, `Ido` (FFP, UVs generated on the CPU, `ShaderDesc::uvgen`), `ScreenMask` (plain texture), `CharaHueGray`, `CharaHueIce` (CG programs `dqvi_hue_gray`, `dqvi_hue_ice`; `cg_precompile=1` in the cfg compiles all CG programs once so the blobs can be copied from `ux0:data/dqvi/cg` to `extras/cg`). `Shader::Find("Diffuse")` is Unity's built-in default (no warning).
+
+## Still open
+- `MenuPort` port-0 command 6 (open the Dragon Quest Portal site): ignored (no portal on the Vita).
 - `TouchPad` "Extra Button" (pad bit 8192): no physical mapping yet.
+- Screen mask effect (11) is a faithful port of the portrait maths; in landscape the mask square is 960 px wide (not adapted, not seen in play).
 
 ## Removed (DQ6 lacks them)
 `CgController`, `SlimeTouchBehaviour`, `SlimeTouchPort` (`SlimeTouch.{cpp,hpp}`), `Volcano` (`FieldSymbol` falls back to the plain quad). `FxTest slime` effect dropped.

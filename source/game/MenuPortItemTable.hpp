@@ -1,16 +1,15 @@
-// game/MenuPortItemTable.hpp -- OWNER: WP4b (framework + a few proof screens by WP4a).  Port of MenuPortItemTable.cs: the 68 screens (category-1 ports).
+// game/MenuPortItemTable.hpp -- OWNER: UI package (WP4b).  Port of MenuPortItemTable.cs (DQ6): the 114-entry screen table (category-1 ports), no UNPORTED screen left.
 //
-// WP4b RECIPE (mechanical):
-//   1. Pick a Make_X still listed in MenuPortItemTable_unported.cpp (one UNPORTED(Make_X) line each; the stub logs "UNPORTED screen" and returns an empty MenuPortItem).
-//   2. Translate the C# body into a new file game/MenuPortItemTable_<Group>.cpp as `MenuPortItem* MenuPortItemTable::Make_X(short port, short type) { ... }`
-//      (declarations of all Make_*/Sub_* already live in this class; add the Sub_ helpers you need below), then DELETE its UNPORTED line.
-//   3. Translation rules: `new MenuPortItem(port, type)` -> `MenuPortItem* item = new ...`, `.`->`->` on pointers, `item.SetTableForCode(id, (short code) => {..})` ->
-//      `item->SetTableForCode(id, [=](short code) {..})` (capture the C# locals by value: they are pointers), `gameObject.active = b` -> `gameObject->setActive(b)`,
-//      `menuPortItem.Send(2, a, b)` -> `item->Send(2, a, b)`, `item.Receive().ConvertString()` -> `item->Receive().ConvertString()` (UTF-8 std::string),
-//      enums `TextAlignment.Center` -> `TextAlignment::Center`, `TextAnchor.UpperLeft` -> `TextAnchor::UpperLeft`, `FRAME_ENUM.X` -> `FRAME_ENUM::X`,
-//      `MenuParts.s_info[n]` -> `MenuParts::s_info[n]`, `new Vector3(..)` -> `Vector3(..)`, `eIndent.CalcScreenPosition` -> `eIndent::CalcScreenPosition`.
-//      The table index order (makeFuncList) is the native screen id: do not reorder.
-//   See the ported examples in MenuPortItemTable.cpp (TitleTouch, StartMenuFirst/Second, RootMenu, YesNo, Money, Chapter, ScopeBack, Pageing).
+// Files: MenuPortItemTable.cpp (the table + first screens), _Main / _Shop / _Battle / _Maps / _WorldMap / _Minigames / _Network / _License / _NewGame, _Town (ChangeName, MenuSelect,
+// Status_Detail, TargetCharaList2, ShopPicture, Dama, BlackSmith, Contest: new in DQ6), _Curling (Curling*, BattleSlime*: new in DQ6), _helpers (nested classes).
+// DQ5 -> DQ6 delta of a screen (the DQ5 C# is /Users/frangar/Fun/dqv/re/cs_out/...): `tools/menu_merge.py Make_X ...` = 3-way merge (menu_cs2cpp of the DQ5 C# / of the DQ6 C# / the ported C++),
+// then fix the conflicts by hand.  A screen that is new in DQ6: `tools/menu_cs2cpp.py Make_X` and fix what the compiler says.
+//
+// Translation rules: `new MenuPortItem(port, type)` -> `MenuPortItem* item = new ...`, `.`->`->` on pointers, `item.SetTableForCode(id, (short code) => {..})` ->
+//      `item->SetTableForCode(id, [=](short code) {..})` (C# closure variables that several lambdas MUTATE need a shared_ptr: a `[=]` capture copies them),
+//      `gameObject.active = b` -> `gameObject->setActive(b)`, `item.Receive().ConvertString()` -> `item->Receive().ConvertString()` (UTF-8 std::string),
+//      enums `TextAlignment.Center` -> `TextAlignment::Center`, `MenuParts.s_info[n]` -> `MenuParts::s_info[n]`, `new Vector3(..)` -> `Vector3(..)`, `ref Ray` -> `Ray&`.
+//      The table index order (makeFuncList) is the native screen id: do not reorder.  Frame numbers are literals as in the C# (FRAME_ENUM.hpp has the names).
 #pragma once
 #include "game/MenuMessage.hpp"
 #include "game/MenuParts.hpp"
@@ -43,8 +42,9 @@ public:
   };
   class ICityMap : public MenuParts::IBase {
   public:
-    Transform* m_self = nullptr;
     ICityMap(MenuPortItem* item, MenuParts* posf, Transform* root);
+  private:
+    MenuParts* m_map = nullptr;
   };
   class IBetText : public MenuParts::IBase {
   public:
@@ -62,14 +62,12 @@ public:
   };
   class MonsterMarkList {
   public:
+    Vector3 m_pos = Vector3::zero;
     uint32_t m_used = 0;
     MenuParts* m_list[12];
     explicit MonsterMarkList(MenuPortItem* item);
-    static void CalcMarkY();
     void Reset();
-    void SetMark(int id, float x, float y);
-  private:
-    static float s_posY;
+    void SetMark(int id, float x);
   };
   class MonsterNamePlate {
   public:
@@ -101,9 +99,14 @@ public:
   static void Sub_CasinoBuyUD(MenuPortItem* item, short pos, short bid, MenuParts* parent, int parentIndex);
   static MenuParts* Sub_CasinoEnter(MenuPortItem* item, short bid, short pad, Transform* parent, short cid, short did);
   static MenuParts* Sub_CasinoStart(MenuPortItem* item, short bid, short pad, Transform* parent, short cid, short did);
-  static void Sub_MonsNameButton(MenuPortItem* item, MenuParts* parent, short no, float x, float y);
+  static Transform* Sub_MenuSelectButtonB(MenuPortItem* item, MenuParts* parent, short bid, float x, float y);
+  static void Sub_MenuSelectButtonA(MenuPortItem* item, Transform* parent, short i, float y);
+  static void Sub_ChangeNameButton(MenuPortItem* item, MenuParts* parent, short no, float x, float y);
+  static short Sub_StatusButton(MenuPortItem* item, short bid, float w, float h, float x, float y, float z, Transform* parent);
+  static void Sub_ShopCharaButton2(MenuPortItem* item, MenuParts* parent, short no, float x, float y);
+  static short Sub_BattleSlimeButton(MenuPortItem* item, short bid, float z, Transform* parent);
   static Transform* Sub_SlimeTButton(MenuPortItem* item, MenuParts* parent, short bid, float x, float y);
-  static MenuParts* Sub_SlimeRace_Bet(MenuPortItem* item, MenuParts* frame, short bid, short xx, short yy);
+  static MenuParts* Sub_SlimeRace_Bet(MenuPortItem* item, MenuParts* frame, short bid);
   static void Sub_SlimeEntryButton(MenuPortItem* item, MenuParts* parent, short no, float x, float y);
   static void Sub_BattleUpStatus(MenuPortItem* item, short no, Transform* parent);
   static void Sub_BattleAction(MenuPortItem* item, short buttonId, int icon, Transform* parent, float x, float y, float z, int W = 136, float H = 20.f, int ix = 0);
@@ -186,17 +189,9 @@ public:
   static MenuPortItem* Make_NetworkCODE(short port, short type);
   static MenuPortItem* Make_NetworkITEM(short port, short type);
   static MenuPortItem* Make_License(short port, short type);
-  static MenuPortItem* Make_MonG_Root(short port, short type);
   static MenuPortItem* Make_MonG_Button(short port, short type);
-  static MenuPortItem* Make_MonsG_Name(short port, short type);
   static MenuPortItem* Make_MonsG_MessageUpChar(short port, short type);
   static MenuPortItem* Make_LuidaRoot(short port, short type);
-  static MenuPortItem* Make_SugorokuRoot(short port, short type);
-  static MenuPortItem* Make_Sugoroku_Arrow(short port, short type);
-  static MenuPortItem* Make_Sugoroku_Dice(short port, short type);
-  static MenuPortItem* Make_Sugoroku_Timer(short port, short type);
-  static MenuPortItem* Make_Sugoroku_Shop(short port, short type);
-  static MenuPortItem* Make_SugorokuDrop(short port, short type);
   static MenuPortItem* Make_ScopeBack(short port, short type);
   static MenuPortItem* Make_SlimeTouch_Root(short port, short type);
   static MenuPortItem* Make_SlimeTouch_Score(short port, short type);
@@ -206,5 +201,22 @@ public:
   static MenuPortItem* Make_SlimeRace_MoneyCoin(short port, short type);
   static MenuPortItem* Make_SlimeRace_Entry(short port, short type);
   static MenuPortItem* Make_SlimeRace_Result(short port, short type);
-  static MenuPortItem* Make_SlimeRace_BetC(short port, short type);
+  // new in DQ6 (MenuPortItemTable_Town.cpp / _Curling.cpp)
+  static MenuPortItem* Make_ChangeName_Root(short port, short type);
+  static MenuPortItem* Make_ChangeName_Select(short port, short type);
+  static MenuPortItem* Make_MenuSelectA(short port, short type);
+  static MenuPortItem* Make_MenuSelectB(short port, short type);
+  static MenuPortItem* Make_Status_Detail(short port, short type);
+  static MenuPortItem* Make_DamaRoot(short port, short type);
+  static MenuPortItem* Make_DamaList(short port, short type);
+  static MenuPortItem* Make_CurlingRoot(short port, short type);
+  static MenuPortItem* Make_CurlingSelect(short port, short type);
+  static MenuPortItem* Make_CurlingScore(short port, short type);
+  static MenuPortItem* Make_BlackSmithItemList(short port, short type);
+  static MenuPortItem* Make_ContestRoot(short port, short type);
+  static MenuPortItem* Make_BattleSlime_Complete(short port, short type);
+  static MenuPortItem* Make_BattleSlime_List(short port, short type);
+  static MenuPortItem* Make_BattleSlime_Select(short port, short type);
+  static MenuPortItem* Make_ShopPicture(short port, short type);
+  static MenuPortItem* Make_TargetCharaList2(short port, short type);
 };

@@ -2,6 +2,7 @@
 #include "game/Layout.hpp"
 #include "game/Capture.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 
@@ -27,6 +28,7 @@ Material* l_blurMat = nullptr;
 bool l_bCapture = false, l_bBlur = false, l_bBlurFirst = false;
 Mesh* l_mesh = nullptr;
 Coroutine l_doFunc;
+bool l_lateUpdateActive = false;                      // C# l_lateUpdate == Caputer (else DummyFunc)
 int m_divY;
 const Color32 c_white(255, 255, 255, 255), c_alpha0(255, 255, 255, 0);
 
@@ -61,6 +63,20 @@ void Capture::ScreenEffect(int screen_effect) {
     case 5: l_doFunc = DarkLamp((screen_effect & 0x8000) != 0); break;
     case 6: l_doFunc = Riremito(); break;
     case 3: l_doFunc = Tabi((screen_effect & 0x8000) != 0); break;
+    case 9:
+      l_doFunc = Pegasus((screen_effect & 0x8000) != 0);
+      if (!l_self) return;
+      l_self->gameObject->setActive(true);
+      l_lateUpdateActive = true;
+      return;
+    case 10:
+      l_doFunc = IDO((screen_effect & 0x8000) != 0);
+      l_doFunc.MoveNext();
+      break;
+    case 11:
+      if (!l_self) return;
+      if ((screen_effect & 0x8000) == 0) l_self->SetupMaskEffect(); else l_self->ReleaseMaskEffect();
+      return;
     case 7:
       if ((screen_effect & 0x8000) != 0) { Spotlight::Release(); return; }
       if ((screen_effect & 0x100) != 0) {
@@ -88,23 +104,20 @@ void Capture::ScreenEffect(int screen_effect) {
   }
   if (!l_self) return;                                   // SystemInit's Start has not finished (never during the game: Flag 0x10000 gates the native calls)
   l_self->gameObject->setActive(true);
+  l_lateUpdateActive = true;
   Global::Flag |= 2;
 }
 
-void Capture::Snap() { l_self->SnapShot(); }
-bool Capture::IsEndSnap() { return !l_bCapture; }
-void Capture::SetVisible(bool bShow) { l_self->gameObject->setActive(bShow); l_self->renderer()->enabled = bShow; }
-void Capture::SetBlur(bool b) { l_bBlur = (l_bBlurFirst = b); }
-Coroutine Capture::DummyFunc() { while (true) co_yield 0; }
-void Capture::Awake() {}
+void Capture::DummyFunc() {}
+void Capture::Awake() { l_lateUpdateActive = false; }
 
 Coroutine Capture::StartCo() {
   while ((Global::Flag & 0x10000) != 0) co_yield 0;
   MeshRenderer* mr = gameObject->AddComponent<MeshRenderer>();
   Material* ma[2];
   l_mesh = gameObject->AddComponent<MeshFilter>()->mesh();
+  l_mesh->MarkDynamic();
   m_divY = (int)(32.f * (1.f / Layout::Aspect(MainLoop::m_camera->aspect())));
-  l_doFunc = DummyFunc();
   l_bCapture = false;
   gameObject->layer = Layout::Wide() ? Fade::FullLayer(1) : 8;
   l_capTex = new RenderTexture(Screen::width, Screen::height, 16);
@@ -113,7 +126,7 @@ Coroutine Capture::StartCo() {
   l_blurTexs[0]->filterMode = FilterMode::Bilinear;
   l_blurTexs[1]->filterMode = FilterMode::Bilinear;
   (ma[0] = (l_capMat = new Material(Shader::Find("Custom/Capture"))))->mainTexture = l_capTex;
-  ma[1] = (l_blurMat = new Material(Shader::Find("Custom/CaptureBlur")));
+  (ma[1] = (l_blurMat = new Material(Shader::Find("Custom/CaptureBlur"))))->mainTexture = l_blurTexs[0];
   mr->setMaterials(std::vector<Material*>{ ma[0], ma[1] });
   mr->enabled = false;
   transform()->SetParent(TouchPad::m_camera->transform(), false);
@@ -124,8 +137,7 @@ Coroutine Capture::StartCo() {
   Object::DontDestroyOnLoad(gameObject);
 }
 
-void Capture::SnapShot() { l_bCapture = true; }
-void Capture::LateUpdate() { if (m_ready) Caputer(); }
+void Capture::LateUpdate() { if (m_ready && l_lateUpdateActive) Caputer(); }
 
 void Capture::Caputer() {
   if (l_bCapture) {
@@ -150,7 +162,8 @@ void Capture::Caputer() {
   }
   if (!l_doFunc.MoveNext()) {
     Global::Flag &= -3;
-    l_doFunc = DummyFunc();
+    l_doFunc = Coroutine();
+    l_lateUpdateActive = false;
   }
 }
 
@@ -204,8 +217,9 @@ Coroutine Capture::BattleEffect() {
   float fadeAlpha = 2.f / (float)m_divY;
   l_blurMat->color = Color::white;
   l_capMat->color = Color::white;
-  SetBlur(true);
-  Snap();
+  l_bBlurFirst = true;
+  l_bBlur = true;
+  l_bCapture = true;
   co_yield 0;
   SetMesh(vertices, colors);
   do { co_yield 0; } while (l_bCapture);
@@ -249,7 +263,7 @@ Coroutine Capture::BattleEffect() {
     }
     co_yield 0;
   }
-  SetBlur(false);
+  l_bBlur = false;
   Fade::SetLayer(0);
   Fade::SetFadeOutBlack(0);
   co_yield 0;
@@ -261,8 +275,9 @@ Coroutine Capture::DarkLamp(bool bMorning) {
   float ay = 2.f / (float)h_divY;
   l_blurMat->color = Color::white;
   l_capMat->color = Color::white;
-  SetBlur(true);
-  Snap();
+  l_bBlurFirst = true;
+  l_bBlur = true;
+  l_bCapture = true;
   co_yield 0;
   int i = 0, j = 0;
   float fv = 1.f, au = 1.f / (float)h_divX, av = -1.f / (float)h_divY, fy = 1.f, ax = 2.f / (float)h_divX;
@@ -380,7 +395,7 @@ Coroutine Capture::DarkLamp(bool bMorning) {
     }
     co_yield 0;
   }
-  SetBlur(false);
+  l_bBlur = false;
   Fade::SetLayer(0);
   Fade::SetFadeOutBlack(0);
   co_yield 0;
@@ -391,8 +406,9 @@ Coroutine Capture::Riremito() {
   std::vector<Vector3> vt(20);
   l_blurMat->color = Color::white;
   l_capMat->color = Color::white;
-  SetBlur(true);
-  Snap();
+  l_bBlurFirst = true;
+  l_bBlur = true;
+  l_bCapture = true;
   co_yield 0;
   int nm = (int)vt.size();
   std::vector<Color32> cl(nm, c_white);
@@ -456,7 +472,7 @@ Coroutine Capture::Riremito() {
     l_mesh->vertices = vt;
     co_yield 0;
   }
-  SetBlur(false);
+  l_bBlur = false;
   Fade::SetLayer(0);
   Fade::SetFadeOutBlack(0);
   co_yield 0;
@@ -466,9 +482,9 @@ Coroutine Capture::Riremito() {
 Coroutine Capture::Tabi(bool bReverse) {
   int h_divX = 16, h_divY = m_divY >> 1, divX = h_divX + 1, divY = h_divY + 1;
   float ay = 2.f / (float)h_divY, ax = 2.f / (float)h_divX;
-  if (bReverse) NativeManager::m_fld.update_material_color_force();
-  SetBlur(true);
-  Snap();
+  l_bBlurFirst = true;
+  l_bBlur = true;
+  l_bCapture = true;
   co_yield 0;
   int i = 0, j = 0;
   float fv = 1.f, au = 1.f / (float)h_divX, av = -1.f / (float)h_divY, fy = 1.f;
@@ -476,7 +492,7 @@ Coroutine Capture::Tabi(bool bReverse) {
   std::vector<int> tr(h_divX * h_divY * 6);
   std::vector<Vector3> vt(uv.size());
   std::vector<Color32> cl(uv.size(), Color32(0, 0, 0, 0));
-  if (bReverse) { ax = 0.f - ax; ay = 0.f - ay; NativeManager::m_fld.update_material_color_force(); }
+  if (bReverse) { ax = 0.f - ax; ay = 0.f - ay; }
   for (int y = 0; y < divY; y++) {
     float fx = -1.f, fu = 0.f;
     for (int x = 0; x < divX; x++) {
@@ -566,11 +582,226 @@ Coroutine Capture::Tabi(bool bReverse) {
     co_yield 0;
   }
   if (bReverse) {
-    SetBlur(false);
+    l_bBlur = false;
     co_yield 0;
     RestoreCameras();
   } else {
     l_blurMat->color = Color::clear;
     l_capMat->color = Color::clear;
   }
+}
+
+// ------------------------------------------------------------------------------------------------ DQ6 effects: Pegasus (9), IDO (10), screen mask (11)
+Coroutine Capture::Pegasus(bool bOut) {
+  Camera* camera = CaptureCamera();
+  l_mesh->Clear();
+  l_mesh->SetSubMeshCount(2);
+  int vnm = 32 * m_divY;
+  int c = vnm + 1 << 2;
+  float ax = 0.0625f, ay = -2.f / (float)m_divY, fy = 1.f;
+  std::vector<Vector3> vtx(c);
+  int y = 0, q = 0;
+  for (; y < m_divY; y++) {
+    float fx = -1.f, ey = fy + ay;
+    for (int x = 0; x < 32; x++) {
+      float ex = fx + ax;
+      vtx[q++].Set(fx, fy, 0.5f * (Mathf::Cos(fx) + Mathf::Cos(fy)) - 0.3f);
+      vtx[q++].Set(fx, ey, 0.5f * (Mathf::Cos(fx) + Mathf::Cos(ey)) - 0.3f);
+      vtx[q++].Set(ex, fy, 0.5f * (Mathf::Cos(ex) + Mathf::Cos(fy)) - 0.3f);
+      vtx[q++].Set(ex, ey, 0.5f * (Mathf::Cos(ex) + Mathf::Cos(ey)) - 0.3f);
+      fx = ex;
+    }
+    fy = ey;
+  }
+  c = vnm << 2;
+  vtx[c++].Set(-1.f, 1.f, 0.1f); vtx[c++].Set(-1.f, -1.f, 0.1f); vtx[c++].Set(1.f, 1.f, 0.1f); vtx[c++].Set(1.f, -1.f, 0.1f);
+  l_mesh->vertices = vtx;
+  std::vector<int> tri(vnm * 6);
+  c = 0;
+  int i = 0, j = 0;
+  while (i < vnm) {
+    tri[j++] = c; tri[j++] = c + 2; tri[j++] = c + 1; tri[j++] = c + 2; tri[j++] = c + 3; tri[j++] = c + 1;
+    i++; c += 4;
+  }
+  l_mesh->SetTriangles(tri, 0);
+  c = vnm << 2;
+  l_mesh->SetTriangles(std::vector<int>{ c, c + 2, c + 1, c + 2, c + 3, c + 1 }, 1);
+  camera->targetTexture = l_capTex;
+  camera->Render();
+  camera->targetTexture = l_blurTexs[l_blurTexNum];
+  camera->Render();
+  camera->targetTexture = nullptr;
+  l_capMat->shader = Shader::Find("Custom/Pegasus");
+  l_blurMat->shader = Shader::Find("Custom/CaptureBlur2");
+  co_yield 0;
+  int cmax = (!bOut) ? 70 : 40;
+  l_self->renderer()->enabled = true;
+  EffCam()->backgroundColor = Color::black;
+  EffCam()->clearFlags = CameraClearFlags::Color;
+  int ca = 0, cb = cmax;
+  while (ca <= cmax) {
+    float bias, color, blur;
+    if (!bOut) {
+      bias = (float)ca / (float)cmax * 0.18f;
+      blur = std::min((float)ca / (float)(cmax >> 2), 0.9f);
+      color = std::clamp((float)cb / (float)(cmax * 3 / 5), 0.f, 1.f);
+      l_blurMat->color = Color(1.f, 1.f, 1.f, blur);
+    } else {
+      bias = (float)cb / (float)cmax * 0.3f;
+      blur = std::clamp((float)cb / (float)cmax, 0.f, 0.9f);
+      color = std::min((float)ca / (float)(cmax >> 2), 1.f);
+      l_blurMat->color = Color(color, color, color, blur);
+    }
+    l_capMat->color = Color(color, color, color, color);
+    l_capMat->SetFloat("_Bias", bias);
+    l_blurMat->mainTexture = l_blurTexs[l_blurTexNum];
+    camera->targetTexture = l_capTex;
+    camera->Render();
+    camera->targetTexture = nullptr;
+    l_blurTexNum = (l_blurTexNum + 1) & 1;
+    EffCam()->targetTexture = l_blurTexs[l_blurTexNum];
+    EffCam()->Render();
+    EffCam()->targetTexture = nullptr;
+    co_yield 0;
+    ca++; cb--;
+  }
+  while (l_blurMat->color.a > 0.f) {
+    Color c2 = l_blurMat->color;
+    if ((c2.a -= 0.1f) < 0.f) c2.a = 0.f;
+    l_blurMat->color = c2;
+    co_yield 0;
+  }
+  EffCam()->clearFlags = EffCamRestoreFlags();
+  l_mesh->Clear();
+  l_self->renderer()->enabled = false;
+  l_capMat->shader = Shader::Find("Custom/Capture");
+  l_blurMat->shader = Shader::Find("Custom/CaptureBlur");
+  if (!bOut) { Fade::SetLayer(0); Fade::SetFadeOutBlack(0); }
+  else { Fade::SetLayer(0); Fade::SetFadeIn(0); }
+  l_self->gameObject->setActive(false);
+}
+
+Coroutine Capture::IDO(bool bOut) {
+  int divX = 32, divY = m_divY, quadNum = divX * divY;
+  Camera* camera = CaptureCamera();
+  if (bOut) { Fade::SetLayer(0); Fade::SetFadeOutBlack(0); co_yield 0; }
+  l_mesh->Clear();
+  l_mesh->SetSubMeshCount(2);
+  int c = 0;
+  float fy = 1.f, ax = 2.f / (float)divX, ay = -2.f / (float)divY;
+  std::vector<Vector3> vtx(quadNum + 1 << 2);
+  for (int y = 0; y < divY; y++) {
+    float fx = -1.f, ey = fy + ay;
+    for (int x = 0; x < divX; x++) {
+      float ex = fx + ax;
+      if (((x + y) & 1) == 0) {
+        vtx[c++].Set(fx, fy, 0.5f); vtx[c++].Set(fx, ey, 0.f); vtx[c++].Set(ex, fy, 0.f); vtx[c++].Set(ex, ey, 0.5f);
+      } else {
+        vtx[c++].Set(fx, ey, 0.f); vtx[c++].Set(fx, fy, 0.5f); vtx[c++].Set(ex, ey, 0.5f); vtx[c++].Set(ex, fy, 0.f);
+      }
+      fx = ex;
+    }
+    fy = ey;
+  }
+  vtx[c++].Set(-1.f, 1.f, 0.1f); vtx[c++].Set(-1.f, -1.f, 0.1f); vtx[c++].Set(1.f, 1.f, 0.1f); vtx[c++].Set(1.f, -1.f, 0.1f);
+  l_mesh->vertices = vtx;
+  std::vector<int> tri(quadNum * 6);
+  int i = 0, c2 = 0, q = 0;
+  while (i < quadNum) {
+    tri[c2++] = q; tri[c2++] = q + 2; tri[c2++] = q + 1; tri[c2++] = q + 2; tri[c2++] = q + 3; tri[c2++] = q + 1;
+    i++; q += 4;
+  }
+  l_mesh->SetTriangles(tri, 0);
+  int q2 = quadNum << 2;
+  l_mesh->SetTriangles(std::vector<int>{ q2, q2 + 2, q2 + 1, q2 + 2, q2 + 3, q2 + 1 }, 1);
+  co_yield 0;
+  camera->targetTexture = l_capTex;
+  camera->Render();
+  camera->targetTexture = l_blurTexs[l_blurTexNum];
+  camera->Render();
+  camera->targetTexture = nullptr;
+  co_yield 0;
+  int cmax = 60;
+  l_capMat->shader = Shader::Find("Custom/Ido");
+  l_capMat->color = Color::white;
+  l_blurMat->shader = Shader::Find("Custom/CaptureBlur2");
+  if (!bOut) {
+    l_blurMat->color = Color(1.f, 1.f, 1.f, 0.f);
+  } else {
+    Fade::SetLayer(0);
+    Fade::SetFadeIn(20);
+    l_blurMat->color = Color(1.f, 1.f, 1.f, 0.6f);
+  }
+  EffCam()->clearFlags = CameraClearFlags::Color;
+  l_self->renderer()->enabled = true;
+  int ca = 0, cb = cmax;
+  while (ca <= cmax) {
+    float biasA = 0.05f * (Mathf::Sin((float)ca * 0.1f) / 3.14159274f);
+    float biasB = 0.05f * (Mathf::Cos((float)cb * 0.1f) / 3.14159274f);
+    float blur;
+    if (!bOut) {
+      float a = std::min((float)ca / (float)(cmax >> 2), 1.f);
+      biasA *= a; biasB *= a;
+      blur = std::min(a, 0.6f);
+      if (ca == cmax - 20) { Fade::SetLayer(0); Fade::SetFadeOutBlack(20); }
+    } else {
+      float a2 = std::min((float)cb / (float)(cmax >> 1), 1.f);
+      biasA *= a2; biasB *= a2;
+      blur = std::min(a2, 0.6f);
+    }
+    l_capMat->SetFloat("_BiasA", biasA);
+    l_capMat->SetFloat("_BiasB", biasB);
+    l_blurMat->color = Color(1.f, 1.f, 1.f, blur);
+    l_blurMat->mainTexture = l_blurTexs[l_blurTexNum];
+    l_blurTexNum = (l_blurTexNum + 1) & 1;
+    EffCam()->targetTexture = l_blurTexs[l_blurTexNum];
+    EffCam()->Render();
+    EffCam()->targetTexture = nullptr;
+    co_yield 0;
+    ca++; cb--;
+  }
+  EffCam()->clearFlags = EffCamRestoreFlags();
+  l_mesh->Clear();
+  l_self->renderer()->enabled = false;
+  l_capMat->shader = Shader::Find("Custom/Capture");
+  l_blurMat->shader = Shader::Find("Custom/CaptureBlur");
+  l_self->gameObject->setActive(false);
+}
+
+void Capture::SetupMaskEffect() {
+  Material* mask = new Material(Shader::Find("Custom/ScreenMask"));
+  mask->mainTexture = Resources::Load<Texture>("etc/ccmsk");
+  gameObject->setActive(true);
+  l_mesh->Clear();
+  l_mesh->SetSubMeshCount(1);
+  float num = (float)Screen::width / (float)Screen::height;
+  std::vector<Vector3> v(15);
+  v[0].Set(-1.f, 1.f, 0.f); v[1].Set(0.f, 1.f, 0.f); v[2].Set(1.f, 1.f, 0.f);
+  v[3].Set(-1.f, num, 0.f); v[4].Set(0.f, num, 0.f); v[5].Set(1.f, num, 0.f);
+  v[6].Set(-1.f, 0.f, 0.f); v[7].Set(0.f, 0.f, 0.f); v[8].Set(1.f, 0.f, 0.f);
+  v[9].Set(-1.f, 0.f - num, 0.f); v[10].Set(0.f, 0.f - num, 0.f); v[11].Set(1.f, 0.f - num, 0.f);
+  v[12].Set(-1.f, -1.f, 0.f); v[13].Set(0.f, -1.f, 0.f); v[14].Set(1.f, -1.f, 0.f);
+  l_mesh->vertices = v;
+  std::vector<Vector2> uv(15);
+  uv[0].Set(0.f, 1.f); uv[1].Set(1.f, 1.f); uv[2].Set(0.f, 1.f);
+  uv[3].Set(0.f, 1.f); uv[4].Set(1.f, 1.f); uv[5].Set(0.f, 1.f);
+  uv[6].Set(0.f, 0.f); uv[7].Set(1.f, 0.f); uv[8].Set(0.f, 0.f);
+  uv[9].Set(0.f, 1.f); uv[10].Set(1.f, 1.f); uv[11].Set(0.f, 1.f);
+  uv[12].Set(0.f, 1.f); uv[13].Set(1.f, 1.f); uv[14].Set(0.f, 1.f);
+  l_mesh->uv = uv;
+  l_mesh->SetTriangles(std::vector<int>{ 4, 0, 1, 4, 1, 2, 4, 2, 5, 4, 5, 8, 4, 8, 7, 4, 7, 6, 4, 6, 3, 4, 3, 0, 10, 6, 7, 10, 7, 8, 10, 8, 11, 10, 11, 14, 10, 14, 13, 10, 13, 12, 10, 12, 9, 10, 9, 6 }, 0);
+  renderer()->setMaterials(std::vector<Material*>{ mask });
+  renderer()->enabled = true;
+}
+
+void Capture::ReleaseMaskEffect() {
+  renderer()->enabled = false;
+  Material* mask = renderer()->materials().empty() ? nullptr : renderer()->materials()[0];
+  if (mask && mask != l_capMat && mask != l_blurMat) {
+    if (mask->mainTexture) Resources::UnloadAsset(mask->mainTexture);
+    Object::Destroy(mask);
+  }
+  l_mesh->Clear();
+  renderer()->setMaterials(std::vector<Material*>{ l_capMat, l_blurMat });
+  gameObject->setActive(false);
 }

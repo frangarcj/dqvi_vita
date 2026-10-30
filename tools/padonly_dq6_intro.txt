@@ -1,0 +1,167 @@
+# BUTTONS ONLY (no touch), Dragon Quest VI: boot -> TapToStart -> New Game -> name (cross keeps typing 'a' up to the limit) -> Start = enter -> yes -> intro (cross-mashing)
+# Timing of the menus varies with machine load, so presses are repeated instead of being timed to a screen.
+0 log padonly_dq6_intro
+300-1100/45 tap cross
+1150 tap start
+1200 tap cross
+1250-3000/40 tap cross
+3000 log WALK up
+3000 down up
+3180 up up
+3010-3190/37 tap cross
+3200 log WALK up
+3200 down up
+3380 up up
+3210-3390/37 tap cross
+3400 log WALK right
+3400 down right
+3580 up right
+3410-3590/37 tap cross
+3600 log WALK up
+3600 down up
+3780 up up
+3610-3790/37 tap cross
+3800 log WALK left
+3800 down left
+3980 up left
+3810-3990/37 tap cross
+4000 log WALK down
+4000 down down
+4180 up down
+4010-4190/37 tap cross
+4200 log WALK down
+4200 down down
+4380 up down
+4210-4390/37 tap cross
+4400 log WALK right
+4400 down right
+4580 up right
+4410-4590/37 tap cross
+4600 log WALK up
+4600 down up
+4780 up up
+4610-4790/37 tap cross
+4800 log WALK up
+4800 down up
+4980 up up
+4810-4990/37 tap cross
+5000 log WALK right
+5000 down right
+5180 up right
+5010-5190/37 tap cross
+5200 log WALK up
+5200 down up
+5380 up up
+5210-5390/37 tap cross
+5400 log WALK left
+5400 down left
+5580 up left
+5410-5590/37 tap cross
+5600 log WALK down
+5600 down down
+5780 up down
+5610-5790/37 tap cross
+5800 log WALK down
+5800 down down
+5980 up down
+5810-5990/37 tap cross
+6000 log WALK right
+6000 down right
+6180 up right
+6010-6190/37 tap cross
+6200 log WALK up
+6200 down up
+6380 up up
+6210-6390/37 tap cross
+6400 log WALK up
+6400 down up
+6580 up up
+6410-6590/37 tap cross
+6600 log WALK right
+6600 down right
+6780 up right
+6610-6790/37 tap cross
+6800 log WALK up
+6800 down up
+6980 up up
+6810-6990/37 tap cross
+7000 log WALK left
+7000 down left
+7180 up left
+7010-7190/37 tap cross
+7200 log WALK down
+7200 down down
+7380 up down
+7210-7390/37 tap cross
+7400 log WALK down
+7400 down down
+7580 up down
+7410-7590/37 tap cross
+7600 log WALK right
+7600 down right
+7780 up right
+7610-7790/37 tap cross
+7800 log WALK up
+7800 down up
+7980 up up
+7810-7990/37 tap cross
+8000 log WALK up
+8000 down up
+8180 up up
+8010-8190/37 tap cross
+8200 log WALK right
+8200 down right
+8380 up right
+8210-8390/37 tap cross
+8400 log WALK up
+8400 down up
+8580 up up
+8410-8590/37 tap cross
+8600 log WALK left
+8600 down left
+8780 up left
+8610-8790/37 tap cross
+8800 log WALK down
+8800 down down
+8980 up down
+8810-8990/37 tap cross
+9000 log WALK down
+9000 down down
+9180 up down
+9010-9190/37 tap cross
+9200 log WALK right
+9200 down right
+9380 up right
+9210-9390/37 tap cross
+9400 log WALK up
+9400 down up
+9580 up up
+9410-9590/37 tap cross
+9600 log WALK up
+9600 down up
+9780 up up
+9610-9790/37 tap cross
+9800 log WALK right
+9800 down right
+9980 up right
+9810-9990/37 tap cross
+10000 log WALK up
+10000 down up
+10180 up up
+10010-10190/37 tap cross
+10200 log WALK left
+10200 down left
+10380 up left
+10210-10390/37 tap cross
+10400 log WALK down
+10400 down down
+10580 up down
+10410-10590/37 tap cross
+10600 log WALK down
+10600 down down
+10780 up down
+10610-10790/37 tap cross
+10800 log WALK right
+10800 down right
+10980 up right
+10810-10990/37 tap cross

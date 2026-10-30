@@ -1,0 +1,8 @@
+// CharaHueIce (Custom/CharaHueIce): c = tex * _Color; a == 0 -> discard; y = luma(c) * _Hue; rgb = c.rgb * _UnHue + y + (-0.219063, 0.0443672, 0.346094)
+float4 main(float2 vTex : TEXCOORD0, float4 vColor : COLOR0, uniform sampler2D tex : TEXUNIT0, uniform float hue, uniform float unhue) : COLOR
+{
+  float4 c = tex2D(tex, vTex) * vColor;
+  if (c.w == 0.0) discard;
+  float y = (0.299 * c.x + 0.587 * c.y + 0.114 * c.z) * hue;
+  return float4(c.x * unhue + y - 0.219063, c.y * unhue + y + 0.0443672, c.z * unhue + y + 0.346094, c.w);
+}

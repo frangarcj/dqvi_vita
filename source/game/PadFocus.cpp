@@ -73,6 +73,8 @@ static bool Usable(MenuParts* b) {
   if (!b || !b->m_button || !b->m_button->m_bEnable || !b->gameObject || !b->gameObject->activeInHierarchy()) return false;
   Renderer* r = b->renderer();
   if (r && !r->enabled) return false;
+  if (!r && b->m_buttonId < 0 && b->m_gamepad == 1) return false;       // (no renderer = a CreateBuildDummy part)
+  // DQ6 Make_BattleUpStatus "short cut" border (id -1, pad bit 1): a touch-only hit area over the whole status row, not a focus target
   return true;
 }
 static Vector3 Pos(MenuParts* b) { Vector3 p = b->transform()->position(); return Vector3(p.x, p.z, 0.f); }     // UI plane = XZ, screen y = world z
@@ -138,7 +140,7 @@ static MenuParts* Move(MenuPortItem* it, MenuParts* from, int dx, int dy) {     
 }
 
 static void Press(MenuPortItem* it, MenuParts* b) {
-  if (b->m_se) Sound::PlaySE(300);
+  if ((b->m_gamepad & (b->m_externalToggle ? 2560 : 2064)) != 0) Sound::PlaySE(300);           // DQ6 MenuPortItem.Update's touch-press sound condition
   if (b->m_externalToggle) TouchPad::m_externalToggle |= b->m_gamepad;
   else it->Send(1, b->m_buttonId, b->m_gamepad);
 }

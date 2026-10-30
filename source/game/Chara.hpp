@@ -27,7 +27,8 @@ public:
   void SetShadowPosition(Vector3 p);
   void SetShadowAlpha(float a);
   void SetFieldShadowPosition(Vector3 p);
-  // ---- DQ6 delta (logged stubs in DeltaUnported.cpp until Chara is delta-ported) ----
+  // ---- DQ6 delta ----
+  Vector3 m_position = Vector3::zero;
   void ChangeBillboardCalc();
   void SetupHue(bool b, float hue);
   void SetHue(float hue);
@@ -36,11 +37,10 @@ public:
   static void SystemInit();
   static void SetSleepNear(int defNear, int offset);
   static void CalcLieBillboard(Quaternion camRot);
-  static void SetPriorityShader(int prio = 0);
   static void UpdateBillboardShadows();
 private:
   int l_sizeType = 0, l_patternYmax = 0; Material* l_shadowMat = nullptr;
   bool l_colorWithShadow = false, l_shadowMatMade = false, l_bSleep = false;
-  int l_sleepDigitalDir = 0; Quaternion l_sleepRotation = Quaternion::identity; Vector3 l_sleepPosition;
-  void normalBillboard(); void lieBillboard(); void SetColorWithShadow(Color c); void SetShadowAlphaThereafter(float a);
+  int l_sleepDigitalDir = 0; Quaternion l_sleepRotation = Quaternion::identity; bool l_billboardCalc2 = false;
+  void normalBillboard(); void normalBillboard2(); void lieBillboard(); void SetColorWithShadow(Color c); void SetShadowAlphaThereafter(float a);
 };

@@ -16,9 +16,12 @@ enum Op : uint8_t {
   OP_GRAY,         // (|tex.rgb| * _Brightness).xxx, tex.a      ButtonGray        (CG program, FFP approximation without it)
   OP_SEPIA_SCR,    // screen sepia                                Sepia             (CG program, FFP approximation without it)
   OP_SEPIA_FLD,    // sepia of tex*C                              fld_*_sepia       (CG program, FFP approximation without it)
+  OP_HUE_GRAY,     // c = tex*C; rgb = lum(c)*_Hue + c.rgb*_UnHue (lum = mean)      CharaHueGray (CG program, plain MUL without it)
+  OP_HUE_ICE,      // c = tex*C; rgb = (0.299,0.587,0.114).c*_Hue + c.rgb*_UnHue + ice offset   CharaHueIce (CG program, plain MUL without it)
   OP_LIT,          // ImdShadeChara: per-vertex lighting done on the CPU, then MUL
   OP_COUNT
 };
+enum { UVGEN_NONE = 0, UVGEN_HALF = 1 /* xy*0.5+0.5 */, UVGEN_PEGASUS = 2, UVGEN_IDO = 3 };
 enum { CMP_ALWAYS = 0, CMP_LEQUAL = 1, CMP_LESS = 2 };
 enum { BLEND_NONE = 0, BLEND_ALPHA = 1, BLEND_ADD = 2 };
 enum { AT_NONE = 0, AT_GREATER0 = 1, AT_EQUAL1 = 2 };
@@ -39,6 +42,7 @@ struct ShaderDesc {
   uint8_t useTint;          // _Color is part of C
   uint8_t st;               // 0: _MainTex_ST not used, 1: scale only, 2: scale + offset
   uint8_t noMVP;            // clip-space vertices (gl_Position = _glesVertex)
+  uint8_t uvgen;            // 0: UVs from the mesh; else the vertex program derives them from the clip-space position (done on the CPU): UVGEN_*
 };
 
 struct DrawCall {
@@ -46,6 +50,7 @@ struct DrawCall {
   unsigned texture;                    // GL name or 0 (0 == Unity's default white texture)
   Color tint;                          // _Color
   float brightness;                    // _Brightness (ButtonGray)
+  float param[2] = { 0.f, 0.f };       // uvgen 2: _Bias; uvgen 3: _BiasA, _BiasB; hue ops: _Hue, _UnHue
   Vector2 stScale, stOffset;           // _MainTex_ST
   const Vector3* positions; const Vector2* uvs; const Color32* colors; int vertexCount;
   const int* indices; int indexCount;  // triangles
