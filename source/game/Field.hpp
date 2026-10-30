@@ -11,6 +11,8 @@ public:
   static Camera* m_camera;                     // C# Field.m_camera (Capture.cs disables/enables it)
   static Quaternion m_objRot;                  // C# Field.m_objRot (Field.Init sets eulerAngles (90,0,0)); Chara/MeshChara lay their sprites flat with it
   static Color m_color;
+  static int m_type;                           // DQ6: world number (Field/field<N>)
+  static float m_uvAdjustBase, m_uvAdjust;
   static void Init(int type);                  // DQ6: Init(int type); type & 0xF = world (texture Field/field<N>), bits 8-15/16-23 = render priority of mesh 0/1, bit 4 = second mesh
   static void Release();
   static void SetPosition(float x, float y);
