@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 
 KNOWN = {   # md5 of the supported files
-    "apk": (None, "Dragon Quest VI v1.0.4 APK (com.square_enix.android_googleplay.dq6)"),     # TODO: md5 of the APK that work/extract/apk came from (only the extracted tree was available)
+    "apk": ("fad02fbb1bd3342a2cc43c33cb0e168b", "Dragon Quest VI v1.0.4 APK (com.square_enix.android_googleplay.dq6)"),
     "obb": ("58c3765a843d63a46163cbe21926cf4f", "Dragon Quest VI OBB main.112"),
 }
 PACK_SHA256 = {   # sha256 of the pack produced from the supported APK/OBB with tools/requirements.txt (the conversion is deterministic)
