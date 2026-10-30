@@ -45,7 +45,7 @@ def main():
     big = icon.resize((300, 300), Image.LANCZOS)
     pic.paste(big, (60, 122))
     title(pic, "DRAGON QUEST VI", 205, 52, cx=660)
-    title(pic, "Realms of Reverie", 290, 30, (230, 230, 255), cx=660)
+    title(pic, "Realms of Revelation", 290, 30, (230, 230, 255), cx=660)
     pic.save(os.path.join(OUT, "pic0.png"))
     # startup: 280x158 gate image
     st = backdrop(icon, 280, 158, 0.4)

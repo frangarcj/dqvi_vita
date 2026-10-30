@@ -2,7 +2,7 @@
 
 <p align="center"><img src="extras/livearea/pic0.png" width="480"></p>
 
-A native PS Vita port of the Android version of *Dragon Quest VI: Realms of Reverie* (Square Enix, v1.0.4). The Android game logic (`libdq6core.so`) and audio engine
+A native PS Vita port of the Android version of *Dragon Quest VI: Realms of Revelation* (Square Enix, v1.0.4). The Android game logic (`libdq6core.so`) and audio engine
 (`libsdlib_android.so`) are loaded in memory and run unchanged; everything that Unity did (scenes, sprites, UI, effects) is a C++ re-implementation on top of vitaGL.
 **No Unity runtime is involved and no game data is included**: you convert your own copy of the game once, on a PC.
 
