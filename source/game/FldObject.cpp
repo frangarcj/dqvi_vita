@@ -1200,6 +1200,9 @@ bool FldObject::Load(const std::string& fname) {
       Debug::LogError("ChunkError:%s", id.c_str());
     }
   }
+  // Landscape only: the title flyover model (a finite ocean tile) ends inside a 960 px wide view and the right edge shows the black clear colour.
+  // Behind the model use a sea blue instead (the model's own sea is lit a little lighter, so the horizon reads as ocean). Portrait is unchanged.
+  if (Layout::Wide() && fname.find("e02din1") != std::string::npos) m_etc.bg_color = Color(0.10f, 0.30f, 0.58f, 1.f);
   l_info("FldObject::Load %s: %d map objects, %d models, cameras %d, events %d", fname.c_str(), (int)m_map_objs.size(), m_model_num, GetCameraNoLength(), GetEventAnimationNum());
   init_fld();
   l_info("FldObject::Load %s: init done", fname.c_str());

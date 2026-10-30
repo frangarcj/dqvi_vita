@@ -63,6 +63,11 @@ public:
     else if (e == "riremito") Capture::ScreenEffect(6);
     else if (e == "tabi") Capture::ScreenEffect(3);
     else if (e == "tabirev") Capture::ScreenEffect(3 | 0x8000);
+    else if (e == "pegasus") Capture::ScreenEffect(9);
+    else if (e == "pegasusout") Capture::ScreenEffect(9 | 0x8000);
+    else if (e == "ido") Capture::ScreenEffect(10);
+    else if (e == "idoout") Capture::ScreenEffect(10 | 0x8000);
+    else if (e == "mask") Capture::ScreenEffect(11);
     else if (e == "sepia") Sepia::Setup();
     else if (e == "endroll") {
       g_endroll = new EndrollPort(1, g_arg);
