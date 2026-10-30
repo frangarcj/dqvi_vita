@@ -46,6 +46,7 @@
     { "strlen",                (uintptr_t)&strlen },
     { "strncasecmp",           (uintptr_t)&strncasecmp },
     { "strncmp",               (uintptr_t)&strncmp },
+    { "strncpy",               (uintptr_t)&strncpy },
     { "strstr",                (uintptr_t)&strstr },
     { "strtod",                WRAP((double(*)(const char*,char**))strtod) },
     { "atoi",                  (uintptr_t)&atoi },
