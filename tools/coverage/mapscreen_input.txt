@@ -1,0 +1,8 @@
+# pad only: command menu -> Misc. -> first entry (the map screens), then back out
+0 log mapscreen
+500 tap triangle
+560 tap down
+575 tap right
+600 tap cross
+680 tap cross
+820 tap circle
