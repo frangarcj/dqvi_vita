@@ -23,8 +23,7 @@ The DQ6 game systems (field maps, characters, world map, screen effects, ending 
   ux0:tai/kubridge.skprx
   ```
   (reboot afterwards).
-* `libshacccg.suprx` is **not needed** for most of the game as long as `ux0:data/dqvi/cg/*.bin` exists (prepared by step 3; the VPK also carries the same blobs): the programmable shaders GRAY, SEPIA (screen) and SEPIA (field) are shipped precompiled.
-  DQ6 has two more programmable shaders for character colour changes (`dqvi_hue_gray`, `dqvi_hue_ice`) that have **no precompiled blob yet**: without `libshacccg.suprx` those two effects fall back to a fixed-function approximation. If you delete `cg/` the game falls back to compiling all five
+* `libshacccg.suprx` is **not needed** as long as `ux0:data/dqvi/cg/*.bin` exists (prepared by step 3; the VPK also carries the same blobs): all five programmable shaders (GRAY, SEPIA screen, SEPIA field and the two DQ6 character-hue shaders `dqvi_hue_gray`, `dqvi_hue_ice`) are shipped precompiled. If you delete `cg/` the game falls back to compiling them
   and then needs `libshacccg.suprx` ([guide](https://samilops2.gitbook.io/vita-troubleshooting-guide/shader-compiler/extract-libshacccg.suprx)).
 
 ### 2. Get the game files (legally, from your own Google Play purchase)
@@ -56,7 +55,7 @@ lib/        libdq6core.so, libsdlib_android.so   (taken unchanged from the APK)
 assets/     filelist.bin, ct.inf
 main.obb    your OBB, unchanged
 pack/       index.bin + 4 .pak files             (converted Unity assets, ~227 MB)
-cg/         3 precompiled shader blobs
+cg/         5 precompiled shader blobs
 config.txt  user settings
 ```
 
@@ -158,7 +157,7 @@ Keys in `ux0:data/dqvi/config.txt` (all slots) or `dqvin<slot>.cfg`, inert unles
 | `heropos=1` | log `CHARA0 pos` (hero position as sent by the native) whenever it changes |
 
 ## Open problems / next steps
-See [docs/DQ6_TODO.md](docs/DQ6_TODO.md): at the time of writing the DQ5-only developer tools (`WarpTest`, `BattleTest`, `gold`/`party_hp`/`party_mp`) are disabled until their debug values are re-derived for DQ6; the Portal command and the "Extra Button" are unmapped; the screen-mask effect is not adapted to landscape; the two hue shaders have no precompiled blob. Real-hardware testing has not started.
+See [docs/DQ6_TODO.md](docs/DQ6_TODO.md): at the time of writing the DQ5-only developer tools (`WarpTest`, `BattleTest`, `gold`/`party_hp`/`party_mp`) are disabled until their debug values are re-derived for DQ6; the Portal command and the "Extra Button" are unmapped; the screen-mask effect is not adapted to landscape. Real-hardware testing has not started.
 
 ## Build (developers)
 You need a standard (hardfp) [vitasdk](https://github.com/vitasdk) and these packages (`vdpm`):
