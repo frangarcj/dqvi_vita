@@ -8,15 +8,23 @@
 MenuPortItem* MenuPortItemTable::Make_ShopRoot(short port, short type) {
 	MenuPortItem* menuPortItem = new MenuPortItem(port, type);
 	MenuParts* menuParts;
-	if (GetLangages::m_langagesNumber == 2)
+	if (GetLangages::m_langagesNumber != 0)
 	{
-		menuParts = MenuParts::CreateBuildFrameParts(224, 6, 0.f, 0.f, -2.f);
-		menuParts->AddTextMesh(Vector3(11.5f, 4.f, 184.f), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.1f);
+		if (GetLangages::m_langagesNumber == 2)
+		{
+			menuParts = MenuParts::CreateBuildFrameParts(244, 6, 0.f, 0.f, -2.f);
+			menuParts->AddTextMesh(Vector3(11.5f, 4.f, 184.f), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.1f);
+		}
+		else
+		{
+			menuParts = MenuParts::CreateBuildFrameParts(243, 6, 0.f, 0.f, -2.f);
+			menuParts->AddTextMesh(Vector3(61.5f, 4.f, 186.f), 9.f, TextAlignment::Left, TextAnchor::MiddleCenter);
+		}
 	}
 	else
 	{
-		menuParts = MenuParts::CreateBuildFrameParts(223, 6, 0.f, 0.f, -2.f);
-		menuParts->AddTextMesh(Vector3(61.5f, 4.f, 186.f), 9.f, TextAlignment::Left, TextAnchor::MiddleCenter);
+		menuParts = MenuParts::CreateBuildFrameParts(243, 6, 0.f, 0.f, -2.f);
+		menuParts->AddTextMesh(Vector3(11.5f, 4.f, 186.f), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft);
 	}
 	menuPortItem->AddParts(menuParts);
 	menuPortItem->SetTableForItemParam(6, 0, menuPortItem->AddParts(menuParts), 1);
@@ -69,7 +77,7 @@ MenuPortItem* MenuPortItemTable::Make_ShopBuy(short port, short type) {
 	float lineSpace;
 	if (type == 0)
 	{
-		menuParts = MenuParts::CreateBuildFrameParts(225, 6, 0.f, 0.f, -2.f);
+		menuParts = MenuParts::CreateBuildFrameParts(245, 6, 0.f, 0.f, -2.f);
 		z = 472.f;
 		num = 393.f;
 		num2 = 58.f;
@@ -78,16 +86,23 @@ MenuPortItem* MenuPortItemTable::Make_ShopBuy(short port, short type) {
 	}
 	else
 	{
-		menuParts = MenuParts::CreateBuildFrameParts(226, 6, 0.f, 0.f, -2.f);
+		menuParts = MenuParts::CreateBuildFrameParts(246, 6, 0.f, 0.f, -2.f);
 		z = 321.f;
 		num = 252.f;
 		num2 = 52.f;
 		z2 = 263.5f;
 		lineSpace = 3.07f * num2 / 58.f;
 	}
-	if (GetLangages::m_langagesNumber <= 2)
+	if (GetLangages::m_langagesNumber != 0)
 	{
-		menuParts->AddTextMesh(Vector3(48.f, 4.f, z), 9.f, TextAlignment::Left, TextAnchor::MiddleCenter, 1.25f);
+		if (GetLangages::m_langagesNumber <= 2)
+		{
+			menuParts->AddTextMesh(Vector3(48.f, 4.f, z), 9.f, TextAlignment::Left, TextAnchor::MiddleCenter, 1.25f);
+		}
+		else
+		{
+			menuParts->AddTextMesh(Vector3(18.5f, 4.f, z), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.25f);
+		}
 	}
 	else
 	{
@@ -118,7 +133,10 @@ void MenuPortItemTable::Sub_ShopCharaButton(MenuPortItem* item, MenuParts* paren
 	menuParts->AddIcon(0, 46.f, 2.f, 0.f, 0, false, 1.1f);
 	menuParts->AddIcon(0, 46.f, 2.f, -18.f, 0, false, 1.1f);
 	menuParts->Build(4, 7, x, 4.f, y, parent->transform());
-	MenuParts::APPLY_HERO = 1;
+	if (GetLangages::m_langagesNumber != 0)
+	{
+		MenuParts::APPLY_HERO = 1;
+	}
 	menuParts->AddTextMesh(Vector3(24.f, 4.f, 31.f), 9.5f, TextAlignment::Center, TextAnchor::UpperCenter);
 	menuParts->AddTextMesh(Vector3(-64.f, 4.f, -3.5f), 9.f, TextAlignment::Left, TextAnchor::UpperLeft, 1.1f);
 	menuParts->AddTextMesh(Vector3(-64.f, 4.f, -24.5f), 9.f, TextAlignment::Left, TextAnchor::UpperLeft, 1.1f);
@@ -153,48 +171,33 @@ void MenuPortItemTable::Sub_ShopPageing(MenuPortItem* item, MenuParts* parent, s
 
 MenuPortItem* MenuPortItemTable::Make_ShopBuyInfo(short port, short type) {
 	MenuPortItem* menuPortItem = new MenuPortItem(port, type);
-	float num = 0.f;
-	float num2 = 0.f;
-	MenuParts* menuParts;
-	if (type == 0)
-	{
-		menuParts = MenuParts::CreateBuildFrameParts(228, 6, 0.f, 0.f, -2.f);
-	}
-	else
-	{
-		menuParts = MenuParts::CreateBuildFrameParts(229, 6, 0.f, 0.f, -2.f);
-		num = 247.f;
-		num2 = 220.f;
-	}
+	MenuParts* menuParts = MenuParts::CreateBuildFrameParts(248, 6, 0.f, 0.f, -2.f);
 	if (GetLangages::m_langagesNumber <= 2)
 	{
-		menuParts->AddTextMesh(Vector3(48.5f, 4.f, 472.f - num), (GetLangages::m_langagesNumber != 1) ? 9.f : 8.5f, TextAlignment::Left, TextAnchor::MiddleCenter, 1.25f);
+		menuParts->AddTextMesh(Vector3(48.5f, 4.f, 472.f), (GetLangages::m_langagesNumber != 1) ? 9.f : 8.5f, TextAlignment::Left, TextAnchor::MiddleCenter, 1.25f);
 	}
 	else
 	{
-		menuParts->AddTextMesh(Vector3(18.5f, 4.f, 472.f - num), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.25f);
+		menuParts->AddTextMesh(Vector3(18.5f, 4.f, 472.f), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.25f);
 	}
-	menuParts->AddTextMesh(Vector3(176.f, 4.f, 497.5f - num), 9.f, TextAlignment::Center, TextAnchor::MiddleCenter, 1.25f);
-	menuParts->AddTextMesh(Vector3(140.5f, 4.f, 458.5f - num), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.1f);
-	menuParts->AddTextMesh(Vector3(269.f, 4.f, 472.f - num), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.25f);
+	menuParts->AddTextMesh(Vector3(176.f, 4.f, 497.5f), 9.f, TextAlignment::Center, TextAnchor::MiddleCenter, 1.25f);
+	menuParts->AddTextMesh(Vector3(140.5f, 4.f, 458.5f), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.1f);
+	menuParts->AddTextMesh(Vector3(269.f, 4.f, 472.f), 8.5f, TextAlignment::Left, TextAnchor::MiddleLeft);
 	menuParts->AddTextMesh(Vector3(11.5f, 4.f, 58.f), 9.f, TextAlignment::Left, TextAnchor::UpperLeft, 1.25f);
-	short num3 = menuPortItem->AddParts(menuParts);
-	for (short num4 = 0; num4 < 5; num4++)
+	short num = menuPortItem->AddParts(menuParts);
+	for (short num2 = 0; num2 < 5; num2++)
 	{
-		menuPortItem->SetTableForItemParam(4, num4, num3, 1 + num4);
+		menuPortItem->SetTableForItemParam(4, num2, num, 1 + num2);
 	}
-	Sub_ShopPageing(menuPortItem, menuParts, num3, 4, 5, 4);
+	Sub_ShopPageing(menuPortItem, menuParts, num, 4, 5, 4);
 	MenuParts* menuParts2 = MenuParts::Create(0);
 	menuParts2->AddIcon(0, 0.f, 0.f, 0.f, 0, true, 0.9f);
-	menuParts2->Build(4, 6, 117.f, 4.f, 458.5f - num, menuParts->transform());
+	menuParts2->Build(4, 6, 117.f, 4.f, 458.5f, menuParts->transform());
 	menuPortItem->SetTableForItemParam(4, 6, menuPortItem->AddParts(menuParts2), 0);
-	Sub_ShopCharaButton(menuPortItem, menuParts, 0, -104.f, 345.f - num2);
-	Sub_ShopCharaButton(menuPortItem, menuParts, 1, 104.f, 345.f - num2);
-	if (type == 0)
-	{
-		Sub_ShopCharaButton(menuPortItem, menuParts, 2, -104.f, 205.f - num2);
-		Sub_ShopCharaButton(menuPortItem, menuParts, 3, 104.f, 205.f - num2);
-	}
+	Sub_ShopCharaButton2(menuPortItem, menuParts, 0, -104.f, 345.f);
+	Sub_ShopCharaButton2(menuPortItem, menuParts, 1, 104.f, 345.f);
+	Sub_ShopCharaButton2(menuPortItem, menuParts, 2, -104.f, 193.f);
+	Sub_ShopCharaButton2(menuPortItem, menuParts, 3, 104.f, 193.f);
 	Sub_BackButton(menuPortItem)->transform()->SetParent(menuParts->transform());
 	return menuPortItem;
 }
@@ -203,9 +206,10 @@ void MenuPortItemTable::Sub_ShopItemButton(MenuPortItem* item, short no, Transfo
 	MenuParts* menuParts = MenuParts::CreateButton(170.f, 38.f, no, 16);
 	menuParts->ChangeParts(0);
 	menuParts->AddIcon(3, 18.f, 4.f, 13.f, 0, false, 0.8f);
-	menuParts->ChangeParts(6);
+	menuParts->ChangeParts(6, true);
 	menuParts->AddIcon(6, 10.f, 6.f, 24.f, 0, false, 0.6f);
 	menuParts->AddIcon(Vector3(5.5f, 2.f, -33.f), 3, false, 192.f, 24.f);
+	menuParts->m_button->AddChangeGrayMaterials({ menuParts->m_maker->GetNowMaterial() });
 	menuParts->Build(4, 8, -146.f, 4.f, 386 - 77 * no, parent);
 	menuParts->AddTextMesh(Vector3(-38.f, 4.f, 11.5f), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.05f);
 	menuParts->AddTextMesh(Vector3(-78.f, 4.f, 2.5f), 9.f, TextAlignment::Left, TextAnchor::MiddleCenter);
@@ -222,23 +226,19 @@ void MenuPortItemTable::Sub_ShopItemButton(MenuPortItem* item, short no, Transfo
 MenuPortItem* MenuPortItemTable::Make_ShopSellItemList(short port, short type) {
 	MenuPortItem* menuPortItem = new MenuPortItem(port, type);
 	MenuParts* menuParts = Sub_BackButton(menuPortItem);
-	float xpos;
-	float xpos2;
-	TextAnchor anchor;
-	float size;
-	if (GetLangages::m_langagesNumber <= 2)
+	float xpos = 175.f;
+	float xpos2 = 18.5f;
+	float size = 9.f;
+	TextAnchor anchor = TextAnchor::MiddleLeft;
+	if (GetLangages::m_langagesNumber == 1 || GetLangages::m_langagesNumber == 2)
 	{
 		xpos = 204.f;
 		xpos2 = 48.f;
 		anchor = TextAnchor::MiddleCenter;
-		size = ((GetLangages::m_langagesNumber != 1) ? 9.f : 8.5f);
-	}
-	else
-	{
-		xpos = 175.f;
-		xpos2 = 18.5f;
-		size = 9.f;
-		anchor = TextAnchor::MiddleLeft;
+		if (GetLangages::m_langagesNumber == 1)
+		{
+			size = 8.5f;
+		}
 	}
 	Sub_ShopItemButton(menuPortItem, 0, menuParts->transform());
 	Sub_ShopItemButton(menuPortItem, 1, menuParts->transform());
@@ -257,11 +257,18 @@ MenuPortItem* MenuPortItemTable::Make_ShopSellItemList(short port, short type) {
 
 MenuPortItem* MenuPortItemTable::Make_ShopSellItemInfo(short port, short type) {
 	MenuPortItem* menuPortItem = new MenuPortItem(port, type);
-	MenuParts* menuParts = MenuParts::CreateBuildFrameParts(251, 6, 0.f, 0.f, -2.f);
-	menuParts->AddTextMesh(Vector3(48.5f, 4.f, 181.5f), 9.f, TextAlignment::Left, TextAnchor::MiddleCenter, 1.25f);
+	MenuParts* menuParts = MenuParts::CreateBuildFrameParts(271, 6, 0.f, 0.f, -2.f);
+	if (GetLangages::m_langagesNumber != 0)
+	{
+		menuParts->AddTextMesh(Vector3(48.5f, 4.f, 181.5f), 9.f, TextAlignment::Left, TextAnchor::MiddleCenter, 1.25f);
+	}
+	else
+	{
+		menuParts->AddTextMesh(Vector3(18.5f, 4.f, 181.5f), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.25f);
+	}
 	menuParts->AddTextMesh(Vector3(176.f, 4.f, 207.f), 9.f, TextAlignment::Center, TextAnchor::MiddleCenter, 1.25f);
 	menuParts->AddTextMesh(Vector3(140.5f, 4.f, 168.f), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.1f);
-	menuParts->AddTextMesh(Vector3(269.f, 4.f, 181.5f), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.25f);
+	menuParts->AddTextMesh(Vector3(269.f, 4.f, 182.5f), 8.5f, TextAlignment::Left, TextAnchor::MiddleLeft);
 	menuParts->AddTextMesh(Vector3(11.5f, 4.f, 58.5f), 7.5f, TextAlignment::Left, TextAnchor::UpperLeft, 1.25f);
 	menuParts->AddTextMesh(Vector3(112.5f, 4.f, 102.5f), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.25f);
 	menuParts->AddTextMesh(Vector3(227.5f, 4.f, 102.5f), 9.f, TextAlignment::Right, TextAnchor::MiddleRight, 1.25f);
@@ -296,7 +303,7 @@ MenuPortItem* MenuPortItemTable::Make_ShopSellItemInfo(short port, short type) {
 
 MenuPortItem* MenuPortItemTable::Make_BankDeposit(short port, short type) {
 	MenuPortItem* menuPortItem = new MenuPortItem(port, type);
-	MenuParts* menuParts = MenuParts::CreateBuildFrameParts(260, 6, 0.f, 0.f, -2.f);
+	MenuParts* menuParts = MenuParts::CreateBuildFrameParts(280, 6, 0.f, 0.f, -2.f);
 	menuParts->AddTextMesh(Vector3(11.5f, 4.f, 240.f), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.1f);
 	menuParts->AddTextMesh(Vector3(260.f, 4.f, 240.f), 9.f, TextAlignment::Right, TextAnchor::MiddleRight);
 	menuParts->AddTextMesh(Vector3(345.5f, 4.f, 150.f), 9.f, TextAlignment::Right, TextAnchor::UpperRight);
@@ -328,7 +335,7 @@ MenuPortItem* MenuPortItemTable::Make_BankDeposit(short port, short type) {
 
 MenuPortItem* MenuPortItemTable::Make_BankDraw(short port, short type) {
 	MenuPortItem* menuPortItem = new MenuPortItem(port, type);
-	MenuParts* menuParts = MenuParts::CreateBuildFrameParts(261, 6, 0.f, 0.f, -2.f);
+	MenuParts* menuParts = MenuParts::CreateBuildFrameParts(281, 6, 0.f, 0.f, -2.f);
 	menuParts->AddTextMesh(Vector3(11.5f, 4.f, 240.f), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.1f);
 	menuParts->AddTextMesh(Vector3(260.f, 4.f, 240.f), 9.f, TextAlignment::Right, TextAnchor::MiddleRight);
 	menuParts->AddTextMesh(Vector3(443.f, 4.f, 240.f), 9.f, TextAlignment::Left, TextAnchor::MiddleRight);
@@ -370,7 +377,7 @@ Transform* MenuPortItemTable::Sub_ShopButton(MenuPortItem* item, MenuParts* pare
 
 void MenuPortItemTable::Sub_ShopAbort(MenuPortItem* item, MenuParts* parent, float textSize) {
 	MenuParts* menuParts = MenuParts::CreateButton(100.f, 24.f, 0, 32);
-	menuParts->Build(4, 7, 152.5f, 4.f, 33.5f, parent->transform());
+	menuParts->Build(4, 7, 152.5f, 4.f, 34.5f, parent->transform());
 	menuParts->AddTextMesh(Vector3(0.f, 4.f, 0.f), textSize, TextAlignment::Center, TextAnchor::MiddleCenter);
 	item->SetTableForItemParam(5, 0, item->AddParts(menuParts), 1);
 }
@@ -380,12 +387,12 @@ MenuPortItem* MenuPortItemTable::Make_ChurchRoot(short port, short type) {
 	MenuParts* frame;
 	if (GetLangages::m_langagesNumber == 2)
 	{
-		frame = MenuParts::CreateBuildFrameParts(263, 6, 0.f, 0.f, -2.f);
+		frame = MenuParts::CreateBuildFrameParts(283, 6, 0.f, 0.f, -2.f);
 		frame->AddTextMesh(Vector3(11.5f, 4.f, 238.f), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.1f);
 	}
 	else
 	{
-		frame = MenuParts::CreateBuildFrameParts(262, 6, 0.f, 0.f, -2.f);
+		frame = MenuParts::CreateBuildFrameParts(282, 6, 0.f, 0.f, -2.f);
 		frame->AddTextMesh(Vector3(11.5f, 4.f, 240.f), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft);
 	}
 	item->SetTableForItemParam(6, 0, item->AddParts(frame), 1);
@@ -393,18 +400,16 @@ MenuPortItem* MenuPortItemTable::Make_ChurchRoot(short port, short type) {
 	{
 		if (code == 0)
 		{
-			Sub_ShopButton(item, frame, 8.5f, 0, -111.5f, 170.75f, 177.1f);
-			Sub_ShopButton(item, frame, 8.5f, 1, 111.5f, 170.75f, 177.1f);
-			Sub_ShopButton(item, frame, 8.5f, 2, -145.f, 106.25f);
-			Sub_ShopButton(item, frame, 8.5f, 3, 0.f, 106.25f);
-			Sub_ShopButton(item, frame, 8.5f, 4, 145.f, 106.25f);
+			Sub_ShopButton(item, frame, 8.5f, 0, -108.5f, 170.75f, 177.1f);
+			Sub_ShopButton(item, frame, 8.5f, 1, 108.5f, 170.75f, 177.1f);
+			Sub_ShopButton(item, frame, 8.5f, 2, -108.5f, 106.25f, 177.1f);
+			Sub_ShopButton(item, frame, 8.5f, 3, 108.5f, 106.25f, 177.1f);
 		}
 		else
 		{
 			Sub_ShopButton(item, frame, 8.5f, 0, 0.f, 170.75f, 177.1f);
-			Sub_ShopButton(item, frame, 8.5f, 1, -145.f, 106.25f);
-			Sub_ShopButton(item, frame, 8.5f, 2, 0.f, 106.25f);
-			Sub_ShopButton(item, frame, 8.5f, 3, 145.f, 106.25f);
+			Sub_ShopButton(item, frame, 8.5f, 1, -108.5f, 106.25f, 177.1f);
+			Sub_ShopButton(item, frame, 8.5f, 2, 108.5f, 106.25f, 177.1f);
 		}
 	});
 	Sub_ShopAbort(item, frame, 8.5f);
@@ -413,7 +418,7 @@ MenuPortItem* MenuPortItemTable::Make_ChurchRoot(short port, short type) {
 
 MenuPortItem* MenuPortItemTable::Make_ChurchWork(short port, short type) {
 	MenuPortItem* menuPortItem = new MenuPortItem(port, type);
-	MenuParts* menuParts = MenuParts::CreateBuildFrameParts(264, 6, 0.f, 0.f, -2.f);
+	MenuParts* menuParts = MenuParts::CreateBuildFrameParts(284, 6, 0.f, 0.f, -2.f);
 	menuParts->AddTextMesh(Vector3(12.f, 4.f, 398.5f), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft);
 	menuParts->AddTextMesh(Vector3(442.5f, 4.f, 398.5f), 9.5f, TextAlignment::Right, TextAnchor::MiddleRight);
 	short num = menuPortItem->AddParts(menuParts);
@@ -431,7 +436,7 @@ MenuPortItem* MenuPortItemTable::Make_ChurchWork(short port, short type) {
 MenuPortItem* MenuPortItemTable::Make_MuseumMemo(short port, short type) {
 	float num = -112.5f;
 	MenuPortItem* menuPortItem = new MenuPortItem(port, type);
-	MenuParts* menuParts = MenuParts::CreateBuildFrameParts(296, 6, 0.f, 0.f, -2.f);
+	MenuParts* menuParts = MenuParts::CreateBuildFrameParts(316, 6, 0.f, 0.f, -2.f);
 	short partsNo = menuPortItem->AddParts(menuParts);
 	menuParts->AddTextMesh(Vector3(8.5f, 4.f, 447.5f), 9.5f, TextAlignment::Left, TextAnchor::MiddleLeft);
 	menuPortItem->SetTableForItemParam(10, 0, partsNo, 1);
@@ -466,7 +471,7 @@ MenuPortItem* MenuPortItemTable::Make_MuseumMemo(short port, short type) {
 
 MenuPortItem* MenuPortItemTable::Make_MuseumInfo(short port, short type) {
 	MenuPortItem* menuPortItem = new MenuPortItem(port, type);
-	MenuParts* menuParts = MenuParts::CreateBuildFrameParts(297, 6, 0.f, 0.f, -2.f);
+	MenuParts* menuParts = MenuParts::CreateBuildFrameParts(317, 6, 0.f, 0.f, -2.f);
 	GameObject* page[3] = {};
 	short partsNo = menuPortItem->AddParts(menuParts);
 	MenuParts* menuParts2 = MenuParts::Create(0);

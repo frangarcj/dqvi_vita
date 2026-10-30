@@ -24,7 +24,72 @@ static const char16_t C_AA[70] = {
   u'È', u'É', u'Ê', u'Ë', u'Ì', u'Í', u'Î', u'Ï', u'Ñ', u'Ò',
   u'Ó', u'Ô', u'Ö', u'Ù', u'Ú', u'Û', u'Ü', u'ß', C_NA, C_NA,
   C_NA, C_NA, C_NA, C_NA, C_NA, C_NA, C_NA, C_NA, C_NA, C_NA };
+static const char16_t C_HIRA[240] = {
+  u'あ', u'い', u'う', u'え', u'お', u'か', u'き', u'く', u'け', u'こ',
+  u'さ', u'し', u'す', u'せ', u'そ', u'た', u'ち', u'つ', u'て', u'と',
+  u'な', u'に', u'ぬ', u'ね', u'の', u'は', u'ひ', u'ふ', u'へ', u'ほ',
+  u'ま', u'み', u'む', u'め', u'も', u'や', u'＠', u'ゆ', u'＠', u'よ',
+  u'ら', u'り', u'る', u'れ', u'ろ', u'わ', u'＠', u'を', u'＠', u'ん',
+  u'\u3000', u'．', u'…', u'？', u'！', u'ー', u'＠', u'＠', u'＠', u'＠',
+  u'ぁ', u'ぃ', u'ぅ', u'ぇ', u'ぉ', u'か', u'き', u'く', u'け', u'こ',
+  u'さ', u'し', u'す', u'せ', u'そ', u'た', u'ち', u'っ', u'て', u'と',
+  u'な', u'に', u'ぬ', u'ね', u'の', u'は', u'ひ', u'ふ', u'へ', u'ほ',
+  u'ま', u'み', u'む', u'め', u'も', u'ゃ', u'＠', u'ゅ', u'＠', u'ょ',
+  u'ら', u'り', u'る', u'れ', u'ろ', u'わ', u'＠', u'を', u'＠', u'ん',
+  u'\u3000', u'．', u'…', u'？', u'！', u'ー', u'＠', u'＠', u'＠', u'＠',
+  u'あ', u'い', u'う', u'え', u'お', u'が', u'ぎ', u'ぐ', u'げ', u'ご',
+  u'ざ', u'じ', u'ず', u'ぜ', u'ぞ', u'だ', u'ぢ', u'づ', u'で', u'ど',
+  u'な', u'に', u'ぬ', u'ね', u'の', u'ば', u'び', u'ぶ', u'べ', u'ぼ',
+  u'ま', u'み', u'む', u'め', u'も', u'や', u'＠', u'ゆ', u'＠', u'よ',
+  u'ら', u'り', u'る', u'れ', u'ろ', u'わ', u'＠', u'を', u'＠', u'ん',
+  u'\u3000', u'．', u'…', u'？', u'！', u'ー', u'＠', u'＠', u'＠', u'＠',
+  u'あ', u'い', u'う', u'え', u'お', u'か', u'き', u'く', u'け', u'こ',
+  u'さ', u'し', u'す', u'せ', u'そ', u'た', u'ち', u'つ', u'て', u'と',
+  u'な', u'に', u'ぬ', u'ね', u'の', u'ぱ', u'ぴ', u'ぷ', u'ぺ', u'ぽ',
+  u'ま', u'み', u'む', u'め', u'も', u'や', u'＠', u'ゆ', u'＠', u'よ',
+  u'ら', u'り', u'る', u'れ', u'ろ', u'わ', u'＠', u'を', u'＠', u'ん',
+  u'\u3000', u'．', u'…', u'？', u'！', u'ー', u'＠', u'＠', u'＠', u'＠' };
+
+static const char16_t C_KATA[240] = {
+  u'ア', u'イ', u'ウ', u'エ', u'オ', u'カ', u'キ', u'ク', u'ケ', u'コ',
+  u'サ', u'シ', u'ス', u'セ', u'ソ', u'タ', u'チ', u'ツ', u'テ', u'ト',
+  u'ナ', u'ニ', u'ヌ', u'ネ', u'ノ', u'ハ', u'ヒ', u'フ', u'ヘ', u'ホ',
+  u'マ', u'ミ', u'ム', u'メ', u'モ', u'ヤ', u'＠', u'ユ', u'＠', u'ヨ',
+  u'ラ', u'リ', u'ル', u'レ', u'ロ', u'ワ', u'＠', u'ヲ', u'＠', u'ン',
+  u'\u3000', u'．', u'…', u'？', u'！', u'ー', u'＠', u'＠', u'＠', u'＠',
+  u'ァ', u'ィ', u'ゥ', u'ェ', u'ォ', u'カ', u'キ', u'ク', u'ケ', u'コ',
+  u'サ', u'シ', u'ス', u'セ', u'ソ', u'タ', u'チ', u'ッ', u'テ', u'ト',
+  u'ナ', u'ニ', u'ヌ', u'ネ', u'ノ', u'ハ', u'ヒ', u'フ', u'ヘ', u'ホ',
+  u'マ', u'ミ', u'ム', u'メ', u'モ', u'ャ', u'＠', u'ュ', u'＠', u'ョ',
+  u'ラ', u'リ', u'ル', u'レ', u'ロ', u'ワ', u'＠', u'ヲ', u'＠', u'ン',
+  u'\u3000', u'．', u'…', u'？', u'！', u'ー', u'＠', u'＠', u'＠', u'＠',
+  u'ア', u'イ', u'ヴ', u'エ', u'オ', u'ガ', u'ギ', u'グ', u'ゲ', u'ゴ',
+  u'ザ', u'ジ', u'ズ', u'ゼ', u'ゾ', u'ダ', u'ヂ', u'ヅ', u'デ', u'ド',
+  u'ナ', u'ニ', u'ヌ', u'ネ', u'ノ', u'バ', u'ビ', u'ブ', u'ベ', u'ボ',
+  u'マ', u'ミ', u'ム', u'メ', u'モ', u'ヤ', u'＠', u'ユ', u'＠', u'ヨ',
+  u'ラ', u'リ', u'ル', u'レ', u'ロ', u'ワ', u'＠', u'ヲ', u'＠', u'ン',
+  u'\u3000', u'．', u'…', u'？', u'！', u'ー', u'＠', u'＠', u'＠', u'＠',
+  u'ア', u'イ', u'ウ', u'エ', u'オ', u'カ', u'キ', u'ク', u'ケ', u'コ',
+  u'サ', u'シ', u'ス', u'セ', u'ソ', u'タ', u'チ', u'ツ', u'テ', u'ト',
+  u'ナ', u'ニ', u'ヌ', u'ネ', u'ノ', u'パ', u'ピ', u'プ', u'ペ', u'ポ',
+  u'マ', u'ミ', u'ム', u'メ', u'モ', u'ヤ', u'＠', u'ユ', u'＠', u'ヨ',
+  u'ラ', u'リ', u'ル', u'レ', u'ロ', u'ワ', u'＠', u'ヲ', u'＠', u'ン',
+  u'\u3000', u'．', u'…', u'？', u'！', u'ー', u'＠', u'＠', u'＠', u'＠' };
+
+static const char16_t C_CAMPAIGN_MOJI[40] = {
+  u'A', u'B', u'C', u'D', u'E', u'F', u'G', u'H', u'I', u'J',
+  u'K', u'L', u'M', u'N', u'O', u'P', u'Q', u'R', u'S', u'T',
+  u'U', u'V', u'W', u'X', u'Y', u'Z', u'＠', u'＠', u'＠', u'＠',
+  u'0', u'1', u'2', u'3', u'4', u'5', u'6', u'7', u'8', u'9' };
+
 static const char16_t* const C_LOCALIZE[2] = { C_ALPHABET, C_AA };
+static const char16_t* const C_JAPANESE[2] = { C_HIRA, C_KATA };
+static const char16_t* const C_CAMPAIGN[2] = { C_CAMPAIGN_MOJI, nullptr };
+static const int C_LOCALIZE_LEN[2] = { 70, 70 }, C_JAPANESE_LEN[2] = { 240, 240 }, C_CAMPAIGN_LEN[2] = { 40, 0 };
+// button captions (UTF-8) of the 7 function buttons: tab 1, tab 2, shift / small, dakuten, handakuten, delete, enter.  C# C_ALPHABET_ETC / C_JAPANESE_ETC / C_CAMPAIGN_ETC (null = "")
+static std::string C_ALPHABET_ETC[7] = { "Alphabet", "\xC3\xA0 \xC3\x80", "Shift", "", "", "Delete", "Enter" };
+static const char* const C_JAPANESE_ETC[7] = { "ひらがな", "カタカナ", "小文字", "\xE3\x82\x9B", "\xE3\x82\x9C", "もどる", "けってい" };
+static const char* const C_CAMPAIGN_ETC[7] = { "英数", "", "", "", "", "もどる", "けってい" };
 static const float BTN_X_SPAN = 69.f, BTN_Y_SPAN = 82.f;
 
 std::string InputName::ToUtf8(const std::u16string& s) {
@@ -51,7 +116,7 @@ std::u16string InputName::FromUtf8(const std::string& s) {
   return r;
 }
 
-const char16_t* InputName::MojiSet(int mode) const { return C_LOCALIZE[mode]; }
+const char16_t* InputName::MojiSet(int mode) const { return m_mojiSet[mode]; }
 
 MenuParts* InputName::MakeNameButton(Vector3 bpos, int bid, Transform* prt) {
   MenuParts* menuParts = MenuParts::CreateButton(30.f, 30.f, (short)bid, 0);
@@ -64,9 +129,27 @@ MenuParts* InputName::MakeNameButton(Vector3 bpos, int bid, Transform* prt) {
 }
 
 std::string InputName::MakeDispName(const std::u16string& str) {
-  std::u16string text = u"\t";
+  std::u16string text;
   int length = (int)str.size();
-  for (int i = 0; i < m_max; i++) { text += (i >= length) ? m_blank : str[i]; text += u"\t"; }
+  if (GetLangages::m_langagesNumber != 0) {
+    text = u"\t";
+    for (int i = 0; i < m_max; i++) { text += (i >= length) ? m_blank : str[i]; text += u"\t"; }
+  } else if (m_bCampaign) {
+    int num = 0, num2 = 0;
+    while (num < m_max) {
+      if (num2 == 4) { text += u"-"; num2 = 0; }
+      else if (num > 0) text += u" ";
+      if (num < length) {
+        int num3 = str[num];
+        char16_t c = (char16_t)(num3 - 32 + 65280);
+        text += c;
+      } else text += m_blank;
+      num++; num2++;
+    }
+  } else {
+    for (int j = 0; j < m_max; j++) { text += (j >= length) ? m_blank : str[j]; text += u"\t"; }
+    text = text.substr(0, text.size() - 1);
+  }
   return ToUtf8(text);
 }
 
@@ -146,14 +229,19 @@ void InputName::PadUpdate() {
   int num = m_mojisLen >> m_shiftNum;
   auto valid = [&](int i) { return i >= 0 && i < num && i < (int)m_chars.size() && m_chars[i] != nullptr && m_mojis[i] != C_NA; };
   if (!valid(m_padFocus)) { m_padFocus = 0; while (m_padFocus < num && !valid(m_padFocus)) m_padFocus++; }
-  auto etcOk = [&](int id) { return id >= 1 && id <= 8 && id != 4 && id != 5 && (int)m_etc.size() >= id && m_etc[id - 1] && (id != 8 || !m_bDisableBack); };
+  // a function button is a pad target when it is shown and enabled (the tab of the current mode, the unused 4 / 5 of the alphabet keyboard and the campaign-code tabs are intChanger(2) = disabled)
+  auto etcOk = [&](int id) { return id >= 1 && id <= 8 && (int)m_etc.size() >= id && m_etc[id - 1] && m_etc[id - 1]->m_button && m_etc[id - 1]->m_button->m_bEnable && (id != 8 || !m_bDisableBack); };
   if (m_padZone && !etcOk(m_padZone)) m_padZone = 0;
   if (dx || dy) {
     const int cols = 5, rows = (num + cols - 1) / cols;
     int c = m_padFocus % cols, r = m_padFocus / cols, zone = m_padZone;
     if (zone == 0) {
       if (dy < 0 && r == 0) zone = c <= 2 ? 1 : 2;                                  // up from the top row: the page tabs
-      else if (dy > 0 && r == rows - 1) zone = c <= 1 ? 3 : 6;                      // down from the last row: Shift / Delete
+      else if (dy > 0 && r == rows - 1) {                                           // down from the last row: the bottom row of function buttons (3 shift / small, 4, 5 dakuten, 6 delete) under that column
+        static const int byCol[5][4] = { { 3, 4, 5, 6 }, { 4, 3, 5, 6 }, { 4, 5, 3, 6 }, { 5, 4, 6, 3 }, { 6, 5, 4, 3 } };
+        zone = 0;
+        for (int k = 0; k < 4 && !zone; k++) if (etcOk(byCol[c][k])) zone = byCol[c][k];
+      }
       else {
         for (int guard = 0; guard < 40; guard++) {
           c = (c + dx + cols) % cols; r = (r + dy + rows) % rows;
@@ -165,8 +253,15 @@ void InputName::PadUpdate() {
       switch (zone) {
         case 1: if (dx > 0) zone = 2; else if (dy > 0) { zone = 0; m_padFocus = gridAt(0, 0); } break;
         case 2: if (dx < 0) zone = 1; else if (dy > 0) { zone = 0; m_padFocus = gridAt(0, 3); } break;
-        case 3: if (dx > 0) zone = 6; else if (dy < 0) { zone = 0; m_padFocus = gridAt(rows - 1, 0); } else if (dy > 0) zone = 7; break;
-        case 6: if (dx < 0) zone = 3; else if (dy < 0) { zone = 0; m_padFocus = gridAt(rows - 1, 4); } else if (dy > 0) zone = etcOk(8) ? 8 : 7; break;
+        case 3: case 4: case 5: case 6: {
+          static const int bottom[4] = { 3, 4, 5, 6 };
+          if (dx) {                                                                  // along the bottom row, over the enabled buttons only
+            int i = zone - 3;
+            for (int k = 0; k < 3; k++) { i += dx; if (i < 0 || i > 3) break; if (etcOk(bottom[i])) { zone = bottom[i]; break; } }
+          } else if (dy < 0) { static const int colFor[7] = { 0, 0, 0, 0, 1, 3, 4 }; m_padFocus = gridAt(rows - 1, colFor[zone]); zone = 0; }
+          else if (dy > 0) zone = (m_padZone == 6 && etcOk(8)) ? 8 : 7;
+          break;
+        }
         case 7: if (dx > 0 && etcOk(8)) zone = 8; else if (dy < 0) zone = 3; break;
         case 8: if (dx < 0) zone = 7; else if (dy < 0) zone = 6; break;
       }
@@ -201,6 +296,7 @@ void InputName::Update() {
   RawPads& pad = TouchPad::m_pad;
   if (!m_bDisableBack && TouchPad::m_bToggleESC) { m_status = -1; Sound::PlaySE(300); }
   if (m_status == -1) {
+    m_port->Send(1, 32, 0);
     m_status = 9;
   } else if (m_status == 1) {
     std::string utf8 = ToUtf8(m_result);
@@ -259,24 +355,58 @@ void InputName::Update() {
   }
 }
 
+void InputName::UseSet(int mode) { m_mojis = m_mojiSet[mode]; m_mojisLen = m_mojiSetLen[mode]; }
+
 void InputName::SetLanguage(int lng, int resultMax) {
-  m_etcText[0] = "Alphabet"; m_etcText[1] = "\xC3\xA0 \xC3\x80"; m_etcText[2] = "Shift"; m_etcText[3] = ""; m_etcText[4] = ""; m_etcText[5] = "Delete"; m_etcText[6] = "Enter";
-  if (GetLangages::m_langagesNumber == 2) { m_etcText[2] = "시프트"; m_etcText[5] = "지우기"; m_etcText[6] = "결정"; }
-  m_mojis = MojiSet(m_mode); m_mojisLen = 70;
-  m_shiftNum = 1;
-  int num = m_mojisLen >> m_shiftNum;
-  if (GetLangages::m_langagesNumber == 1) m_blank = u'_';
-  else { m_etcText[1] = ""; m_blank = u'＿'; }
+  std::string array[7];
+  int num;
+  if (GetLangages::m_langagesNumber == 0) {
+    if (resultMax == 0) {
+      resultMax = 16;
+      m_mojiSet[0] = C_CAMPAIGN[0]; m_mojiSet[1] = C_CAMPAIGN[1]; m_mojiSetLen[0] = C_CAMPAIGN_LEN[0]; m_mojiSetLen[1] = C_CAMPAIGN_LEN[1];
+      for (int i = 0; i < 7; i++) array[i] = C_CAMPAIGN_ETC[i];
+      UseSet(m_mode);
+      m_shiftNum = 0;
+      num = m_mojisLen;
+      m_blank = u'\uff3f';
+      lng = 0;
+      m_bCampaign = true;
+    } else {
+      m_mojiSet[0] = C_JAPANESE[0]; m_mojiSet[1] = C_JAPANESE[1]; m_mojiSetLen[0] = C_JAPANESE_LEN[0]; m_mojiSetLen[1] = C_JAPANESE_LEN[1];
+      for (int i = 0; i < 7; i++) array[i] = C_JAPANESE_ETC[i];
+      UseSet(m_mode);
+      m_shiftNum = 2;
+      num = m_mojisLen >> m_shiftNum;
+      m_blank = u'\uff3f';
+    }
+  } else {
+    m_mojiSet[0] = C_LOCALIZE[0]; m_mojiSet[1] = C_LOCALIZE[1]; m_mojiSetLen[0] = C_LOCALIZE_LEN[0]; m_mojiSetLen[1] = C_LOCALIZE_LEN[1];
+    UseSet(m_mode);
+    m_shiftNum = 1;
+    num = m_mojisLen >> m_shiftNum;
+    if (GetLangages::m_langagesNumber == 1) {
+      m_blank = u'_';
+      for (int i = 0; i < 7; i++) array[i] = C_ALPHABET_ETC[i];
+    } else {
+      C_ALPHABET_ETC[1] = "";
+      m_blank = u'\uff3f';
+      if (GetLangages::m_langagesNumber == 2) { C_ALPHABET_ETC[2] = "시프트"; C_ALPHABET_ETC[5] = "지우기"; C_ALPHABET_ETC[6] = "결정"; }
+      for (int i = 0; i < 7; i++) array[i] = C_ALPHABET_ETC[i];
+    }
+  }
+  for (int i = 0; i < 7; i++) m_etcText[i] = array[i];
   m_max = resultMax;
   m_pushedIds.assign(m_max, -1);
   m_mojiModes.assign(m_max, 0);
   for (int j = 0; j < (int)m_result.size(); j++) {
     bool flag = false; char16_t c = m_result[j];
     for (int num2 = 0; !flag && num2 < 2; num2++) {
-      const char16_t* array2 = C_LOCALIZE[num2];
-      for (int num3 = 0; !flag && num3 < 70; num3++) {
-        if ((flag = array2[num3] == c)) {
-          if (num3 >= (70 >> 1)) num3 -= 70 >> 1;
+      const char16_t* array3 = m_mojiSet[num2];
+      int len3 = m_mojiSetLen[num2];
+      if (!array3) break;
+      for (int num3 = 0; !flag && num3 < len3; num3++) {
+        if ((flag = array3[num3] == c)) {
+          if (num3 >= (len3 >> 1)) num3 -= len3 >> 1;
           m_mojiModes[j] = num2; m_pushedIds[j] = num3;
         }
       }
@@ -300,8 +430,19 @@ void InputName::SetLanguage(int lng, int resultMax) {
   m_parts.push_back(menuParts);
   m_tail = 82.f * (float)(num / 5) - m_cam->orthographicSize * 2.f;
   m_text = m_upframe->AddTextMesh(Vector3(225.f, 4.f, 709.f), 9.5f, TextAlignment::Center, TextAnchor::MiddleCenter)->GetComponent<TextMesh>();
-  if (GetLangages::m_langagesNumber == 2) { m_text->transform()->localPosition = Vector3(226.f, 4.f, 709.f); m_text->characterSize = 9.f; m_text->tabSize = 4.f; }
-  else { m_text->transform()->localPosition = Vector3(222.f, 4.f, 709.f); m_text->tabSize = 6.f; }
+  if (GetLangages::m_langagesNumber != 0) {
+    if (GetLangages::m_langagesNumber == 2) {
+      if (m_baseUFrame == 309) { m_text->transform()->localPosition = Vector3(228.f, 4.f, 709.f); m_text->tabSize = 3.f; }
+      else { m_text->transform()->localPosition = Vector3(214.f, 4.f, 709.f); m_text->tabSize = 4.f; }
+    } else { m_text->transform()->localPosition = Vector3(222.f, 4.f, 709.f); m_text->tabSize = 6.f; }
+  } else if (m_bCampaign) {
+    m_text->transform()->localPosition = Vector3(55.f, 4.f, 709.f);
+    m_text->characterSize = 8.5f;
+    m_text->tabSize = 1.f;
+    m_text->anchor = (int)TextAnchor::MiddleLeft;
+  } else {
+    m_text->tabSize = 3.f;
+  }
   m_text->text = MakeDispName(m_result);
 
   auto makeEtc = [&](float w, float h, short id) { MenuParts* p = MenuParts::CreateButton(w, h, id, 0); return p; };
@@ -359,19 +500,36 @@ void InputName::SetVisible(bool bShow) {
 }
 
 void InputName::SetMode(int mode) {
-  m_mojis = MojiSet(m_mode = mode); m_mojisLen = 70;
-  m_etc[m_mode]->m_list[0]->m_intChanger(2);
-  m_etc[(m_mode == 0) ? 1 : 0]->m_list[0]->m_intChanger(0);
-  if (GetLangages::m_langagesNumber != 1) { m_etc[0]->m_list[0]->m_intChanger(2); m_etc[1]->m_list[0]->m_intChanger(2); }
-  m_etc[3]->m_list[0]->m_intChanger(2);
-  m_etc[4]->m_list[0]->m_intChanger(2);
-  m_upframe->m_list[0]->m_intChanger(m_baseUFrame + mode);
-  int num = m_mojisLen >> m_shiftNum;
-  int num2 = m_bShift ? num : 0;
-  for (int i = 0; i < num; i++) {
-    if (m_chars[i]) {
-      if (m_mojis[i] == C_NA) { m_chars[i]->m_list[0]->m_intChanger(2); m_chars[i]->m_list[1]->m_stringChanger(std::string()); }
-      else { m_chars[i]->m_list[0]->m_intChanger(0); m_chars[i]->m_list[1]->m_stringChanger(ToUtf8(std::u16string(1, m_mojis[num2 + i]))); }
+  if (GetLangages::m_langagesNumber != 0) {
+    UseSet(m_mode = mode);
+    m_etc[m_mode]->m_list[0]->m_intChanger(2);
+    m_etc[(m_mode == 0) ? 1 : 0]->m_list[0]->m_intChanger(0);
+    if (GetLangages::m_langagesNumber != 1) { m_etc[0]->m_list[0]->m_intChanger(2); m_etc[1]->m_list[0]->m_intChanger(2); }
+    m_etc[3]->m_list[0]->m_intChanger(2);
+    m_etc[4]->m_list[0]->m_intChanger(2);
+    m_upframe->m_list[0]->m_intChanger(m_baseUFrame + mode);
+    int num = m_mojisLen >> m_shiftNum;
+    int num2 = m_bShift ? num : 0;
+    for (int i = 0; i < num; i++) {
+      if (m_chars[i]) {
+        if (m_mojis[i] == C_NA) { m_chars[i]->m_list[0]->m_intChanger(2); m_chars[i]->m_list[1]->m_stringChanger(std::string()); }
+        else { m_chars[i]->m_list[0]->m_intChanger(0); m_chars[i]->m_list[1]->m_stringChanger(ToUtf8(std::u16string(1, m_mojis[num2 + i]))); }
+      }
+    }
+  } else {
+    if (m_shiftNum == 2) {
+      UseSet(m_mode = mode);
+      m_etc[m_mode]->m_list[0]->m_intChanger(2);
+      m_etc[(m_mode == 0) ? 1 : 0]->m_list[0]->m_intChanger(0);
+    } else {
+      UseSet(m_mode = 0);
+      for (int i = 0; i < 5; i++) m_etc[i]->m_list[0]->m_intChanger(2);
+    }
+    m_upframe->m_list[0]->m_intChanger(m_baseUFrame + mode);
+    int num3 = m_mojisLen >> m_shiftNum;
+    int num4 = m_bShift ? num3 : 0;
+    for (int j = 0; j < num3; j++) {
+      if (m_chars[j]) m_chars[j]->m_list[1]->m_stringChanger(ToUtf8(std::u16string(1, m_mojis[j + num4])));
     }
   }
   if (m_boot) UiCameras::RetagFrom(transform(), 8, UiCameras::kBootLayer);     // landscape start flow: layer-8 parts follow the centred camera
@@ -417,11 +575,11 @@ void InputName::Setup(UnityOBJList& uol) {
   menuParts->AddIcon(Vector3::zero, 0, true, 1.f);
   menuParts->Build(4, Vector3(45.f, 4.f, 716.f), m_upframe->transform());
   m_parts.push_back(menuParts);
-  menuParts = MenuParts::CreateBuildFrameParts(286, 6, 0.f, 0.f, -2.f + num4);
+  menuParts = MenuParts::CreateBuildFrameParts(306, 6, 0.f, 0.f, -2.f + num4);
   menuParts->transform()->localScale = Vector3(1.f, 1.f, m_invScale);
   menuParts->transform()->SetParent(transform());
   m_parts.push_back(menuParts);
-  menuParts = MenuParts::CreateBuildFrameParts(285, 6, 0.f, 0.f, -2.f);
+  menuParts = MenuParts::CreateBuildFrameParts(305, 6, 0.f, 0.f, -2.f);
   menuParts->transform()->SetParent(transform());
   m_parts.push_back(menuParts);
   m_root = (new GameObject())->transform;
@@ -436,9 +594,9 @@ void InputName::Setup(UnityOBJList& uol) {
   m_port->SetTableForCode(2, [this](short code) {
     if (code == 0) {
       m_result = FromUtf8(m_port->Receive().ConvertString());
-      m_bDefName = GetLangages::m_langagesNumber != 1 && !m_result.empty() && (m_result[0] & 0xFF00) != 0;
+      if (GetLangages::m_langagesNumber > 1) m_bDefName = !m_result.empty() && (m_result[0] & 0xFF00) != 0;
     } else {
-      m_baseUFrame = 289;
+      m_baseUFrame = 309;
       m_upframe->m_list[0]->m_intChanger(m_baseUFrame);
       m_parts[1]->m_list[0]->m_intChanger(code);
     }

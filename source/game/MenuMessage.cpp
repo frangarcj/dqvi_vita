@@ -7,10 +7,10 @@
 #include "utils/logger.h"
 
 MenuMessage::CANVAS_DATA MenuMessage::canvas_data[4] = {
-  { 192, 4, Vector2(0.f, -235.f), 1.5f, 1.f, -90.f, false },
-  { 193, 0, Vector2(225.f, 15.5f), 0.f, 1.f, 758.f, false },
-  { 194, 0, Vector2(225.f, 15.5f), 0.f, 0.9f, 692.f, false },
-  { 194, 0, Vector2(225.f, 15.5f), 0.f, 0.9f, 692.f, true },
+  { 212, 4, Vector2(0.f, -235.f), 1.5f, 1.f, -90.f, false },
+  { 213, 0, Vector2(225.f, 15.5f), 0.f, 1.f, 758.f, false },
+  { 214, 0, Vector2(225.f, 15.5f), 0.f, 0.9f, 692.f, false },
+  { 214, 0, Vector2(225.f, 15.5f), 0.f, 0.9f, 692.f, true },
 };
 MenuParts* MenuMessage::m_window = nullptr;
 int MenuMessage::s_shakeTable[8][2] = { { -6, 6 }, { 6, -6 }, { 6, -6 }, { -6, 6 }, { 6, 6 }, { -6, -6 }, { -6, -6 }, { 6, 6 } };
@@ -145,13 +145,13 @@ void MenuMessage::NoticeReceive(Param prm) {
       if (m_nowType == 0) {
         if (prm[1] == 0) {
           if (m_bWho) {
-            m_frame->Change(192);
+            m_frame->Change(212);
             m_who->text = "";
             m_bWho = false;
           }
         } else {
           if (!m_bWho) {
-            m_frame->Change(191);
+            m_frame->Change(211);
             m_bWho = true;
           }
           m_who->text = Receive().ConvertString();
@@ -160,6 +160,8 @@ void MenuMessage::NoticeReceive(Param prm) {
         m_bWho = false;
         m_who->text = "";
       }
+      break;
+    case 5:
       break;
   }
 }

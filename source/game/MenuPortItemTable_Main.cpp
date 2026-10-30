@@ -53,7 +53,10 @@ MenuParts* MenuPortItemTable::Sub_CharaButton(MenuPortItem* item, short no, Tran
 	menuParts->AddIcon(0, 45.f, 2.f, 0.f, 0, false, 1.1f);
 	menuParts->AddIcon(0, 45.f, 2.f, -18.f, 0, false, 1.1f);
 	menuParts->Build(0, indent, x, y, z, parent);
-	MenuParts::APPLY_HERO = 1;
+	if (GetLangages::m_langagesNumber != 0)
+	{
+		MenuParts::APPLY_HERO = 1;
+	}
 	menuParts->AddTextMesh(Vector3(102.f, 4.f, -15.f), 9.5f, TextAlignment::Center, TextAnchor::UpperCenter);
 	menuParts->AddTextMesh(Vector3(8.f, 4.f, -43.f), 9.f);
 	menuParts->AddTextMesh(Vector3(8.f, 4.f, -62.f), 9.f);
@@ -144,7 +147,10 @@ MenuPortItem* MenuPortItemTable::Make_NameButton(short port, short type) {
 Renderer* MenuPortItemTable::Sub_NameButton(MenuPortItem* item, short no, Transform* parent, int start, int diffy, bool bSubText) {
 	MenuParts* p = MenuParts::CreateButton(166.f, 18.f, no, 16);
 	p->Build(4, 8, -146.f, 4.f, start - diffy * no, parent);
-	MenuParts::APPLY_HERO = 1;
+	if (GetLangages::m_langagesNumber != 0)
+	{
+		MenuParts::APPLY_HERO = 1;
+	}
 	GameObject* text = p->AddTextMesh(Vector3(0.35f, 4.f, -0.15f), 9.5f, TextAlignment::Center, TextAnchor::MiddleCenter, 1.05f);
 	if (bSubText)
 	{
@@ -164,7 +170,14 @@ Renderer* MenuPortItemTable::Sub_NameButton(MenuPortItem* item, short no, Transf
 	{
 		if (code != 0)
 		{
-			text->transform->localPosition = Vector3(0.35f, 4.f, MenuParts::BIAS_FONT_Y + ((code != 2) ? (-0.15f) : 5.f));
+			if (GetLangages::m_langagesNumber == 1)
+			{
+				text->transform->localPosition = Vector3(0.35f, 4.f, (code != 2) ? 3.5f : 9.f);
+			}
+			else
+			{
+				text->transform->localPosition = Vector3(0.35f, 4.f, (code != 2) ? (-0.15f) : 5.f);
+			}
 		}
 		p->gameObject->SetActiveRecursively(code != 0);
 	});
@@ -211,32 +224,33 @@ void MenuPortItemTable::Sub_ItemButton(MenuPortItem* item, short no, Transform* 
 	p->AddIcon(6, 0.f, 6.f, 0.f, 1, false, 0.6f);
 	p->AddIcon(6, 10.f, 6.f, 0.f, 1, false, 0.6f);
 	p->Build(4, 8, -146.f, 4.f, 382 - 67 * no, parent);
-	Transform* txtrns = p->AddTextMesh(Vector3(-38.f, 4.f, 0.f), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.05f)->transform;
+	TextMesh* t = p->AddTextMesh(Vector3(-38.f, 4.f, 0.f), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.05f)->GetComponent<TextMesh>();
 	p->SetEnableButtonTextColorChange();
 	short partsNo = item->AddParts(p);
 	item->SetTableForCode(no, [=](short code) mutable
 	{
 		if (code > 0)
 		{
+			Vector3 localPosition = t->transform()->localPosition;
+			if ((code & 0xFF00) == 0)
+			{
+				localPosition.x = -38.f;
+				t->transform()->localPosition = localPosition;
+				t->anchor = (int)TextAnchor::MiddleLeft;
+			}
+			else
+			{
+				localPosition.x = 0.f;
+				t->transform()->localPosition = localPosition;
+				t->anchor = (int)TextAnchor::MiddleCenter;
+			}
+			code &= 0xFF;
 			p->gameObject->SetActiveRecursively(true);
 			p->m_button->m_intChanger(0 + code - 1);
 		}
 		else
 		{
-			switch (code)
-			{
-			case -2:
-				txtrns->localPosition = Vector3(-38.f, 4.f, MenuParts::BIAS_FONT_Y);
-				txtrns->GetComponent<TextMesh>()->anchor = (int)TextAnchor::MiddleLeft;
-				break;
-			case -3:
-				txtrns->localPosition = Vector3(0.f, 4.f, MenuParts::BIAS_FONT_Y);
-				txtrns->GetComponent<TextMesh>()->anchor = (int)TextAnchor::MiddleCenter;
-				break;
-			default:
-				p->gameObject->SetActiveRecursively(false);
-				break;
-			}
+			p->gameObject->SetActiveRecursively(false);
 		}
 	});
 	item->SetTableForItemParam(no, 0, partsNo, 1);
@@ -251,10 +265,20 @@ MenuPortItem* MenuPortItemTable::Make_ItemInfo(short port, short type) {
 	MenuParts* menuParts = MenuParts::Create(0);
 	menuParts->AddIcon(0, 0.f, 0.f, 0.f, 4, true, 0.8f);
 	menuParts->Build(4, 6, 26.f, 8.f, 458.f);
-	MenuParts::APPLY_HERO = 2;
+	if (GetLangages::m_langagesNumber != 0)
+	{
+		MenuParts::APPLY_HERO = 2;
+	}
 	menuParts->AddTextMesh(Vector3(62.75f, 0.f, 500.f - num), 9.f, TextAlignment::Center, TextAnchor::MiddleCenter);
 	menuParts->AddTextMesh(Vector3(21.f, 0.f, 457.5f - num), 9.f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.15f);
-	menuParts->AddTextMesh(Vector3(240.5f, 0.f, 471.5f - num), 8.75f, TextAlignment::Left, TextAnchor::MiddleLeft, 1.25f);
+	if (GetLangages::m_langagesNumber == 1)
+	{
+		menuParts->AddTextMesh(Vector3(238.f, 0.f, 471.5f - num), 7.75f, TextAlignment::Left, TextAnchor::MiddleLeft);
+	}
+	else
+	{
+		menuParts->AddTextMesh(Vector3(240.5f, 0.f, 472.5f - num), 8.75f, TextAlignment::Left, TextAnchor::MiddleLeft);
+	}
 	menuParts->AddTextMesh(Vector3(-12.f, 0.f, 56.f - num), 9.f, TextAlignment::Left, TextAnchor::UpperLeft, 1.2f);
 	GameObject* useText = menuParts->AddTextMesh(Vector3(190.f, 0.f, 471.5f - num), 8.75f, TextAlignment::Center, TextAnchor::MiddleCenter);
 	menuPortItem->AddParts(menuParts);
@@ -293,42 +317,61 @@ MenuPortItem* MenuPortItemTable::Make_Status(short port, short type) {
 		if (GetLangages::m_langagesNumber == 2)
 		{
 			MenuParts::APPLY_HERO = 1;
-			modoru->AddTextMesh(Vector3(-236.f, 4.f, 466.f), 9.5f, TextAlignment::Left, TextAnchor::MiddleLeft);
+		}
+		modoru->AddTextMesh(Vector3(-236.f, 4.f, 506.f), 9.5f);
+		modoru->AddTextMesh(Vector3(19.f, 4.f, 506.f), 9.5f, TextAlignment::Right, TextAnchor::UpperRight);
+		modoru->AddTextMesh(Vector3(-236.f, 4.f, 392.f), 9.f, TextAlignment::Left, TextAnchor::UpperLeft, 1.51f);
+		if (GetLangages::m_langagesNumber == 2)
+		{
+			modoru->AddTextMesh(Vector3(-166.f, 4.f, 392.f), 9.f, TextAlignment::Left, TextAnchor::UpperLeft, 1.51f);
 		}
 		else
 		{
-			modoru->AddTextMesh(Vector3(-236.f, 4.f, 476.f), 9.5f);
+			modoru->AddTextMesh(Vector3(-141.f, 4.f, 392.f), 9.f, TextAlignment::Left, TextAnchor::UpperLeft, 1.51f);
 		}
-		modoru->AddTextMesh(Vector3(19.f, 4.f, 476.f), 9.5f, TextAlignment::Right, TextAnchor::UpperRight);
-		modoru->AddTextMesh(Vector3(-236.f, 4.f, 435.f), 9.f, TextAlignment::Left, TextAnchor::UpperLeft, 1.51f);
-		modoru->AddTextMesh(Vector3(-141.f, 4.f, 435.f), 9.f, TextAlignment::Left, TextAnchor::UpperLeft, 1.51f);
+		if (GetLangages::m_langagesNumber == 1)
+		{
+			modoru->AddTextMesh(Vector3(-236.f, 4.f, 469.f), 9.f, TextAlignment::Left, TextAnchor::UpperLeft, 1.3f);
+		}
+		else
+		{
+			modoru->AddTextMesh(Vector3(-236.f, 4.f, 465.f), 9.f);
+		}
 		break;
 	case 1:
-		modoru->AddTextMesh(Vector3(-108.5f, 4.f, 476.f), 9.5f, TextAlignment::Center, TextAnchor::UpperCenter);
-		modoru->AddTextMesh(Vector3(-236.f, 4.f, 435.f), 9.f, TextAlignment::Left, TextAnchor::UpperLeft, 1.13f);
+		modoru->AddTextMesh(Vector3(-108.5f, 4.f, 506.f), 9.5f, TextAlignment::Center, TextAnchor::UpperCenter);
+		modoru->AddTextMesh(Vector3(-236.f, 4.f, 460.f), 9.f, TextAlignment::Left, TextAnchor::UpperLeft, 1.13f);
 		break;
 	case 2:
-		modoru->AddTextMesh(Vector3(-108.5f, 4.f, 476.f), 9.5f, TextAlignment::Center, TextAnchor::UpperCenter);
-		modoru->AddTextMesh(Vector3(-241.f, 4.f, 435.f), 8.5f, TextAlignment::Left, TextAnchor::UpperLeft, 1.24f);
-		modoru->AddTextMesh(Vector3(-105.f, 4.f, 435.f), 8.5f, TextAlignment::Left, TextAnchor::UpperLeft, 1.24f);
+		modoru->AddTextMesh(Vector3(-108.5f, 4.f, 506.f), 9.5f, TextAlignment::Center, TextAnchor::UpperCenter);
+		Sub_StatusButton(menuPortItem, 11, 166.f, 18.f, 80.f, 4.f, 460.f, modoru->transform());
+		Sub_StatusButton(menuPortItem, 12, 166.f, 18.f, 80.f, 4.f, 393.f, modoru->transform());
 		break;
 	case 3:
-		modoru->AddTextMesh(Vector3(-236.f, 4.f, 543.f), 9.5f, TextAlignment::Left, TextAnchor::UpperLeft, 2.76f);
-		modoru->AddTextMesh(Vector3(9.5f, 4.f, 520.f), 9.5f, TextAlignment::Right, TextAnchor::UpperRight, 2.76f);
+		modoru->AddTextMesh(Vector3(-236.f, 4.f, 505.f), 9.5f, TextAlignment::Left, TextAnchor::UpperLeft, 2.76f);
+		modoru->AddTextMesh(Vector3(9.5f, 4.f, 478.f), 9.5f, TextAlignment::Right, TextAnchor::UpperRight, 2.76f);
 		break;
 	case 4:
-		modoru->AddTextMesh(Vector3(-244.f, 4.f, 544.f), 8.5f, TextAlignment::Left, TextAnchor::UpperLeft, 4.88f);
-		MenuParts::APPLY_HERO = 2;
-		modoru->AddTextMesh(Vector3(-203.5f, 4.f, 544.f), 8.5f, TextAlignment::Left, TextAnchor::UpperLeft, 4.88f);
-		if (GetLangages::m_langagesNumber < 3)
+		modoru->AddTextMesh(Vector3(-244.f, 4.f, 505.f), 8.5f, TextAlignment::Left, TextAnchor::UpperLeft, 4.88f);
+		if (GetLangages::m_langagesNumber != 0)
 		{
-			modoru->AddTextMesh(Vector3(-52.f, 4.f, 544.f), 8.5f, TextAlignment::Left, TextAnchor::UpperLeft, 4.88f);
+			MenuParts::APPLY_HERO = 2;
+			modoru->AddTextMesh(Vector3(-203.5f, 4.f, 505.f), 8.5f, TextAlignment::Left, TextAnchor::UpperLeft, 4.88f);
+			if (GetLangages::m_langagesNumber < 3)
+			{
+				modoru->AddTextMesh(Vector3(-52.f, 4.f, 505.f), 8.5f, TextAlignment::Left, TextAnchor::UpperLeft, 4.88f);
+			}
+			else
+			{
+				modoru->AddTextMesh(Vector3(-62.f, 4.f, 505.f), 8.5f, TextAlignment::Left, TextAnchor::UpperLeft, 4.88f);
+			}
 		}
 		else
 		{
-			modoru->AddTextMesh(Vector3(-62.f, 4.f, 544.f), 8.5f, TextAlignment::Left, TextAnchor::UpperLeft, 4.88f);
+			modoru->AddTextMesh(Vector3(-203.5f, 4.f, 505.f), 8.5f, TextAlignment::Left, TextAnchor::UpperLeft, 4.88f);
+			modoru->AddTextMesh(Vector3(-78.f, 4.f, 505.f), 8.5f, TextAlignment::Left, TextAnchor::UpperLeft, 4.88f);
 		}
-		modoru->AddTextMesh(Vector3(-239.f, 4.f, 521.5f), 8.5f, TextAlignment::Left, TextAnchor::UpperLeft, 1.22f);
+		modoru->AddTextMesh(Vector3(-239.f, 4.f, 483.5f), 8.5f, TextAlignment::Left, TextAnchor::UpperLeft, 1.22f);
 		break;
 	}
 	num = (short)(modoru->m_list.size() - num);
@@ -342,6 +385,11 @@ MenuPortItem* MenuPortItemTable::Make_Status(short port, short type) {
 		modoru->m_list[0]->m_intChanger(2);
 		modoru->m_list[1]->m_intChanger(29);
 	});
+	if (type < 3)
+	{
+		short partsNo = Sub_StatusButton(menuPortItem, 10, 180.f, 24.f, 44.f, 4.f, 34.f, modoru->transform());
+		menuPortItem->SetTableForCode(10, partsNo);
+	}
 	return menuPortItem;
 }
 
@@ -413,7 +461,10 @@ MenuPortItem* MenuPortItemTable::Make_MemberShiftButton(short port, short type) 
 		menuParts2->AddIcon(0, 43.f, 2.f, 0.f, 0, false, 1.1f);
 		menuParts2->AddIcon(0, 43.f, 2.f, -18.f, 0, false, 1.1f);
 		menuParts2->Build(0, 6, 171.f, 4.f, 516 - 130 * num, menuParts->transform());
-		MenuParts::APPLY_HERO = 1;
+		if (GetLangages::m_langagesNumber != 0)
+		{
+			MenuParts::APPLY_HERO = 1;
+		}
 		menuParts2->AddTextMesh(Vector3(58.f, 4.f, -15.f), 9.5f);
 		menuParts2->AddTextMesh(Vector3(11.f, 4.f, -45.5f), 9.f, TextAlignment::Left, TextAnchor::UpperLeft, 1.2f);
 		menuParts2->AddTextMesh(Vector3(2.f, 4.f, -2.f), 8.5f);
@@ -434,7 +485,7 @@ MenuPortItem* MenuPortItemTable::Make_MemberShiftButton(short port, short type) 
 
 MenuPortItem* MenuPortItemTable::Make_MemberShift(short port, short type) {
 	MenuPortItem* menuPortItem = new MenuPortItem(port, type);
-	MenuParts* menuParts = MenuParts::CreateBuildFrameParts(268, 6, 0.f, 0.f, -2.f, true);
+	MenuParts* menuParts = MenuParts::CreateBuildFrameParts(288, 6, 0.f, 0.f, -2.f, true);
 	menuParts->SetButtonColliderOut(-1, 128);
 	menuPortItem->AddParts(menuParts);
 	for (short num = 0; num < 4; num++)
@@ -446,7 +497,10 @@ MenuPortItem* MenuPortItemTable::Make_MemberShift(short port, short type) {
 		menuParts2->AddIcon(0, 44.f, 2.f, 0.f, 0, false, 1.1f);
 		menuParts2->AddIcon(0, 44.f, 2.f, -18.f, 0, false, 1.1f);
 		menuParts2->Build(0, 6, 5.f, 4.f, 519.f - 130.f * (float)num, menuParts->transform());
-		MenuParts::APPLY_HERO = 1;
+		if (GetLangages::m_langagesNumber != 0)
+		{
+			MenuParts::APPLY_HERO = 1;
+		}
 		menuParts2->AddTextMesh(Vector3(63.f, 0.f, -2.f), 9.5f);
 		menuParts2->AddTextMesh(Vector3(14.f, 0.f, -24.f), 9.f, TextAlignment::Left, TextAnchor::UpperLeft, 1.02f)->GetComponent<TextMesh>()->tabSize = ((GetLangages::m_langagesNumber != 2) ? 8 : 5);
 		menuParts2->AddTextMesh(Vector3(1.f, 4.f, -1.f), 8.5f);

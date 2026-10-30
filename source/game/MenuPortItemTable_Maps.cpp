@@ -13,21 +13,27 @@
 
 MenuPortItem* MenuPortItemTable::Make_ShopMap(short port, short type) {
 	MenuPortItem* menuPortItem = new MenuPortItem(port, type);
-	MenuParts* menuParts = MenuParts::CreateWindow0(430.f, 319.5f);
-	menuParts->Build(0, 0, -2.f, 0.f, 2.f);
+	MenuParts* root = MenuParts::CreateWindow0(430.f, 319.5f);
+	root->SetButton(-1, 1024);
+	root->m_externalToggle = true;
+	root->m_isHit = [=](Ray& ray) mutable
+	{
+		return !root->defaultIsHit(ray);
+	};
+	root->Build(0, 0, -2.f, 0.f, 2.f);
+	menuPortItem->AddParts(root);
+	MenuParts* menuParts = MenuParts::CreateFromTexture("Menu/map/shop", true, 0.75f);
+	menuParts->Build(0, 0, 2.f, 2.f, -2.f);
+	menuParts->transform()->localScale = Vector3(0.99f, 0.99f, 0.99f);
+	menuParts->transform()->SetParent(root->transform());
 	menuPortItem->AddParts(menuParts);
-	MenuParts* menuParts2 = MenuParts::CreateFromTexture("Menu/map/shop", true, 0.75f);
-	menuParts2->Build(0, 0, 2.f, 2.f, -2.f);
-	menuParts2->transform()->localScale = Vector3(0.99f, 0.99f, 0.99f);
-	menuParts2->transform()->SetParent(menuParts->transform());
-	menuPortItem->AddParts(menuParts2);
-	menuParts2 = MenuParts::CreateBuildFrameParts(190, 1, 0.f, 4.f, 0.f);
-	menuParts2->transform()->SetParent(menuParts->transform());
-	menuParts2->AddTextMesh(1, 0.f, 8.f, -48.f, 9.5f, TextAlignment::Center, TextAnchor::MiddleCenter)->transform->SetParent(menuParts2->transform());
-	menuParts2->AddTextMesh(0, 52.f, 8.f, -80.f, 9.f, TextAlignment::Left, TextAnchor::UpperLeft, 1.8f)->transform->SetParent(menuParts2->transform());
-	menuParts2->AddTextMesh(0, 379.f, 8.f, -80.f, 9.f, TextAlignment::Right, TextAnchor::UpperRight, 1.8f)->transform->SetParent(menuParts2->transform());
-	GameObject* page = menuParts2->AddTextMesh(1, 0.f, 9.f, -315.5f, 9.5f, TextAlignment::Center, TextAnchor::MiddleCenter);
-	short partsNo = menuPortItem->AddParts(menuParts2);
+	menuParts = MenuParts::CreateBuildFrameParts(210, 1, 0.f, 4.f, 0.f);
+	menuParts->transform()->SetParent(root->transform());
+	menuParts->AddTextMesh(1, 0.f, 8.f, -48.f, 9.5f, TextAlignment::Center, TextAnchor::MiddleCenter)->transform->SetParent(menuParts->transform());
+	menuParts->AddTextMesh(0, 52.f, 8.f, -80.f, 9.f, TextAlignment::Left, TextAnchor::UpperLeft, 1.8f)->transform->SetParent(menuParts->transform());
+	menuParts->AddTextMesh(0, 379.f, 8.f, -80.f, 9.f, TextAlignment::Right, TextAnchor::UpperRight, 1.8f)->transform->SetParent(menuParts->transform());
+	GameObject* page = menuParts->AddTextMesh(1, 0.f, 9.f, -315.5f, 9.5f, TextAlignment::Center, TextAnchor::MiddleCenter);
+	short partsNo = menuPortItem->AddParts(menuParts);
 	menuPortItem->SetTableForCode(0, partsNo);
 	menuPortItem->SetTableForCode(1, [=](short code) mutable
 	{
@@ -37,12 +43,12 @@ MenuPortItem* MenuPortItemTable::Make_ShopMap(short port, short type) {
 	menuPortItem->SetTableForItemParam(0, 1, partsNo, 2);
 	menuPortItem->SetTableForItemParam(0, 2, partsNo, 3);
 	menuPortItem->SetTableForItemParam(0, 3, partsNo, 4);
-	menuParts2 = MenuParts::CreateButtonIcon(10, 0, 1.f, -1, 4);
-	menuParts2->Build(4, 1, -190.f, 9.f, -311.5f, page->transform);
-	menuPortItem->AddParts(menuParts2);
-	menuParts2 = MenuParts::CreateButtonIcon(10, 1, 1.f, -1, 8);
-	menuParts2->Build(4, 1, 190.f, 9.f, -311.5f, page->transform);
-	menuPortItem->AddParts(menuParts2);
+	menuParts = MenuParts::CreateButtonIcon(10, 0, 1.f, -1, 4);
+	menuParts->Build(4, 1, -190.f, 9.f, -311.5f, page->transform);
+	menuPortItem->AddParts(menuParts);
+	menuParts = MenuParts::CreateButtonIcon(10, 1, 1.f, -1, 8);
+	menuParts->Build(4, 1, 190.f, 9.f, -311.5f, page->transform);
+	menuPortItem->AddParts(menuParts);
 	return menuPortItem;
 }
 
@@ -50,7 +56,6 @@ MenuPortItem* MenuPortItemTable::Make_CityMap(short port, short type) {
 	MenuPortItem* item = new MenuPortItem(port, type);
 	MenuParts* root = MenuParts::CreateWindow0(430.f, 319.5f);
 	MenuParts* posf = MenuParts::Create(3);
-	std::shared_ptr<ICityMap> imap;
 	root->SetButton(-1, 1);
 	root->m_isHit = [=](Ray& ray) mutable
 	{
@@ -67,7 +72,7 @@ MenuPortItem* MenuPortItemTable::Make_CityMap(short port, short type) {
 	posf->AddIcon(Vector3::zero, 31, true, 0.5f);
 	posf->Build(6, 0, 0.f, 12.f, 0.f);
 	item->AddParts(posf);
-	item->SetTableForItemParam(0, 0, imap = std::make_shared<ICityMap>(item, posf, root->transform()));
+	item->SetTableForItemParam(0, 0, std::make_shared<ICityMap>(item, posf, root->transform()));
 	item->SetTableForCode(1, [=](short posx) mutable
 	{
 		Vector3 localPosition = posf->transform()->localPosition;
@@ -86,8 +91,7 @@ MenuPortItem* MenuPortItemTable::Make_CityMap(short port, short type) {
 	{
 		GameObject* gameObject = new GameObject();
 		gameObject->transform->SetParent(root->transform());
-		gameObject->transform->localPosition = Vector3(2.f, 14.f, -2.f);
-		gameObject->transform->localScale = Vector3(0.99f, 0.99f, 0.99f);
+		gameObject->transform->localPosition = Vector3(0.f, 14.f, 0.f);
 		gameObject->AddComponent<BlinkMapSymbol>()->SetParameter(item->Receive());
 	});
 	item->SetTableForCode(4, [=](short posxy) mutable
@@ -97,66 +101,6 @@ MenuPortItem* MenuPortItemTable::Make_CityMap(short port, short type) {
 		MenuParts* menuParts = MenuParts::Create(3);
 		menuParts->AddIcon(Vector3::zero, 29, true, 0.5f);
 		menuParts->Build(4, Vector3(x, 14.f, z), root->transform());
-	});
-	item->SetTableForCode(5, [=](short dummy) mutable
-	{
-		MenuPort::Param param = item->Receive();
-		MenuParts* menuParts = MenuParts::CreateBuildDummy(4, 0.f, 0.f, 0.f);
-		MeshFilter* meshFilter = menuParts->gameObject->AddComponent<MeshFilter>();
-		MeshRenderer* meshRenderer = menuParts->gameObject->AddComponent<MeshRenderer>();
-		Texture2D* texture2D = new Texture2D(256, 256, TextureFormat::ARGB32, false);
-		Material* material = new Material(MenuParts::l_partsShader);
-		texture2D->filterMode = FilterMode::Point;
-		TextAsset* textAsset = Resources::Load<TextAsset>("Menu/map/dq6ds_wmap1m");
-		static const std::vector<uint8_t> noBytes;
-		const std::vector<uint8_t>& bytes = textAsset ? textAsset->bytes : noBytes;
-		std::vector<Color32> array(65536, Color32(0, 0, 0, 0));
-		int num = 0;
-		int num2 = 16;
-		while (num < 16)
-		{
-			uint16_t num3 = (uint16_t)param[num];
-			int num4 = 0;
-			int num5 = 48;
-			while (num4 < 16)
-			{
-				if ((num3 & (1 << num4)) != 0)
-				{
-					for (int i = 0; i < 10; i++)
-					{
-						int num6 = num2 + i << 8;
-						int num7 = num5 + num6 << 2;
-						num6 = num5 + 65280 - num6;
-						int num8 = 0;
-						while (num8 < 10 && (size_t)num7 + 3 < bytes.size())
-						{
-							array[num6].r = bytes[num7++];
-							array[num6].g = bytes[num7++];
-							array[num6].b = bytes[num7++];
-							array[num6].a = bytes[num7++];
-							num8++;
-							num6++;
-						}
-					}
-				}
-				num4++;
-				num5 += 10;
-			}
-			num++;
-			num2 += 10;
-		}
-		texture2D->SetPixels32(array.data(), (int)array.size());
-		texture2D->Apply();
-		if (textAsset) Resources::UnloadAsset(textAsset);
-		menuParts->gameObject->layer = 8;
-		material->mainTexture = texture2D;
-		meshRenderer->setMaterial(material);
-		meshFilter->setMesh(OwnMesh(imap->m_self->gameObject->GetComponent<MeshFilter>()));
-		menuParts->transform()->SetParent(imap->m_self->parent());
-		menuParts->transform()->setPosition(imap->m_self->position() + Vector3::up);
-		menuParts->transform()->localScale = imap->m_self->localScale;
-		menuParts->m_uol.Adds(meshFilter, meshRenderer, texture2D, material);
-		item->AddParts(menuParts);
 	});
 	return item;
 }
@@ -184,7 +128,7 @@ GameObject* MenuPortItemTable::Sub_MonsterEncyclopediaButton(MenuPortItem* item,
 
 MenuPortItem* MenuPortItemTable::Make_MonsterEncyclopedia(short port, short type) {
 	MenuPortItem* menuPortItem = new MenuPortItem(port, type);
-	MenuParts* menuParts = MenuParts::CreateBuildFrameParts(265, 6, 0.f, 0.f, -2.f);
+	MenuParts* menuParts = MenuParts::CreateBuildFrameParts(285, 6, 0.f, 0.f, -2.f);
 	MenuParts* menuParts2 = MenuParts::CreateButton(120.f, 14.f, 12, 2048);
 	GameObject* blist[15] = {};
 	menuParts2->m_externalToggle = true;

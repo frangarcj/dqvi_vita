@@ -1,6 +1,6 @@
 // game/InputName.hpp -- OWNER: WP4b (New Game path).  Port of InputName.cs: the on-screen name entry keyboard of screen StartNameEntry (id 55).
-// C# source: re/cs_out/Assembly-CSharp/InputName.cs.  Deviations: the Japanese / campaign-code tables (C_HIRA, C_KATA, C_CAMPAIGN_*) are dead code in the C#
-// (SetLanguage always selects C_LOCALIZE = alphabet + accents) and are not ported; strings are UTF-16 (std::u16string) like the C# `string`, converted to UTF-8 for TextMesh.
+// C# source: re/cs_out/Assembly-CSharp/InputName.cs.  DQ6: the Japanese (hiragana / katakana with small-kana, dakuten and handakuten
+// buttons) and campaign-code (16 full-width letters / digits, language 0 with resultMax == 0) keyboards are live; strings are UTF-16 (std::u16string) like the C# `string`, converted to UTF-8 for TextMesh.
 #pragma once
 #include <string>
 #include <vector>
@@ -38,13 +38,14 @@ private:
   int m_max = 4;
   std::vector<int> m_pushedIds;
   const char16_t* m_mojis = nullptr; int m_mojisLen = 0;
+  const char16_t* m_mojiSet[2] = { nullptr, nullptr }; int m_mojiSetLen[2] = { 0, 0 };   // C# m_mojiSet (C_LOCALIZE / C_JAPANESE / C_CAMPAIGN) and the length of each array
   int m_state = 0, m_status = 9;
   std::u16string m_result;
   int m_shiftNum = 0;
   char16_t m_blank = u' ';
   std::vector<int> m_mojiModes;
   bool m_bShift = false, m_bCampaign = false, m_bDefName = false;
-  int m_baseUFrame = 287;
+  int m_baseUFrame = 307;
   bool m_bDisableBack = false;
   std::string m_etcText[7];
   int m_padFocus = 0, m_padHold = 0;
@@ -54,4 +55,5 @@ private:
   std::string MakeDispName(const std::u16string& str);
   void SetVisible(bool bShow);
   const char16_t* MojiSet(int mode) const;
+  void UseSet(int mode);                                  // m_mojis / m_mojisLen = set `mode`
 };
