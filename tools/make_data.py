@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """make_data.py -- build the data directory of the native Dragon Quest VI port from YOUR OWN copy of the Android game.
 
-    python3 tools/make_data.py <DQ6.apk> <main.105....obb> <outdir>  [--lang en|ja|ko|zh-tw|zh-cn] [--jobs N] [--keep-work] [--skip-md5]
+    python3 tools/make_data.py <DQ6.apk> <main.112....obb> <outdir>  [--lang en|ja|ko|zh-tw|zh-cn] [--jobs N] [--keep-work] [--skip-md5]
 
 <outdir> is then copied to the Vita as ux0:data/dqvi (FTP / USB / vitashell).  It receives:
 
@@ -12,7 +12,7 @@
     cg/*.bin                                     precompiled GPU programs of the screen-effect shaders (from extras/cg)
     config.txt                                   user config (language ...), see README
 
-Supported game version: Dragon Quest VI (Google Play) v1.0.3, OBB main.105 -- the md5 of both files is checked (--skip-md5 to override at your own risk).
+Supported game version: Dragon Quest VI (Google Play) v1.0.4, OBB main.112 -- the md5 of the OBB (and of the APK when known) is checked (--skip-md5 to override at your own risk).
 The conversion needs Python >= 3.10 and the packages of tools/requirements.txt; unless --no-venv is given, this script creates tools/.venv and re-runs itself there.
 Temporary files (~400 MB) go to <outdir>/.work and are removed at the end (--keep-work to keep them).  Works on Linux, macOS and Windows (spawn workers).
 """
@@ -22,15 +22,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 
 KNOWN = {   # md5 of the supported files
-    "apk": ("c2d52842b467815c2f1f36ece53e151f", "Dragon Quest VI v1.0.3 APK (com.square_enix.android_googleplay.dq6)"),
-    "obb": ("dd15c635f179d7cbf1deca1263313c16", "Dragon Quest VI OBB main.105"),
+    "apk": (None, "Dragon Quest VI v1.0.4 APK (com.square_enix.android_googleplay.dq6)"),     # TODO: md5 of the APK that work/extract/apk came from (only the extracted tree was available)
+    "obb": ("58c3765a843d63a46163cbe21926cf4f", "Dragon Quest VI OBB main.112"),
 }
 PACK_SHA256 = {   # sha256 of the pack produced from the supported APK/OBB with tools/requirements.txt (the conversion is deterministic)
-    "index.bin": "f545c720de3fd605762e8f4b9368afac7a13109b6b2a1e5473e049975e38271d",
-    "meta.pak": "56cac028071c9146217ba60d3e64899beb553d0e3a364c932798e4d410143a64",
-    "mesh.pak": "c467d7f28000a0dc1e5c497826adcd3bcdbdf0eee3b6109d45f88ed3fc704449",
-    "tex.pak": "9becf4f626f50408bbe66cf4379ad81d5a5e6a62f169cee75b820e1fab33c189",
-    "blob.pak": "5fd6ae21586b87d8ae65ad7f41da03e0253bcec6b6fa92d49d6b120ad4b51cc8",
+    "index.bin": "d18dc0a532b8db2855df8a58b198c4ed775bfe7939c10bdb8fb628fc67fc624e",
+    "meta.pak": "b6efb343a44f843723a81227433f006c9d5c04db8e57bb83422ee9a62baab927",
+    "mesh.pak": "302091629622f4586ebe5515ef61e48970313aad5b15398926457325c3c8da52",
+    "tex.pak": "01bd87d07918859cb360e01125f010e2889504d0317d0fd58f6d67f892c4fd6a",
+    "blob.pak": "af4c896451d700f9bf20bbf918b311c24be0d393dda877539f18ea2a1b08cd4e",
 }
 LIBS = ["libdq6core.so", "libsdlib_android.so"]
 LANGS = ["en", "ja", "ko", "zh-tw", "zh-cn"]
@@ -82,12 +82,13 @@ def check_inputs(apk, obb, skip_md5):
         try: zipfile.ZipFile(p).close()
         except zipfile.BadZipFile: die("%s is not a valid zip/APK/OBB file: %s" % (k.upper(), p))
         want, what = KNOWN[k]
+        if want is None: log("[check] no reference md5 for the %s yet: skipped" % k.upper()); continue
         log("[check] md5 of %s ..." % os.path.basename(p))
         got = md5_of(p)
         if got != want:
             msg = "%s md5 mismatch: %s\n  expected %s (%s)\n  got      %s" % (k.upper(), p, want, what, got)
             if skip_md5: log("WARNING: " + msg + "\n  (--skip-md5: continuing, results are not guaranteed)")
-            else: die(msg + "\n  This port supports exactly that version (Google Play v1.0.3, OBB main.105).")
+            else: die(msg + "\n  This port supports exactly that version (Google Play v1.0.4, OBB main.112).")
 
 def extract_libs_and_assets(apk, out):
     z = open_apk(apk)
@@ -131,7 +132,7 @@ def stage_unity(apk, obb, work):
     # the converter expects these two also under obb_data (they are listed there in the reference run)
     for top in ("level0", "sharedassets1.assets"): shutil.copyfile(os.path.join(root, top), os.path.join(data, top))
     log("[obb] %d asset files staged in %s" % (n, root))
-    if n < 21000: die("OBB holds only %d Unity asset files (expected ~21600): wrong OBB?" % n)
+    if n < 27000: die("OBB holds only %d Unity asset files (expected ~27600): wrong OBB?" % n)
     return root
 
 def run_converter(unity_root, out, work, jobs):
