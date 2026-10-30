@@ -8,6 +8,7 @@
 #include "config.h"
 #include "pack/dqvi_pack.h"
 #include "utils/logger.h"
+#include "platform/cfg.hpp"
 
 #include <vitaGL.h>
 #include <psp2/io/stat.h>
@@ -63,6 +64,8 @@ static GLuint MakeTexture(int w, int h, int fmt, const void* px) {
 static bool LoadCg(int i);
 static void FreeMeshBuffers(unsigned vbo, const std::vector<unsigned>& ibo);
 
+static bool LoadCg(int i);
+static void LoadCgForWarmup(int i) { LoadCg(i); }
 bool Init(int viewW, int viewH, int viewX0, int viewY0, bool rotated90) {
   if (g_inited) return true;
   g_viewW = viewW; g_viewH = viewH; g_viewX0 = viewX0; g_viewY0 = viewY0; g_rot90 = rotated90;
@@ -100,6 +103,7 @@ bool Init(int viewW, int viewH, int viewX0, int viewY0, bool rotated90) {
   for (int i = 0; i < 4; i++) { glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT); vglSwapBuffers(GL_FALSE); }
   { const uint8_t w4[4] = {255,255,255,255}; s_white = MakeTexture(1, 1, DQVI_TF_RGBA8888, w4); }
   g_inited = true;
+  if (Cfg::GetInt("cg_precompile", 0)) { for (int i = 0; i < 5; i++) LoadCgForWarmup(i); }      // dev: compile every CG program once so the blobs land in ux0:data/dqvi/cg (copy them to extras/cg)
   g_meshGpuFree = FreeMeshBuffers;
   for (int i = 0; i < 3; i++) LoadCg(i);                // compile or load the CG programs now (a first-use compile mid-frame would hitch)
   return true;
