@@ -80,7 +80,6 @@ void ApplicationQuit::Update() {
   switch (s_quitStatus) {
     case 1:
       if ((Global::Flag & 0x20000) == 0) {
-        Sound::SystemPause(true);
         OpenQuitDialog();
         Global::Flag |= 65536;
         Time::timeScale = 0.f;
@@ -95,7 +94,6 @@ void ApplicationQuit::Update() {
           Time::timeScale = 1.f;
           s_quitStatus = 0;
           Object::Destroy(gameObject);
-          Sound::SystemPause(false);
           break;
       }
       break;

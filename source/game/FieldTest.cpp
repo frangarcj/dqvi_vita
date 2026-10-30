@@ -35,7 +35,7 @@ public:
   }
   void Init() {
     inited = true;
-    Field::Init();
+    Field::Init(0);
     for (int i = 0; i < 42; i++) {
       int gx = i % 7, gy = i / 7;
       Field::SetSymbol(i, i, 80.f + gx * 40.f, 120.f + gy * 40.f, 1.f);
@@ -47,10 +47,9 @@ public:
     index = (index + 1) % (int)g_entries.size();
     frameInEntry = 0;
     const Entry& e = g_entries[index];
-    std::vector<int> tiles(25 * 40);
-    for (int r = 0; r < 40; r++) for (int c = 0; c < 25; c++) tiles[r * 25 + c] = ((e.row0 + r) & 63) * 64 + ((e.col0 + c) & 63);
+    // DQ6: the native FieldSet(uv, opt) reads the world map itself (no tile list from the host), so (col0,row0) only places the mesh; the UVs are whatever the native world state holds
     Field::SetScale(e.scale);
-    Field::SetIndexList(0, 0, 25, tiles);
+    Field::SetIndexList(Vector3((float)(e.col0 * 16), -50.f, (float)(e.row0 * -16)), 0);
     l_info("FieldTest: block (%d,%d) scale %.2f", e.col0, e.row0, e.scale);
   }
 };

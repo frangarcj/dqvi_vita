@@ -1,5 +1,6 @@
 // game/MenuPortSystem.cpp -- OWNER: WP4a. See MenuPortSystem.hpp. C# source: MenuPortSystem.cs
 #include "game/MenuPortSystem.hpp"
+#include "game/GetLangages.hpp"
 #include "game/ApplicationQuit.hpp"
 #include "game/Boot.hpp"
 #include "game/Global.hpp"
@@ -16,7 +17,7 @@ short MenuPortSystem::s_unityBuffer[128];
 short MenuPortSystem::s_nativeBuffer[2048];
 MenuPort* MenuPortSystem::s_ports[32];
 int MenuPortSystem::s_pushState = 0;
-Ray MenuPortSystem::s_ray;
+Ray MenuPortSystem::s_ray = { Vector3::zero, Vector3::up };       // DQ6: new Ray(Vector3.zero, Vector3.up)
 int MenuPortSystem::s_framesRendered = 0;
 static int s_memLogPort = -1;       // set when a port closed: next frame (after the deferred Destroy ran) log the live object counts
 
@@ -128,6 +129,9 @@ void MenuPortSystem::internalUpdate() {
         break;
       case 4: Sound::SetVolumeSE((float)(param[2] / 25 - 1)); break;
       case 5: Sound::SetVolumeBGM((float)(param[2] / 25 - 1)); break;
+      case 6:                                // DQ6: open the Dragon Quest Portal app / store page (Japanese only); no portal on the Vita
+        if (GetLangages::m_langagesNumber == 0) { static bool once; if (!once) { once = true; l_warn("MenuPort port0 cmd 6 (OpenPortalSite): ignored on the Vita (PortalButton/portal site are not ported)"); } }
+        break;
       case 8: TouchPad::SetPosPadSize(param[2], param[3]); break;
       case 9: TouchPad::SetInputMode(param[2]); break;
       case 999: ApplicationQuit::Create(); break;

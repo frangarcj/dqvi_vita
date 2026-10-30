@@ -14,6 +14,7 @@ Coroutine Cleaner::Clean() {
   while (m_lateFrame > 0) co_yield 0;
   Resources::UnloadUnusedAssets();
   co_yield 0;
+  co_yield 0;                  // DQ6: an extra frame after GC.WaitForPendingFinalizers()
   // GC.Collect(2) ... GC.WaitForPendingFinalizers() ... NativeManager/MenuPortSystem/ParticleSystem.ResetNativePacket(): nothing to do
   co_yield 0;
   Global::Flag &= -131073;

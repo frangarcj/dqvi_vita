@@ -1,6 +1,6 @@
 // game/Sound.hpp -- OWNER: WP3.  Port of Sound.cs (re/cs_out/Assembly-CSharp/Sound.cs) on libsdlib_android (native/sdlib_bridge.hpp).
 // BGM = `sound/BGMnn.akb`, SE = `sound/SEnnnn.akb`, both read whole into RAM through libdq6core's FileReadAllBytes (the C# StreamPlay path is unused).
-// Volumes: per-sound factor from sound/snd_vol.dat (1179 floats) * s_bgmVolume / s_seVolume ((vol+1)*0.2, vol from MenuPort port-0 cmds 4/5: param/25-1).
+// Volumes: per-sound factor from sound/snd_vol.dat (1214 floats) * s_bgmVolume / s_seVolume ((vol+1)*0.2, vol from MenuPort port-0 cmds 4/5: param/25-1).
 // Contract for the others: NativeManager calls PlaySE/StopSE/PlayBGM/StopBGM/SystemUpdate; MenuPortSystem port-0 handler calls SetVolumeSE/SetVolumeBGM(int);
 // MainLoop calls SystemPause/SystemQuit.
 #pragma once
@@ -12,7 +12,7 @@ class Sound {
 public:
   class SoundControl : public LinkList::Node {
   public:
-    static float s_volume[1179];
+    static float s_volume[1214];
     static void* s_seData;
     void* m_addr = nullptr;
     int m_bankID = 0, m_soundID = 0, m_no = -1;

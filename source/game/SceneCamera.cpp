@@ -69,7 +69,6 @@ void SceneCamera::SystemInit() {
   l_camera = MainLoop::m_camera;
   s_yReverse = Quaternion::Euler(Vector3(0.f, 180.f, 0.f));
   l_bCalcProjection = true;
-  Debug::Log("Screen Info pixel[ %d x %d ]  aspect = %f", Screen::width, Screen::height, (float)Screen::height / (float)Screen::width);
   GameObject* gameObject = new GameObject();
   gameObject->name = "DSSAOrthoCamera";
   gameObject->transform->localPosition = Vector3(0.f, 0.f, 100.f);
@@ -176,6 +175,8 @@ void SceneCamera::LayoutUpdate() {
 void SceneCamera::SetProjectionFitScreenByWidth() { l_bCalcProjection = true; }
 void SceneCamera::Setup() { SetTarget(Vector3::zero); s_camUp = Vector3::up; l_bCalcProjection = true; }
 void SceneCamera::SetTargetCamera(bool bTarget) { s_targetCamera = bTarget; }
+// DQ6 SceneCamera.UpdateProjection(): the projection part of Update() split out (NativeManager.cmd_camera calls it); here CalcProjection() recomputes when flagged
+void SceneCamera::UpdateProjection() { l_bCalcProjection = true; CalcProjection(); }
 
 void SceneCamera::Update() {
   if (!l_camera) return;
@@ -191,7 +192,6 @@ void SceneCamera::Update() {
   } else {
     Vector3 eulerAngles2 = s_angle;
     eulerAngles2.x = 0.f - eulerAngles2.x;
-    eulerAngles2.y += 180.f;
     eulerAngles2.y = 0.f - eulerAngles2.y;
     t->setPosition(s_position);
     t->setEulerAngles(eulerAngles2);

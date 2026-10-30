@@ -25,6 +25,7 @@ public:
   static void SetYOffset(float v);
   static void SetLookDownAdjust(float v);
   static void SetTargetCamera(bool bTarget);
+  static void UpdateProjection();               // DQ6
   static void Update();
   static void LayoutUpdate();                    // landscape: once per frame, eases the world shift (Layout.hpp)
 };

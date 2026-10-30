@@ -70,7 +70,7 @@ MenuPort* MenuPort::CreateMenuPort(short port, short catego, short type) {
     case 2: result = new MenuMessage(port); break;
     case 3: result = dqvi_CreateEndrollPort(port, type); break;
     case 4: result = dqvi_CreateNetConnection(port); break;
-    case 5: result = dqvi_CreateSlimeTouchPort(port, type); break;
+    case 5: result = dqvi_CreateSlimeCurlingPort(port, type); break;
     default: Debug::LogError("Error. Not Find Unity method. catego:%d", (int)catego); break;
   }
   UiCameras::s_creatingBoot = false;

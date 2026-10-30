@@ -72,8 +72,7 @@
 #define DQVI_VIEW_X0   ((DQVI_DISPLAY_W - DQVI_LOGICAL_W) / 2)
 #define DQVI_VIEW_Y0   ((DQVI_DISPLAY_H - DQVI_LOGICAL_H) / 2)
 
-/* Boot parameters of libdq6core (REPORT_JNI_DATA §3.1, §4): language ENGLISH, device info bit0 = PowerVR/SGX. */
+/* Boot parameters of libdq6core: language ENGLISH (GetLangages.Lang: 0 JA, 1 EN, 2 KO, 3 zh-TW, 4 zh-CN). DQ6's DevInit has no deviceInfo argument. */
 #define DQVI_LANG         1
-#define DQVI_DEVICE_INFO  1
 
 #endif

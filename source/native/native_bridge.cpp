@@ -11,14 +11,14 @@
 
 namespace NativeCall {
 
-bool (*DevInit)(const char*, const char*, int, int);
+bool (*DevInit)(const char*, const char*, int);
 void (*GameInit)(int*, int*, float*, const char**);
 void (*ResetNativePacket)(int*, int*, float*, const char**);
 void (*GameUpdate)(int, int);
 void (*MenuPortInit)(short, short*, short, short*, short);
 void (*MenuPortResetNativePacket)(short*, short*);
 void (*UnityRenderEvent)(int);
-void (*FieldSet)(int, int, int*, float*);
+void (*FieldSet)(float*, int);
 void* (*FileReadAllBytes)(const char*);
 void (*FreeFileMemory)(void*);
 void (*ParticleSystemInit)(float*, int*, float*, float*, uint8_t*);
@@ -29,7 +29,6 @@ void (*DebugSetValue)(int, unsigned, unsigned);
 void (*DebugGetValue)(int, unsigned*);
 void (*LoadFileList_JNI)(void*, void*, void*);
 
-int s_deviceInfo = DQVI_DEVICE_INFO;
 static bool g_bound;
 bool g_fieldPatched = false;
 
@@ -79,8 +78,8 @@ bool LoadFileList() {
 
 bool DeviceInit() {
     // NativeCall.DeviceInit(): DevInit(streamingAssetsPath-derived OBB path, persistentDataPath + "/", lang, deviceInfo)
-    bool r = DevInit(OBB_PATH, SAVE_PATH, GetLangages::m_langagesNumber, s_deviceInfo);
-    l_info("DevInit(\"%s\", \"%s\", lang=%d, devInfo=%d) -> %d", OBB_PATH, SAVE_PATH, GetLangages::m_langagesNumber, s_deviceInfo, (int)r);
+    bool r = DevInit(OBB_PATH, SAVE_PATH, GetLangages::m_langagesNumber);
+    l_info("DevInit(\"%s\", \"%s\", lang=%d) -> %d", OBB_PATH, SAVE_PATH, GetLangages::m_langagesNumber, (int)r);
     return r;
 }
 

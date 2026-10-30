@@ -52,9 +52,12 @@ public:
 }  // namespace
 
 namespace BattleTest {
+// DISABLED for DQ6 (TODO(devtools)): DebugSetValue(8/12, ...) kinds, "B-<map>" names and the short battle map names are DQ5 values; DQ6's DebugSetValue is a different switch.
+static const bool kBattleVerified = false;
 bool Requested() {
   FILE* f = fopen(DATA_PATH "battletest" DQVIN_SLOT_STR ".on", "r");
   if (!f) return false;
+  if (!kBattleVerified) { fclose(f); l_warn("BattleTest: battletest%s.on ignored - DQ5 debug-hook values not re-derived for DQ6 (see BattleTest.cpp TODO)", DQVIN_SLOT_STR); return false; }
   char line[300], a[260]; int x, y;
   while (fgets(line, sizeof(line), f)) {
     if (sscanf(line, "map %259s", a) == 1) g_map = a;

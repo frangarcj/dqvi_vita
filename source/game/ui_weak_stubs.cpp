@@ -8,4 +8,4 @@
 #define WEAK __attribute__((weak))
 
 WEAK MenuPort* dqvi_CreateEndrollPort(short port, short type) { l_warn("STUB EndrollPort(port %d, type %d) (WP6)", (int)port, (int)type); return nullptr; }
-WEAK MenuPort* dqvi_CreateSlimeTouchPort(short port, short type) { l_warn("STUB SlimeTouchPort(port %d, type %d) (WP6)", (int)port, (int)type); return nullptr; }
+WEAK MenuPort* dqvi_CreateSlimeCurlingPort(short port, short type) { l_warn("UNPORTED SlimeCurlingPort(port %d, type %d) (WP6)", (int)port, (int)type); return nullptr; }
