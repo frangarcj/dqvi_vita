@@ -45,12 +45,12 @@ def main():
     big = icon.resize((300, 300), Image.LANCZOS)
     pic.paste(big, (60, 122))
     title(pic, "DRAGON QUEST VI", 205, 52, cx=660)
-    title(pic, "Realms of Revelation", 290, 30, (230, 230, 255), cx=660)
+    title(pic, "Realms of Reverie", 290, 30, (230, 230, 255), cx=660)
     pic.save(os.path.join(OUT, "pic0.png"))
     # startup: 280x158 gate image
     st = backdrop(icon, 280, 158, 0.4)
     st.paste(icon.resize((110, 110), Image.LANCZOS), (14, 24))
-    title(st, "DRAGON", 36, 28, cx=205); title(st, "QUEST V", 72, 28, cx=205)
+    title(st, "DRAGON", 38, 25, cx=200); title(st, "QUEST VI", 72, 25, cx=200)
     st.save(os.path.join(OUT, "startup.png"))
     for f in ("icon0", "bg0", "pic0", "startup"): print(f, Image.open(os.path.join(OUT, f + ".png")).size)
 

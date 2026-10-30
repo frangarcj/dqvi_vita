@@ -15,7 +15,7 @@ set(VITA_APP_NAME "Dragon Quest VI")
 # DQVIN_SLOT (1-9): parallel work trees build/run side by side in Vita3K with their own TITLEID (DQVIN000<slot>),
 # log (dqvin<slot>.log), run cfg, saves and screenshot names. Slot 1 is main.
 set(DQVIN_SLOT "1" CACHE STRING "Parallel install slot 1-9")
-set(VITA_TITLEID "DQVIN000${DQVIN_SLOT}")   # the Unity+Mono experiment (port/) is DQVIV00001
+set(VITA_TITLEID "DQVIN000${DQVIN_SLOT}")
 add_definitions(-DDQVIN_SLOT=${DQVIN_SLOT})
 set(VITA_VPKNAME "dqvin")
 set(VITA_VERSION "01.00")
@@ -23,7 +23,7 @@ set(VITA_MKSFOEX_FLAGS "-d ATTRIBUTE2=12")
 
 set(PSVITAIP "192.168.0.25" CACHE STRING "PSVita IP (for FTP access)")
 
-# DATA_PATH: root of everything read/written at run time (see source/config.h). Shared with port/.
+# DATA_PATH: root of everything read/written at run time (see source/config.h).
 set(DATA_PATH "ux0:data/dqvi/" CACHE STRING "Data root on the Vita (trailing /)")
 add_definitions(-DDATA_PATH="${DATA_PATH}")
 
