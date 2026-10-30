@@ -1205,7 +1205,7 @@ bool FldObject::Load(const std::string& fname) {
   if (Layout::Wide() && fname.find("e02din1") != std::string::npos) m_etc.bg_color = Color(0.10f, 0.30f, 0.58f, 1.f);
   l_info("FldObject::Load %s: %d map objects, %d models, cameras %d, events %d", fname.c_str(), (int)m_map_objs.size(), m_model_num, GetCameraNoLength(), GetEventAnimationNum());
   init_fld();
-  l_info("FldObject::Load %s: init done", fname.c_str());
+  { int nseq = 0; for (auto& o : m_map_objs) if (o->cur_seq) nseq++; l_info("FldObject::Load %s: init done (%d vertex-animated objects, %d mesh sets)", fname.c_str(), nseq, (int)m_mesh_vtx_all.size()); }
   return true;
 }
 
