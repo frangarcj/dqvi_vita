@@ -1,16 +1,15 @@
-// game/MenuPortItemTable.hpp -- OWNER: WP4b (framework + a few proof screens by WP4a).  Port of MenuPortItemTable.cs: the 68 screens (category-1 ports).
+// game/MenuPortItemTable.hpp -- OWNER: UI package (WP4b).  Port of MenuPortItemTable.cs (DQ6): the 114-entry screen table (category-1 ports), no UNPORTED screen left.
 //
-// WP4b RECIPE (mechanical):
-//   1. Pick a Make_X still listed in MenuPortItemTable_unported.cpp (one UNPORTED(Make_X) line each; the stub logs "UNPORTED screen" and returns an empty MenuPortItem).
-//   2. Translate the C# body into a new file game/MenuPortItemTable_<Group>.cpp as `MenuPortItem* MenuPortItemTable::Make_X(short port, short type) { ... }`
-//      (declarations of all Make_*/Sub_* already live in this class; add the Sub_ helpers you need below), then DELETE its UNPORTED line.
-//   3. Translation rules: `new MenuPortItem(port, type)` -> `MenuPortItem* item = new ...`, `.`->`->` on pointers, `item.SetTableForCode(id, (short code) => {..})` ->
-//      `item->SetTableForCode(id, [=](short code) {..})` (capture the C# locals by value: they are pointers), `gameObject.active = b` -> `gameObject->setActive(b)`,
-//      `menuPortItem.Send(2, a, b)` -> `item->Send(2, a, b)`, `item.Receive().ConvertString()` -> `item->Receive().ConvertString()` (UTF-8 std::string),
-//      enums `TextAlignment.Center` -> `TextAlignment::Center`, `TextAnchor.UpperLeft` -> `TextAnchor::UpperLeft`, `FRAME_ENUM.X` -> `FRAME_ENUM::X`,
-//      `MenuParts.s_info[n]` -> `MenuParts::s_info[n]`, `new Vector3(..)` -> `Vector3(..)`, `eIndent.CalcScreenPosition` -> `eIndent::CalcScreenPosition`.
-//      The table index order (makeFuncList) is the native screen id: do not reorder.
-//   See the ported examples in MenuPortItemTable.cpp (TitleTouch, StartMenuFirst/Second, RootMenu, YesNo, Money, Chapter, ScopeBack, Pageing).
+// Files: MenuPortItemTable.cpp (the table + first screens), _Main / _Shop / _Battle / _Maps / _WorldMap / _Minigames / _Network / _License / _NewGame, _Town (ChangeName, MenuSelect,
+// Status_Detail, TargetCharaList2, ShopPicture, Dama, BlackSmith, Contest: new in DQ6), _Curling (Curling*, BattleSlime*: new in DQ6), _helpers (nested classes).
+// DQ5 -> DQ6 delta of a screen (the DQ5 C# is /Users/frangar/Fun/dqv/re/cs_out/...): `tools/menu_merge.py Make_X ...` = 3-way merge (menu_cs2cpp of the DQ5 C# / of the DQ6 C# / the ported C++),
+// then fix the conflicts by hand.  A screen that is new in DQ6: `tools/menu_cs2cpp.py Make_X` and fix what the compiler says.
+//
+// Translation rules: `new MenuPortItem(port, type)` -> `MenuPortItem* item = new ...`, `.`->`->` on pointers, `item.SetTableForCode(id, (short code) => {..})` ->
+//      `item->SetTableForCode(id, [=](short code) {..})` (C# closure variables that several lambdas MUTATE need a shared_ptr: a `[=]` capture copies them),
+//      `gameObject.active = b` -> `gameObject->setActive(b)`, `item.Receive().ConvertString()` -> `item->Receive().ConvertString()` (UTF-8 std::string),
+//      enums `TextAlignment.Center` -> `TextAlignment::Center`, `MenuParts.s_info[n]` -> `MenuParts::s_info[n]`, `new Vector3(..)` -> `Vector3(..)`, `ref Ray` -> `Ray&`.
+//      The table index order (makeFuncList) is the native screen id: do not reorder.  Frame numbers are literals as in the C# (FRAME_ENUM.hpp has the names).
 #pragma once
 #include "game/MenuMessage.hpp"
 #include "game/MenuParts.hpp"
