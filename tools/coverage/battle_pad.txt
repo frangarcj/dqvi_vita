@@ -1,2 +1,2 @@
-# pad-only battle: Cross taps through Fight / Attack / target / messages (cursor starts on Fight)
-450-2600/14 tap cross
+# pad-only battle: Cross taps through Fight / Attack / target / messages (cursor starts on Fight). Stops before the title/New Game screen the game returns to.
+450-800/14 tap cross

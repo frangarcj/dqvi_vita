@@ -1,0 +1,7 @@
+#cfg gold=7777;party_hp=300;party_mp=99;nodamage=1;noencount=1;heropos=1
+#input cheats_input.txt
+#shots 380,480,560,700
+#dur 70
+delay 150
+chapter 1
+town m01dout

@@ -1,0 +1,6 @@
+#shots 440,520
+#dur 60
+delay 150
+chapter 1
+party 0 1 2 3
+battle btl_pl_d 1x1

@@ -1,0 +1,16 @@
+#shots 368,568,768,968,1168,1368
+#dur 96
+delay 150
+chapter 1
+battle btl_pl_d 1x2
+wait 200
+battle btl_mt_d 1x2
+wait 200
+battle btl_dk01 1x2
+wait 200
+battle btld01a 1x2
+wait 200
+battle btlc00a 1x2
+wait 200
+battle btlt01a 1x2
+wait 200

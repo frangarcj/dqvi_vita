@@ -1,0 +1,14 @@
+#shots 438,738,1038,1338,1638
+#dur 111
+delay 150
+chapter 1
+fieldtype 0
+wait 300
+fieldtype 1
+wait 300
+fieldtype 2
+wait 300
+fieldtype 3
+wait 300
+field
+wait 300

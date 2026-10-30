@@ -1,0 +1,9 @@
+#input cheats_input.txt
+#shots 380,480,560,700
+#dur 60
+delay 150
+chapter 1
+gold 12345
+item 1 5
+item 2 7
+town m01dout

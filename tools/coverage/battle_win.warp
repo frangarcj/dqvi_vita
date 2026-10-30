@@ -1,6 +1,6 @@
 #input battle_pad.txt
-#shots 500,700,900,1200,1600,2000
-#dur 150
+#shots 440,520,580,640,700,760,900
+#dur 80
 delay 150
 chapter 1
 battle btl_pl_d 1x1
