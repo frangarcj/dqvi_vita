@@ -190,6 +190,8 @@ vita_create_vpk(${VITA_VPKNAME}.vpk ${VITA_TITLEID} eboot.bin
                 ${CMAKE_SOURCE_DIR}/extras/cg/dqvi_gray.bin cg/dqvi_gray.bin
                 ${CMAKE_SOURCE_DIR}/extras/cg/dqvi_sepia_scr.bin cg/dqvi_sepia_scr.bin
                 ${CMAKE_SOURCE_DIR}/extras/cg/dqvi_sepia_fld.bin cg/dqvi_sepia_fld.bin
+                ${CMAKE_SOURCE_DIR}/extras/cg/dqvi_hue_gray.bin cg/dqvi_hue_gray.bin
+                ${CMAKE_SOURCE_DIR}/extras/cg/dqvi_hue_ice.bin cg/dqvi_hue_ice.bin
                 )
 
 add_custom_target(send
