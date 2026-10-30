@@ -14,7 +14,7 @@
 using namespace miniunity;
 
 namespace {
-std::string g_map = "btlca1";           // short native name (unity_load_fld builds map/btl/<btlca>/stage/<btlca1>); a longer string smashes its 16-byte stack buffer
+std::string g_map = "btl_pl_d";         // stage name (unity_load_fld builds map/btl/<first 6 chars>/stage/<name>)
 struct Mon { int id, count; };
 std::vector<Mon> g_mons; std::vector<int> g_party; int g_delay = 60, g_repeat = 0; bool g_forceParty = false;
 
@@ -52,8 +52,9 @@ public:
 }  // namespace
 
 namespace BattleTest {
-// DISABLED for DQ6 (TODO(devtools)): DebugSetValue(8/12, ...) kinds, "B-<map>" names and the short battle map names are DQ5 values; DQ6's DebugSetValue is a different switch.
-static const bool kBattleVerified = false;
+// Re-derived for DQ6: DebugSetMapName("B-<stage>") stores the stage name, DebugSetValue(8, g<4, monster<<16|count) fills Encount groups, (8, 4) = brew + Global::startBattle,
+// (12, ...) builds the party.  DQ6 stage names are full ("btl_pl_d", "btld01a"; unity_load_fld takes the first 6 chars as the folder).
+static const bool kBattleVerified = true;
 bool Requested() {
   FILE* f = fopen(DATA_PATH "battletest" DQVIN_SLOT_STR ".on", "r");
   if (!f) return false;

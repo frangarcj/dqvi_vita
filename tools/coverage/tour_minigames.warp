@@ -1,0 +1,22 @@
+#shots 368,568,768,968,1168,1368,1431,1573
+#dur 106
+delay 150
+chapter 1
+coin 5000
+gold 99999
+casino
+wait 200
+slot 0
+wait 200
+slot 1
+wait 200
+slot 2
+wait 200
+curling
+wait 200
+book
+wait 200
+bookfill
+wait 5
+book
+wait 200

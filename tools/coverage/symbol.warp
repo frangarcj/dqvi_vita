@@ -1,0 +1,8 @@
+#shots 340,440,540,640
+#dur 70
+delay 150
+chapter 1
+symbol 1
+wait 20
+field
+wait 150

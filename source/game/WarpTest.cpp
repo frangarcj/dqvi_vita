@@ -54,9 +54,9 @@ public:
     else if (cmd == "coin") { is >> a; DSV(5, 0, (unsigned)a); }
     else if (cmd == "medal") { is >> a; DSV(7, 0, (unsigned)a); }
     else if (cmd == "item") { is >> a >> b; DSV(2, (unsigned)a, (unsigned)b); }
-    else if (cmd == "monster") { is >> a; DSV(0x20, 0, (unsigned)a); }
     else if (cmd == "party") { DSV(12, 0, 0); while (is >> a) DSV(12, (unsigned)a, 0); DSV(12, 0xFFFFFFFFu, 0); }
     else if (cmd == "raw") { long k; is >> k >> a >> b; DSV((int)k, (unsigned)a, (unsigned)b); }
+    else if (cmd == "fight") { std::string n; long id = 0; is >> a >> id; n = std::to_string(a) + "-" + std::to_string(id); NativeCall::DebugSetMapName(n.c_str()); }       // "<count digit>-<monster id>": one group + Global::startBattle (needs a prior "B-")
     else if (cmd == "town") { std::string n; is >> n; auto f = Sym<void (*)(void*, const char*)>("_ZN6Global9startTownEPKc"); if (f && G()) f(G(), n.c_str()); }
     else if (cmd == "townid") { is >> a; auto f = Sym<void (*)(void*, int)>("_ZN6Global9startTownEi"); if (f && G()) f(G(), (int)a); }
     else if (cmd == "fieldscale") { double sc = 1; is >> sc; Field::SetScale((float)sc); }      // host zoom (native does this itself in flight); >1 exercises the grid edges
@@ -81,13 +81,27 @@ public:
     }
     else if (cmd == "firsttown") CallG("_ZN6Global14startFirstTownEv");
     else if (cmd == "debugtown") CallG("_ZN6Global14startDebugTownEv");
-    else if (cmd == "field") CallG("_ZN6Global10startFieldEv");
-    else if (cmd == "casino") CallG("_ZN6Global11startCasinoEv");
-    else if (cmd == "slimerace") CallG("_ZN6Global14startSlimeRaceEv");
-    else if (cmd == "slimetouch") CallG("_ZN6Global15startSlimeTouchEv");
-    else if (cmd == "surechigai") CallG("_ZN6Global15startSurechigaiEv");
+    else if (cmd == "field") CallG("_ZN6Global10startFieldEv");                       // startField(9999)
+    else if (cmd == "fieldid") { is >> a; auto f = Sym<void (*)(void*, int)>("_ZN6Global10startFieldEi"); if (f && G()) f(G(), (int)a); }       // startField(map id)
+    else if (cmd == "fieldtype") {            // startField(getFieldMapId(FIELD_TYPE T)): the world map of field type T (0..3)
+      is >> a; auto gm = Sym<int (*)(void*, int)>("_ZN6Global13getFieldMapIdEN3dq610FIELD_TYPEE"); auto f = Sym<void (*)(void*, int)>("_ZN6Global10startFieldEi");
+      if (gm && f && G()) { int id = gm(G(), (int)a); l_info("WarpTest: field type %ld -> map id %d", a, id); f(G(), id); }
+    }
+    else if (cmd == "fieldtypes") {           // log the map id/name of FIELD_TYPE 0..3 and the current type
+      auto gm = Sym<int (*)(void*, int)>("_ZN6Global13getFieldMapIdEN3dq610FIELD_TYPEE"); auto nm = Sym<void (*)(void*, char*, int)>("_ZN6Global14getMapNameByIdEPci"); auto gt = Sym<int (*)(void*)>("_ZN6Global12getFieldTypeEv");
+      if (gm && nm && gt && G()) { l_info("WarpTest: current field type %d", gt(G())); for (int t = 0; t < 4; t++) { int id = gm(G(), t); char buf[64] = {0}; nm(G(), buf, id); l_info("WarpTest: FIELD_TYPE %d -> map id %d '%s'", t, id, buf); } }
+    }
+    else if (cmd == "symbol") { is >> a; std::string s = "F-" + std::to_string(a); NativeCall::DebugSetMapName(s.c_str()); }      // BasicMapLink::setDirectFieldSymbol(a, (0,0,0)) (then `field`)
+    else if (cmd == "casino") { auto f = Sym<void (*)(void*, int)>("_ZN6Global11setMinigameEi"); if (f && G()) f(G(), 0); CallG("_ZN6Global11startCasinoEv"); }          // poker (minigame 0)
+    else if (cmd == "slot") {                  // slot machine: minigame 1 + game status = slot stage index (CasinoSlot::getSlotStageName)
+      is >> a; auto sm = Sym<void (*)(void*, int)>("_ZN6Global11setMinigameEi"); auto sg = Sym<void (*)(void*, int)>("_ZN6Global13setGameStatusEi");
+      if (sm && sg && G()) { sm(G(), 1); sg(G(), (int)a); } CallG("_ZN6Global11startCasinoEv");
+    }
+    else if (cmd == "gamestatus") { is >> a; auto sg = Sym<void (*)(void*, int)>("_ZN6Global13setGameStatusEi"); if (sg && G()) sg(G(), (int)a); }
+    else if (cmd == "curling") CallG("_ZN6Global12startCurlingEv");
     else if (cmd == "book") CallG("_ZN6Global9startBookEv");
-    else if (cmd == "opening") CallG("_ZN6Global17startOpeningStaffEv");
+    else if (cmd == "bookfill") NativeCall::DebugSetMapName("D-880");                // every monster seen (197) + item 0xe5 (monster book)
+    else if (cmd == "opening") CallG("_ZN6Global10startTitleEv");                      // startTitle = ceremony type 1 (the opening / title movie part)
     else if (cmd == "staffroll") CallG("_ZN6Global14startStaffrollEv");
     else if (cmd == "fin") CallG("_ZN6Global8startFinEv");
     else if (cmd == "title") CallG("_ZN6Global10startTitleEv");
@@ -105,10 +119,8 @@ public:
 }  // namespace
 
 namespace WarpTest {
-// DISABLED for DQ6 (TODO(devtools)): the script commands are DQ5 specific - DebugSetValue kinds / argument packing (libdq6core's DebugSetValue has a different switch: 0x11..0x16 and 0..3 vs
-// DQ5's 1..7 / 0x12..0x17), debug map names (C-<chapter>, B-<short>), Global::start* names (startSlimeRace/startSlimeTouch/startSurechigai/startOpeningStaff do not exist in DQ6).
-// Re-derive them from libdq6core with tools/re/decomp.sh, then flip kWarpVerified and drop the early returns below.
-static const bool kWarpVerified = false;
+// Re-derived for DQ6 from libdq6core (tools/re/decomp.sh DebugSetValue / DebugSetMapName / Global::start*), see docs/DQ6_TODO.md.  Set false to disable the harness again.
+static const bool kWarpVerified = true;
 bool Requested() {
   FILE* f = fopen(DATA_PATH "warp" DQVIN_SLOT_STR ".on", "r");
   if (!f) return false;

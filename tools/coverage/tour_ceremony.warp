@@ -1,0 +1,9 @@
+#shots 403,653,903
+#dur 73
+delay 150
+opening
+wait 250
+staffroll
+wait 250
+fin
+wait 250

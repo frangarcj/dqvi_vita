@@ -1,0 +1,3 @@
+400 tap triangle
+600 tap down
+610 tap cross

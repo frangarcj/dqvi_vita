@@ -1,0 +1,7 @@
+#input newgame_dq6.txt
+#shots 600,900,1200,1500,1800,2000
+#dur 140
+delay 1500
+chapter 1
+party 0 1 2
+battle btl_pl_d 1x1

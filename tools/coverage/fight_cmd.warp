@@ -1,0 +1,10 @@
+#shots 340,440,540,640,740
+#dur 70
+delay 150
+chapter 1
+battle btl_mt_d 1x1
+wait 120
+town m01dout
+wait 100
+fight 3 12
+wait 200
