@@ -1205,6 +1205,36 @@ bool FldObject::Load(const std::string& fname) {
   if (Layout::Wide() && fname.find("e02din1") != std::string::npos) m_etc.bg_color = Color(0.10f, 0.30f, 0.58f, 1.f);
   l_info("FldObject::Load %s: %d map objects, %d models, cameras %d, events %d", fname.c_str(), (int)m_map_objs.size(), m_model_num, GetCameraNoLength(), GetEventAnimationNum());
   init_fld();
+#ifdef DQVI_HOST_DUMP
+  for (size_t i = 0; i < m_map_objs.size(); i++) {
+    FLD_MAP_OBJ* o = m_map_objs[i].get();
+    MeshFilter* mf = o->model ? o->model->GetComponent<MeshFilter>() : nullptr;
+    fprintf(stderr, "OBJ %zu mdl %d flag %08x prio %d a_prio %d matbits %x/%x tbl %d verts %d pos(%.1f %.1f %.1f) scl(%.2f %.2f %.2f) mats:", i, o->mdl_id, o->flag, o->priority, o->a_priority, o->a_matNoBit[0], o->a_matNoBit[1], (int)m_obj_tbl[i],
+            mf && mf->sharedMesh ? (int)mf->sharedMesh->vertices.size() : -1, o->pos.x, o->pos.y, o->pos.z, o->scl.x, o->scl.y, o->scl.z);
+    for (Material* m : SharedMats(o->model)) fprintf(stderr, " [%s tex=%s(%dx%d wrap%d filt%d) col=%.2f,%.2f,%.2f,%.2f q=%d]", m->shader ? m->shader->name.c_str() : "?", m->mainTexture ? m->mainTexture->name.c_str() : "-", m->mainTexture ? m->mainTexture->width : 0, m->mainTexture ? m->mainTexture->height : 0, m->mainTexture ? (int)m->mainTexture->wrapMode : -1, m->mainTexture ? (int)m->mainTexture->filterMode : -1, m->color.r, m->color.g, m->color.b, m->color.a, m->renderQueue);
+    fprintf(stderr, "\n");
+    if (mf && mf->sharedMesh && i == 0) {
+      Mesh* m = mf->sharedMesh; int dark = 0;
+      for (auto& c : m->colors32) if (c.r < 8 && c.g < 8 && c.b < 8) dark++;
+      fprintf(stderr, "MESH0 verts %zu colors32 %zu dark %d submeshes %d:", m->vertices.size(), m->colors32.size(), dark, m->subMeshCount());
+      for (int k = 0; k < m->subMeshCount(); k++) { int d2 = 0; for (int idx : m->subTriangles[k]) if (idx < (int)m->colors32.size() && m->colors32[idx].r < 8 && m->colors32[idx].g < 8 && m->colors32[idx].b < 8) d2++; fprintf(stderr, " [%zu idx, %d dark]", m->subTriangles[k].size(), d2); }
+      fprintf(stderr, "\n");
+      for (int k = 0; k < m->subMeshCount(); k++) {
+        double up = 0, dn = 0; auto& t = m->subTriangles[k];
+        for (size_t q = 0; q + 2 < t.size(); q += 3) {
+          Vector3 a = m->vertices[t[q]], b = m->vertices[t[q + 1]], c = m->vertices[t[q + 2]];
+          double ny = (double)(b.z - a.z) * (c.x - a.x) - (double)(b.x - a.x) * (c.z - a.z);   // y of cross(b-a, c-a) (left-handed Unity: up = positive when CW seen from above)
+          double ar = ny < 0 ? -ny : ny; if (ny > 0) up += ar; else dn += ar;
+        }
+        double sr = 0, sg = 0, sb = 0, sa = 0; int cn = 0; float py0 = 9e9f, py1 = -9e9f, ux0 = 9e9f, ux1 = -9e9f, uy0 = 9e9f, uy1 = -9e9f, px0 = 9e9f, px1 = -9e9f, pz0 = 9e9f, pz1 = -9e9f;
+        for (int idx : t) { if (idx < (int)m->colors32.size()) { sr += m->colors32[idx].r; sg += m->colors32[idx].g; sb += m->colors32[idx].b; sa += m->colors32[idx].a; cn++; }
+          if (idx < (int)m->uv.size()) { ux0 = std::min(ux0, m->uv[idx].x); ux1 = std::max(ux1, m->uv[idx].x); uy0 = std::min(uy0, m->uv[idx].y); uy1 = std::max(uy1, m->uv[idx].y); }
+          py0 = std::min(py0, m->vertices[idx].y); py1 = std::max(py1, m->vertices[idx].y); px0 = std::min(px0, m->vertices[idx].x); px1 = std::max(px1, m->vertices[idx].x); pz0 = std::min(pz0, m->vertices[idx].z); pz1 = std::max(pz1, m->vertices[idx].z); }
+        fprintf(stderr, "SUB %d area up %.1f dn %.1f avgcol %.0f %.0f %.0f %.0f uv[%.2f..%.2f, %.2f..%.2f] y[%.2f..%.2f] xz[%.1f..%.1f, %.1f..%.1f]\n", k, up, dn, cn ? sr / cn : 0, cn ? sg / cn : 0, cn ? sb / cn : 0, cn ? sa / cn : 0, ux0, ux1, uy0, uy1, py0, py1, px0, px1, pz0, pz1);
+      }
+    }
+  }
+#endif
   { int nseq = 0; for (auto& o : m_map_objs) if (o->cur_seq) nseq++; l_info("FldObject::Load %s: init done (%d vertex-animated objects, %d mesh sets)", fname.c_str(), nseq, (int)m_mesh_vtx_all.size()); }
   return true;
 }
