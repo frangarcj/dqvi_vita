@@ -1,5 +1,6 @@
 // game/MenuParts.cpp -- OWNER: WP4a.  C# source: re/cs_out/Assembly-CSharp/MenuParts.cs
 #include "game/MenuParts.hpp"
+#include "game/GetLangages.hpp"
 #include <cfloat>
 #include <cstdio>
 #include <cstring>
@@ -11,11 +12,11 @@ float MenuParts::BIAS_FONT_SIZE = 0.f, MenuParts::BIAS_FONT_LINE = 0.f, MenuPart
 int MenuParts::APPLY_HERO = 0;
 
 MenuParts::LangParam MenuParts::s_langParam[5] = {
-  { "Menu/GMaruGoPro-M", 1.105f, 0.5f, 0.f, 0 },
-  { "Menu/SE-GARRIR", 1.105f, 0.8013f, 3.5f, 76 },
-  { "Menu/FOTK-YDHopeL", 1.105f, 1.f, 0.f, 76 },
-  { "Menu/FZHTK_TL", 1.105f, 0.895f, 0.f, 72 },
-  { "Menu/FZHTK_SL", 1.105f, 0.895f, 0.f, 72 },
+  { "Menu/GMaruGoPro-M/GMaruGoPro-M", 1.105f, 0.5f, 0.f, 0 },
+  { "Menu/SE-GARRIR/SE-GARRIR", 1.105f, 0.8013f, 3.5f, 76 },
+  { "Menu/FOTK-YDHopeL/FOTK-YDHopeL", 1.105f, 1.f, 0.f, 76 },
+  { "Menu/FZHTK_TL/FZHTK_TL", 1.105f, 0.895f, 0.f, 72 },
+  { "Menu/FZHTK_SL/FZHTK_SL", 1.105f, 0.895f, 0.f, 72 },
 };
 MenuParts::TexInfo MenuParts::l_texInfo[2] = { MenuParts::TexInfo("MenuTexture"), MenuParts::TexInfo("Button") };
 
@@ -148,12 +149,10 @@ MenuParts::IButton::IButton(MenuParts* parts, Material* material, Color baseColo
     switch (value) {
       default:
         m_bEnable = true;
-        if ((m_flag & 2) != 0) { flag2 = true; shader = l_reverseShader; textColor = 4; }
         break;
       case 1:
         m_bEnable = true;
-        if ((m_flag & 2) != 0) { shader = l_reverseShader; textColor = 4; }
-        else flag2 = true;
+        flag2 = true;
         break;
       case 2:
         m_bEnable = false;
@@ -175,14 +174,9 @@ MenuParts::IButton::IButton(MenuParts* parts, Material* material, Color baseColo
         shader = l_reverseShader;
         flag2 = true;
         textColor = 4;
-        m_flag |= 2;
-        break;
-      case 6:
-        m_bEnable = true;
-        m_flag &= -3;
         break;
     }
-    if ((m_flag & 1) != 0) parts->SetTextColor(textColor);
+    if (m_enableTextColorChange) parts->SetTextColor(textColor);
     Color color = !flag ? m_baseColor : Color::clear;
     for (Material* material2 : m_shaderMats) {
       material2->shader = shader;
@@ -517,7 +511,7 @@ GameObject* MenuParts::AddTextMesh(Vector3 pos, float size, TextAlignment aligne
   component->enabled = false;
   m_uol.Adds(component, textMesh, go);
   m_textColorTargetBits |= (uint32_t)(1 << m_list.size());
-  m_list.push_back((APPLY_HERO == 0) ? std::make_shared<IText>(textMesh) : std::make_shared<IText>(textMesh, go->transform, size * BIAS_FONT_SIZE));
+  m_list.push_back((APPLY_HERO == 0 || GetLangages::m_langagesNumber == 0) ? std::make_shared<IText>(textMesh) : std::make_shared<IText>(textMesh, go->transform, size * BIAS_FONT_SIZE));   // DQ6: Japanese never uses the hero-size text
   go->transform->SetParent(transform());
   go->transform->localPosition = pos;
   go->transform->Rotate(90.f, 0.f, 0.f);
@@ -541,7 +535,7 @@ GameObject* MenuParts::AddTextMesh(int indent, float x, float y, float z, float 
   component->enabled = false;
   m_uol.Adds(component, textMesh, go);
   m_textColorTargetBits |= (uint32_t)(1 << m_list.size());
-  m_list.push_back((APPLY_HERO == 0) ? std::make_shared<IText>(textMesh) : std::make_shared<IText>(textMesh, go->transform, size * BIAS_FONT_SIZE));
+  m_list.push_back((APPLY_HERO == 0 || GetLangages::m_langagesNumber == 0) ? std::make_shared<IText>(textMesh) : std::make_shared<IText>(textMesh, go->transform, size * BIAS_FONT_SIZE));   // DQ6: Japanese never uses the hero-size text
   go->transform->SetParent(transform());
   go->transform->setPosition(eIndent::CalcScreenPosition(indent, x, y, z));
   go->transform->Rotate(90.f, 0.f, 0.f);
@@ -684,7 +678,7 @@ MenuParts* MenuParts::CreateBuildTextMenu(int indent, float x, float y, float z,
   component->enabled = false;
   menuParts->m_uol.Adds(component, textMesh, gameObject);
   menuParts->m_textColorTargetBits |= (uint32_t)(1 << menuParts->m_list.size());
-  menuParts->m_list.push_back((APPLY_HERO == 0) ? std::make_shared<IText>(textMesh) : std::make_shared<IText>(textMesh, gameObject->transform, size * BIAS_FONT_SIZE));
+  menuParts->m_list.push_back((APPLY_HERO == 0 || GetLangages::m_langagesNumber == 0) ? std::make_shared<IText>(textMesh) : std::make_shared<IText>(textMesh, gameObject->transform, size * BIAS_FONT_SIZE));
   if (parent != nullptr) position.y += parent->position().y;
   gameObject->transform->setPosition(position);
   gameObject->transform->SetParent(parent);

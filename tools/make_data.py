@@ -36,6 +36,17 @@ LIBS = ["libdq6core.so", "libsdlib_android.so"]
 LANGS = ["en", "ja", "ko", "zh-tw", "zh-cn"]
 HEX32 = re.compile(r"^assets/bin/Data/([0-9a-f]{32})$")
 
+class DirSource:
+    """zipfile.ZipFile look-alike over an already extracted APK directory (developer use: work/extract/apk)."""
+    def __init__(self, root): self.root = root
+    def namelist(self):
+        return [os.path.relpath(os.path.join(dp, f), self.root).replace(os.sep, "/") for dp, _, fs in os.walk(self.root) for f in fs]
+    def open(self, name): return open(os.path.join(self.root, name), "rb")
+    def close(self): pass
+
+def open_apk(path):
+    return DirSource(path) if os.path.isdir(path) else zipfile.ZipFile(path)
+
 def log(msg): print(msg, flush=True)
 def die(msg): print("ERROR: " + msg, file=sys.stderr); sys.exit(1)
 
@@ -66,6 +77,7 @@ def bootstrap_venv(argv):
 # ---------------------------------------------------------------------------------------------------------------- steps
 def check_inputs(apk, obb, skip_md5):
     for k, p in (("apk", apk), ("obb", obb)):
+        if k == "apk" and os.path.isdir(p): log("[check] APK given as an extracted directory: md5 check skipped"); continue
         if not os.path.isfile(p): die("%s not found: %s" % (k.upper(), p))
         try: zipfile.ZipFile(p).close()
         except zipfile.BadZipFile: die("%s is not a valid zip/APK/OBB file: %s" % (k.upper(), p))
@@ -78,7 +90,7 @@ def check_inputs(apk, obb, skip_md5):
             else: die(msg + "\n  This port supports exactly that version (Google Play v1.0.3, OBB main.105).")
 
 def extract_libs_and_assets(apk, out):
-    z = zipfile.ZipFile(apk)
+    z = open_apk(apk)
     os.makedirs(os.path.join(out, "lib"), exist_ok=True); os.makedirs(os.path.join(out, "assets"), exist_ok=True)
     for lib in LIBS:
         with z.open("lib/armeabi-v7a/" + lib) as s, open(os.path.join(out, "lib", lib), "wb") as d: shutil.copyfileobj(s, d)
@@ -98,7 +110,7 @@ def stage_unity(apk, obb, work):
     root = os.path.join(work, "unity"); data = os.path.join(root, "obb_data")
     if os.path.isdir(root): shutil.rmtree(root)
     os.makedirs(data)
-    za = zipfile.ZipFile(apk)
+    za = open_apk(apk)
     with za.open("assets/bin/Data/mainData") as s, open(os.path.join(root, "mainData"), "wb") as d: shutil.copyfileobj(s, d)
     parts = sorted((n for n in za.namelist() if n.startswith("assets/bin/Data/sharedassets0.assets.split")), key=lambda n: int(n.rsplit("split", 1)[1]))
     if not parts: die("APK has no sharedassets0.assets.split* entries (wrong file?)")
