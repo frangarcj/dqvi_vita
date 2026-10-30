@@ -1,0 +1,26 @@
+#shots 460,560,660,760,860,960,1060,1160,1260
+#dur 90
+delay 150
+chapter 1
+fieldtype 0
+wait 60
+fieldgetpos
+fieldpos 30 30
+wait 100
+fieldpos 30 64
+wait 100
+fieldpos 30 100
+wait 100
+fieldpos 64 30
+wait 100
+fieldpos 64 64
+wait 100
+fieldpos 64 100
+wait 100
+fieldpos 100 30
+wait 100
+fieldpos 100 64
+wait 100
+fieldpos 100 100
+wait 100
+fieldgetpos

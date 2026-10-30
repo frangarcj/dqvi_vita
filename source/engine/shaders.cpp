@@ -57,9 +57,9 @@ static const ShaderDesc k_table[] = {
   { "Custom/Effect0",             3300, ONE(P(0,0,CMP_LEQUAL,BLEND_ALPHA,AT_GREATER0,OP_MUL)), 0,1,2, 0 },
   { "Custom/Particle",            3400, ONE(P(0,0,CMP_LEQUAL,BLEND_ALPHA,AT_NONE,OP_MUL)),    1,0,0, 0 },
   // ---- world map
-  { "Custom/Field",               2000, ONE(P(0,1,CMP_LEQUAL,BLEND_NONE,AT_NONE,OP_MUL)),     0,1,0, 0 },
+  { "Custom/Field",               2000, ONE(P(0,0,CMP_ALWAYS,BLEND_NONE,AT_NONE,OP_MUL)),     0,1,0, 0 },     // DQ6: ZTest Always, ZWrite Off (drawn first, before the symbols)
   { "Custom/Field_iOS",           2000, ONE(P(0,1,CMP_LEQUAL,BLEND_NONE,AT_NONE,OP_MUL)),     0,1,0, 0 },
-  { "Custom/FieldSymbol",         3000, ONE(P(0,0,CMP_LEQUAL,BLEND_ALPHA,AT_NONE,OP_MUL)),    0,1,0, 0 },
+  { "Custom/FieldSymbol",         2020, ONE(P(0,1,CMP_LEQUAL,BLEND_ALPHA,AT_NONE,OP_MUL)),    0,1,0, 0 },     // DQ6: queue Geometry+20, ZWrite On
   { "Custom/FieldVolcano",        3001, ONE(P(0,0,CMP_LEQUAL,BLEND_ALPHA,AT_NONE,OP_MUL)),    1,0,0, 0 },
   { "Custom/SmallMapSymbol",      2000, ONE(P(0,1,CMP_LEQUAL,BLEND_NONE,AT_NONE,OP_FLAT)),    0,1,0, 0 },
   // ---- FLD (town/dungeon) models: tex * (vc * _Color), no ST
