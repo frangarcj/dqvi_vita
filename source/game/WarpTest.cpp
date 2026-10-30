@@ -105,9 +105,14 @@ public:
 }  // namespace
 
 namespace WarpTest {
+// DISABLED for DQ6 (TODO(devtools)): the script commands are DQ5 specific - DebugSetValue kinds / argument packing (libdq6core's DebugSetValue has a different switch: 0x11..0x16 and 0..3 vs
+// DQ5's 1..7 / 0x12..0x17), debug map names (C-<chapter>, B-<short>), Global::start* names (startSlimeRace/startSlimeTouch/startSurechigai/startOpeningStaff do not exist in DQ6).
+// Re-derive them from libdq6core with tools/re/decomp.sh, then flip kWarpVerified and drop the early returns below.
+static const bool kWarpVerified = false;
 bool Requested() {
   FILE* f = fopen(DATA_PATH "warp" DQVIN_SLOT_STR ".on", "r");
   if (!f) return false;
+  if (!kWarpVerified) { fclose(f); l_warn("WarpTest: warp%s.on ignored - the DQ5 warp commands are not re-derived for DQ6 (see WarpTest.cpp TODO)", DQVIN_SLOT_STR); return false; }
   char line[400];
   while (fgets(line, sizeof(line), f)) {
     std::string s = line; while (!s.empty() && (s.back() == '\n' || s.back() == '\r')) s.pop_back();
@@ -117,6 +122,7 @@ bool Requested() {
   return true;
 }
 void CreateFromCfg() {
+  if (!kWarpVerified) { l_warn("WarpTest: cfg warp=%s ignored - not re-derived for DQ6 (see WarpTest.cpp TODO)", Cfg::Get("warp").c_str()); return; }
   g_lines.clear();
   g_delay = Cfg::GetInt("warp_delay", 150);
   g_lines.push_back("chapter " + std::to_string(Cfg::GetInt("warp_chapter", 1)));

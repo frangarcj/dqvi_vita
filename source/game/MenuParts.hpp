@@ -75,7 +75,7 @@ public:
 
   class IButton : public IBase {
   public:
-    bool m_enableTextColorChange = false;
+    bool m_enableTextColorChange = false;          // DQ6 (DQ5: int m_flag with c_textColorChange / c_reversed)
     IButton(MenuParts* parts, Material* material, Color baseColor);
     explicit IButton(Material* material);
     IButton();

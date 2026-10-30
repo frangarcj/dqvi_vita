@@ -95,6 +95,6 @@ Coroutine Boot::StartCo() {
   s_useFixedUpdate = false;
   while (NativeCall::IsLoadNativeCode() == 0) co_yield 0;
   NativeCall::LoadFileList();                                         // OverrideUnityPlayerNativeActivity.loadFilelistFromAssets()
-  NativeCall::s_deviceInfo |= 1;                                      // PowerVR/SGX (Vita = SGX543)
+  // DQ6 Boot.cs: no GPU name probing / NativeCall.s_deviceInfo any more (DevInit has no deviceInfo argument)
   Engine::LoadLevel("dq6sp");
 }

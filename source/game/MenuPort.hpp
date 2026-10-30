@@ -55,9 +55,9 @@ public:
   void SendByteVec(const std::vector<unsigned char>& prms);
 };
 
-// Ports implemented by other work packages (category 3 = EndrollPort, 5 = SlimeTouchPort (WP6); category 4 = NetConnection stub). MenuPort::CreateMenuPort
+// Ports implemented by other work packages (category 3 = EndrollPort, 5 = SlimeCurlingPort (new in DQ6, UNPORTED); category 4 = NetConnection stub). MenuPort::CreateMenuPort
 // calls these factories; the defaults (menu_port_factories.cpp, weak) log and return nullptr. A WP6 port overrides with a strong definition:
 //   MenuPort* dqvi_CreateEndrollPort(short port, short type) { return new EndrollPort(port, type); }
 MenuPort* dqvi_CreateEndrollPort(short port, short type);
 MenuPort* dqvi_CreateNetConnection(short port);
-MenuPort* dqvi_CreateSlimeTouchPort(short port, short type);
+MenuPort* dqvi_CreateSlimeCurlingPort(short port, short type);

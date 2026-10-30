@@ -51,7 +51,7 @@ void RawPads::Update() {
 // ------------------------------------------------------------------------------------------------ TouchPad
 Camera* TouchPad::m_camera = nullptr;
 int TouchPad::m_press = 0, TouchPad::m_toggle = 0, TouchPad::m_externalToggle = 0, TouchPad::s_prevPress = 0;
-Ray TouchPad::m_pressRay;
+Ray TouchPad::m_pressRay = { Vector3::zero, Vector3::up };       // DQ6: new Ray(Vector3.zero, Vector3.up)
 bool TouchPad::m_bVisible = true, TouchPad::m_bPressESC = false, TouchPad::m_bToggleESC = false;
 RawPads TouchPad::m_pad;
 TouchPad::ePadState TouchPad::l_state = TouchPad::NONE;
@@ -62,7 +62,15 @@ int TouchPad::l_inputMode = 0, TouchPad::l_padPos = 1, TouchPad::l_padSize = 1;
 void TouchPad::SetPadBlink(bool b) { l_padBlink = b; }
 void TouchPad::SetActivity(bool) { m_press = 0; m_toggle = 0; }
 void TouchPad::SetPosPadSize(int pos, int size) { l_padPos = pos; l_padSize = size; }
-void TouchPad::SetInputMode(int mode) { l_inputMode = mode; }
+// DQ6 TouchPad.SetInputMode: modes 0 normal, 1 gourd (HYOUTAN), 2 bed, 3 submarine, 4 pegasus, 5 pegasus-ex select the visible touch buttons through s_InputModeTable
+// {Extra icon (51 + n) visible, Command visible, Talk visible} and the Map/Rot-bar visibility from Global.Flag; no virtual pad here, so only the mode is kept.
+// TODO(controls): the DQ6 "Extra Button" (pad bit PAD_START = 8192, icon 52 + mode) has no physical-button mapping yet (START = quit dialog, SELECT = pointer in vita_input).
+static const int s_InputModeTable[6][3] = { {0,1,1}, {1,1,1}, {0,0,0}, {2,1,1}, {0,0,1}, {3,0,1} };
+void TouchPad::SetInputMode(int mode) {
+  if (mode < 0 || mode > 5) { l_warn("TouchPad::SetInputMode(%d): out of range", mode); return; }
+  if (mode != l_inputMode) l_debug("TouchPad::SetInputMode(%d): extra=%d command=%d talk=%d", mode, s_InputModeTable[mode][0], s_InputModeTable[mode][1], s_InputModeTable[mode][2]);
+  l_inputMode = mode;
+}
 int TouchPad::GetInputMode() { return l_inputMode; }
 bool TouchPad::GetPressRayFor(Camera* cam, Ray& ray) {
   if (!cam || !m_pad.bIsPress()) return false;

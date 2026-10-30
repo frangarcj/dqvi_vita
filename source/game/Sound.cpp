@@ -2,6 +2,7 @@
 // Deviations: DllImport calls go through SdLib:: (native/sdlib_bridge.hpp, float arguments via softfp trampolines); NULL checks where C# would throw;
 // StreamPlay/s_streamPath dropped (never called); the debug audio self test at the bottom is not in the C#.
 #include "game/Sound.hpp"
+#include "game/Global.hpp"
 
 #include <cstdio>
 #include <cstring>
@@ -13,7 +14,7 @@
 #include "platform/cfg.hpp"
 #include "utils/logger.h"
 
-float Sound::SoundControl::s_volume[1179];
+float Sound::SoundControl::s_volume[1214];
 void* Sound::SoundControl::s_seData = nullptr;
 LinkList Sound::s_seList;
 float Sound::s_seVolume = 0.6f, Sound::s_bgmVolume = 0.6f;
@@ -24,7 +25,7 @@ static Sound::SoundControl s_bgm1, s_bgm2;
 static Sound::SoundControl* s_bgm = &s_bgm1;
 static Sound::SoundControl* s_se[4];
 
-static float VolOf(int no) { return (no >= 0 && no < 1179) ? Sound::SoundControl::s_volume[no] : 1.f; }
+static float VolOf(int no) { return (no >= 0 && no < 1214) ? Sound::SoundControl::s_volume[no] : 1.f; }
 
 // ------------------------------------------------------------------------------------------------ SoundControl
 void Sound::SoundControl::Stop() {
@@ -212,7 +213,7 @@ void Sound::StopSE(int no) {
 }
 
 void Sound::SystemUpdate() {
-  if (!m_isInitialized) return;
+  if (!m_isInitialized) { Global::Flag &= -513; return; }          // (no audio: the native side waits for FLAG_BGM_PLAY to clear)
   switch (s_bgmState) {
     case 1:
       if (SdLib::SoundCtrl_IsExist(s_bgm2.m_soundID) == 0) {
@@ -221,6 +222,7 @@ void Sound::SystemUpdate() {
         s_bgm->Pause(0);
         s_bgmState = 0;
         s_bgmLayer = 0;
+        Global::Flag &= -513;
       }
       break;
     case 2:
@@ -229,6 +231,9 @@ void Sound::SystemUpdate() {
         s_bgmState = 0;
         s_bgmParam = 0;
       }
+      break;
+    default:
+      if (SdLib::SoundCtrl_IsExist(s_bgm->m_soundID) == 0) Global::Flag &= -513;
       break;
   }
 }

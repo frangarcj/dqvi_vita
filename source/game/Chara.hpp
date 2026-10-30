@@ -27,6 +27,10 @@ public:
   void SetShadowPosition(Vector3 p);
   void SetShadowAlpha(float a);
   void SetFieldShadowPosition(Vector3 p);
+  // ---- DQ6 delta (logged stubs in DeltaUnported.cpp until Chara is delta-ported) ----
+  void ChangeBillboardCalc();
+  void SetupHue(bool b, float hue);
+  void SetHue(float hue);
   void SetSleepPose(bool v);
   void SetSleepDir(int dir);
   static void SystemInit();

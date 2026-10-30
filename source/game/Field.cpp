@@ -37,7 +37,12 @@ const int c_sizeW = 25, c_sizeH = 40;
 bool LiveSym(int c) { return c >= 0 && c < 114 && m_symbols[c] != nullptr; }
 }  // namespace
 
-void Field::Init() {
+// UNPORTED (Field delta, next agent): MeshField x2 (type bit 4), "Field/symbol" texture + 21 symbols, c_cameraZ 850 / far 950, m_uvAdjust, FieldSymbol(picid, material) / SetInfo / ChangeMesh.
+// Only the signature and the SetIndexList flow below follow DQ6 so far.
+static int s_fieldType = 0;
+void Field::Init(int type) {
+  s_fieldType = type & 0xF;
+  { static int logged; if (logged++ < 3) l_warn("UNPORTED Field::Init(type 0x%x): DQ5 single-mesh world map (Field delta not ported yet)", type); }
   const int cols = NativeCall::FieldCols(NativeCall::g_fieldPatched);       // 25 (original) or 59 (landscape patch, native/field_patch.cpp)
   std::vector<Vector3> array(cols * c_sizeH * 4);
   std::vector<int> array2(cols * c_sizeH * 6);
@@ -60,7 +65,7 @@ void Field::Init() {
   m_camera->name = "FieldCamera";
   m_camera->transform()->Rotate(90.f, 0.f, 0.f);
   m_camera->gameObject->layer = 9;
-  m_texture = Resources::Load<Texture2D>("Field/field");
+  m_texture = Resources::Load<Texture2D>(("Field/field" + std::to_string(s_fieldType)).c_str());
   m_field = new GameObject("Field");
   m_field->layer = 9;
   m_field->transform->localScale = Vector3::one;
@@ -154,14 +159,12 @@ void Field::RemoveFloatingObject(GameObject* target) {
     if (target && it->m_transform == target->transform) { it->SetScale(1.f); m_floating.erase(it); break; }
 }
 
-void Field::SetIndexList(int startX, int startY, int width, const std::vector<int>& index1d) {
-  if (!m_field || !m_mesh || width <= 0) return;
-  int y_size = (int)index1d.size() / width;
-  { static bool logged; if (!logged) { logged = true; l_info("Field::SetIndexList: startX %d startY %d width %d rows %d (mesh %d cols, patched=%d)", startX, startY, width, y_size, NativeCall::FieldCols(NativeCall::g_fieldPatched), (int)NativeCall::g_fieldPatched); } }
-  if (m_bScaling) width |= 0x10000000;
-  m_field->transform->localPosition = Vector3((float)(startX * 16), -50.f, (float)(startY * -16));
+void Field::SetIndexList(Vector3 pos, int opt) {
+  if (!m_field || !m_mesh) return;
+  { static bool logged; if (!logged) { logged = true; l_info("Field::SetIndexList: pos (%.1f %.1f %.1f) opt 0x%x (mesh %d cols, patched=%d)", pos.x, pos.y, pos.z, opt, NativeCall::FieldCols(NativeCall::g_fieldPatched), (int)NativeCall::g_fieldPatched); } }
+  m_field->transform->setPosition(pos);           // (DQ6: m_meshField[opt & 1]; only mesh 0 exists here)
   if (NativeCall::FieldSet && NativeCall::IsBound()) {
-    NativeCall::FieldSet(width, y_size, const_cast<int*>(index1d.data()), reinterpret_cast<float*>(m_uv.data()));
+    NativeCall::FieldSet(reinterpret_cast<float*>(m_uv.data()), opt);
   } else {
     static bool warned; if (!warned) { warned = true; l_warn("Field::SetIndexList: native FieldSet not bound, tile UVs stay empty"); }
   }

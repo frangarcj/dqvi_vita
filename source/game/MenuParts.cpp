@@ -1,5 +1,6 @@
 // game/MenuParts.cpp -- OWNER: WP4a.  C# source: re/cs_out/Assembly-CSharp/MenuParts.cs
 #include "game/MenuParts.hpp"
+#include "game/GetLangages.hpp"
 #include <cfloat>
 #include <cstdio>
 #include <cstring>
@@ -510,11 +511,7 @@ GameObject* MenuParts::AddTextMesh(Vector3 pos, float size, TextAlignment aligne
   component->enabled = false;
   m_uol.Adds(component, textMesh, go);
   m_textColorTargetBits |= (uint32_t)(1 << m_list.size());
-  if (GetLangages::m_langagesNumber != 0) {
-    m_list.push_back((APPLY_HERO == 0) ? std::make_shared<IText>(textMesh) : std::make_shared<IText>(textMesh, go->transform, size * BIAS_FONT_SIZE));
-  } else {
-    m_list.push_back(std::make_shared<IText>(textMesh));
-  }
+  m_list.push_back((APPLY_HERO == 0 || GetLangages::m_langagesNumber == 0) ? std::make_shared<IText>(textMesh) : std::make_shared<IText>(textMesh, go->transform, size * BIAS_FONT_SIZE));   // DQ6: Japanese never uses the hero-size text
   go->transform->SetParent(transform());
   go->transform->localPosition = pos;
   go->transform->Rotate(90.f, 0.f, 0.f);
@@ -538,11 +535,7 @@ GameObject* MenuParts::AddTextMesh(int indent, float x, float y, float z, float 
   component->enabled = false;
   m_uol.Adds(component, textMesh, go);
   m_textColorTargetBits |= (uint32_t)(1 << m_list.size());
-  if (GetLangages::m_langagesNumber != 0) {
-    m_list.push_back((APPLY_HERO == 0) ? std::make_shared<IText>(textMesh) : std::make_shared<IText>(textMesh, go->transform, size * BIAS_FONT_SIZE));
-  } else {
-    m_list.push_back(std::make_shared<IText>(textMesh));
-  }
+  m_list.push_back((APPLY_HERO == 0 || GetLangages::m_langagesNumber == 0) ? std::make_shared<IText>(textMesh) : std::make_shared<IText>(textMesh, go->transform, size * BIAS_FONT_SIZE));   // DQ6: Japanese never uses the hero-size text
   go->transform->SetParent(transform());
   go->transform->setPosition(eIndent::CalcScreenPosition(indent, x, y, z));
   go->transform->Rotate(90.f, 0.f, 0.f);
@@ -685,11 +678,7 @@ MenuParts* MenuParts::CreateBuildTextMenu(int indent, float x, float y, float z,
   component->enabled = false;
   menuParts->m_uol.Adds(component, textMesh, gameObject);
   menuParts->m_textColorTargetBits |= (uint32_t)(1 << menuParts->m_list.size());
-  if (GetLangages::m_langagesNumber != 0) {
-    menuParts->m_list.push_back((APPLY_HERO == 0) ? std::make_shared<IText>(textMesh) : std::make_shared<IText>(textMesh, gameObject->transform, size * BIAS_FONT_SIZE));
-  } else {
-    menuParts->m_list.push_back(std::make_shared<IText>(textMesh));
-  }
+  menuParts->m_list.push_back((APPLY_HERO == 0 || GetLangages::m_langagesNumber == 0) ? std::make_shared<IText>(textMesh) : std::make_shared<IText>(textMesh, gameObject->transform, size * BIAS_FONT_SIZE));
   if (parent != nullptr) position.y += parent->position().y;
   gameObject->transform->setPosition(position);
   gameObject->transform->SetParent(parent);

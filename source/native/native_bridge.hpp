@@ -17,14 +17,14 @@ bool Bind();                       // resolve every symbol with so_symbol(); fal
 bool IsBound();
 
 // ---- libdq6core exports (Neon.cs) ----
-extern bool (*DevInit)(const char* assetsPath, const char* savePath, int langagesNumber, int deviceInfo);
+extern bool (*DevInit)(const char* assetsPath, const char* savePath, int langagesNumber);   // DQ6: no deviceInfo argument (NativeCall.cs, Neon.cs)
 extern void (*GameInit)(int* input, int* output, float* output_float, const char** str);
 extern void (*ResetNativePacket)(int* input, int* output, float* output_float, const char** str);
 extern void (*GameUpdate)(int pad_press, int pad_toggle);
 extern void (*MenuPortInit)(short portNum, short* unityBuffer, short unitySize, short* nativeBuffer, short nativeSize);
 extern void (*MenuPortResetNativePacket)(short* unityBuffer, short* nativeBuffer);
 extern void (*UnityRenderEvent)(int eventId);
-extern void (*FieldSet)(int x_size, int y_size, int* buf, float* dst /* Vector2[] */);
+extern void (*FieldSet)(float* dst /* Vector2[] */, int opt);   // DQ6: FieldSet(Vector2[] dst, int opt); the native reads the world map itself (fld::FieldData::setMeshInfo)
 extern void* (*FileReadAllBytes)(const char* fname);
 extern void (*FreeFileMemory)(void* data);
 extern void (*ParticleSystemInit)(float* posScale /*Vector3[2]*/, int* indices /*int[1176]*/, float* vertices /*Vector3[784]*/,
@@ -39,8 +39,7 @@ extern void (*DebugGetValue)(int, unsigned*);
 extern void (*LoadFileList_JNI)(void* env, void* cls, void* assetManager);
 
 // ---- derived, same names as NativeCall.cs ----
-extern int s_deviceInfo;           // DQVI_DEVICE_INFO (bit0 = PowerVR/SGX)
-bool DeviceInit();                 // DevInit(OBB path, save path, lang, s_deviceInfo)
+bool DeviceInit();                 // DevInit(OBB path, save path, lang)
 bool LoadFileList();               // Boot.loadFilelistFromAssets(): LoadFileList_JNI with a fake asset manager
 
 }  // namespace NativeCall

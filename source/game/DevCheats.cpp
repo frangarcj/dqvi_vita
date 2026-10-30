@@ -49,6 +49,9 @@ public:
       if (!title && ++sinceScene >= 75) {
         applied = true;
         int gold = Cfg::GetInt("gold", -1), hp = Cfg::GetInt("party_hp", 0), mp = Cfg::GetInt("party_mp", 0);
+        // DISABLED for DQ6 (TODO(devtools)): DebugSetValue kinds 3 (gold) / 0x11 (hp) / 0x12 (mp) are DQ5 values; DQ6's DebugSetValue switch is 0x11..0x16 / 0..3 and not re-derived.
+        if (gold >= 0 || hp > 0 || mp > 0) l_warn("cheat: gold/party_hp/party_mp ignored - DebugSetValue kinds not re-derived for DQ6 (see DevCheats.cpp TODO)");
+        gold = -1; hp = mp = 0;
         if (gold >= 0) { NativeCall::DebugSetValue(3, (unsigned)gold, 0); l_info("cheat: gold=%d", gold); }
         for (int p = 0; p < 8; p++) {
           if (hp > 0) NativeCall::DebugSetValue(0x11, (unsigned)hp, (unsigned)p);

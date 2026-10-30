@@ -31,6 +31,7 @@ Coroutine MainLoop::StartCo() {
   m_camera = camera();
   Object::DontDestroyOnLoad(gameObject);
   if (!NativeCall::DeviceInit()) l_error("DevInit returned false: libdq6core could not open its data (OBB / filelist)");
+  FldObject::SystemInit();                 // DQ6 MainLoop.Start (logged stub until FldObject is delta-ported, see DeltaUnported.cpp)
   BackColor::SystemInit();
   Fade::SystemInit();
   Capture::SystemInit();

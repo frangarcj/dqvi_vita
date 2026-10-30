@@ -187,7 +187,7 @@ void Create() {
   cam->depth = -100.f; cam->cullingMask = 1 << 12;
   Object::DontDestroyOnLoad(camGo);
 
-  Texture* tex = Resources::Load<Texture>("boot/retro5_copyright");
+  Texture* tex = Resources::Load<Texture>("boot/retro6_copyright");
   GameObject* q = GameObject::CreatePrimitive(PrimitiveType::Quad);
   q->name = "DemoCopyright";
   q->layer = 12;

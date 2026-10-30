@@ -4,9 +4,9 @@
 #include "game/Field.hpp"
 #include "utils/logger.h"
 
-static const char* s_shaderList[8] = { "Custom/DssaChara", "Custom/DssaMonster0", "Custom/DssaMonster1", "Custom/DssaCharaTransparent", "Custom/DssaNormal",
-                                       "Custom/Chara", "Custom/BssaCharaTransparent", "Custom/BssaEffectTransparent" };
-static Shader* s_shaders[8];
+static const char* s_shaderList[7] = { "Custom/DssaChara", "Custom/DssaMonster0", "Custom/DssaMonster1", "Custom/DssaCharaTransparent", "Custom/DssaNormal",
+                                       "Custom/BssaCharaTransparent", "Custom/BssaEffectTransparent" };       // DQ6: "Custom/Chara" removed, the last two shifted down
+static Shader* s_shaders[7];
 
 MeshChara::MeshChara(int no, int shader0) {
   GameObject* gameObject = new GameObject();
@@ -31,7 +31,10 @@ void MeshChara::SetTexture(int no) {
 void MeshChara::SetTextureOffset(float u, float v) { m_material->SetTextureOffset("_MainTex", Vector2(u, v)); }
 void MeshChara::SetVisible(bool bVisible) { if (m_renderer) m_renderer->enabled = bVisible; }
 void MeshChara::SetColor(Color color) { m_material->color = color; }
-void MeshChara::SetShader(int shaderNo) { m_material->shader = s_shaders[shaderNo] ? s_shaders[shaderNo] : Shader::Find(s_shaderList[shaderNo]); }
+void MeshChara::SetShader(int shaderNo) {
+  if (shaderNo < 100) m_material->shader = s_shaders[shaderNo] ? s_shaders[shaderNo] : Shader::Find(s_shaderList[shaderNo]);
+  else m_material->renderQueue = shaderNo;            // DQ6: values >= 100 set the render queue instead of a shader
+}
 void MeshChara::SetPosition(Vector3 pos) { m_chara->transform->setPosition(pos); }
 void MeshChara::SetBillboard() { m_chara->transform->setRotation(SceneCamera::s_billboardRot); m_billboard_request = false; }
 void MeshChara::SetFieldMode() {
@@ -41,5 +44,5 @@ void MeshChara::SetFieldMode() {
 }
 void MeshChara::SetFieldPosition(Vector3 pos) { m_chara->transform->setPosition(Vector3(pos.x, pos.z, 0.f - pos.y)); }
 void MeshChara::SystemInit() {
-  for (int i = 0; i < 8; i++) { s_shaders[i] = Shader::Find(s_shaderList[i]); Object::DontDestroyOnLoad(s_shaders[i]); }
+  for (int i = 0; i < 7; i++) { s_shaders[i] = Shader::Find(s_shaderList[i]); Object::DontDestroyOnLoad(s_shaders[i]); }
 }

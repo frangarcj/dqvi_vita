@@ -71,6 +71,11 @@ public:
   void SetVertexColor(Color c);
   void calculateExecSepia();
   void FixProblems(int mapId);
+  // ---- DQ6 delta (definitions are logged stubs in DeltaUnported.cpp until FldObject is delta-ported; delete the stub line when you port it) ----
+  void MoveToEventCameraFirstKey(int frame, int end_frame, bool back = false);
+  void FixSlotPosition();
+  bool m_billboard_flag = false;
+  static void SystemInit();                                 // MainLoop.Start: caches fld_atest/fld_normal/fld_trans/fld_transz shaders (not called yet, see MainLoop.cpp)
   void update_material_color_force();
   bool IsLoaded() const { return m_root_obj != nullptr; }
   GameObject* GetRootObject() const { return m_root_obj; }

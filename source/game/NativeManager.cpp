@@ -13,6 +13,7 @@
 #include "game/Fade.hpp"
 #include "game/Field.hpp"
 #include "game/Global.hpp"
+#include "game/MainLoop.hpp"
 #include "game/ParticleSystem.hpp"
 #include "game/PadFocus.hpp"
 #include "game/DevCheats.hpp"
@@ -77,37 +78,40 @@ void NativeManager::CharaTerm() {
 void NativeManager::cmd_fld_load() {
   int num = GetInt();
   int num2 = (m_camera_mode = num >> 8);
-  Global::InitCamera(num2 & 1);
-  if (num2 == 2) SceneCamera::SetTargetCamera(false);
+  Global::InitCamera(num2 & 3);
   CharaTerm();
   std::string text = std::string("map/") + (GetString(num & 0xFF) ? GetString(num & 0xFF) : "");
-  Debug::Log("map_name = [%s] : %d", text.c_str(), num2);
+  l_info("map_name = [%s] : %d", text.c_str(), num2);
   s_sceneName = text;
   if (m_fld_load) m_fld.Term();
   m_anim_list.clear();
   m_fld.Load(text);
   m_fld_load = true;
   m_fld_etc = -1;
-  if (num2 == 1) m_fld.SetDispScale(6.f, 6.f, 6.f);
+  if ((num2 & 1) != 0) m_fld.SetDispScale(6.f, 6.f, 6.f);
   BackColor::SetColor(m_fld.GetMapEtc().bg_color);
   Chara::SetSleepNear(0, 0);
-  Chara::SetPriorityShader();
   Cleaner::Cleaning();
 }
 void NativeManager::cmd_fld_etc() {
   int num = GetInt();
-  if (btst(num, 1073741824)) Chara::SetPriorityShader(num & 0xFFFF);
-  else if (btst(num, 536870912)) m_fld.FixProblems(num & 0xFFFF);
-  else m_fld_etc = num;
+  switch (num & 0xFF) {
+    case 0: m_fld.MoveToEventCameraFirstKey(num >> 18, (num >> 8) & 0x3FF); break;
+    case 1: m_anim_list.push_back((num >> 8) | 0x4000); break;
+    case 2: for (Chara* c : m_chara) if (c) c->ChangeBillboardCalc(); break;
+    case 3: m_fld.Pause(num & 0x1000); break;
+    case 4: m_fld.FixSlotPosition(); break;
+    case 5: for (Chara* c : m_chara) if (c) c->SetVisible(false); break;
+  }
 }
 void NativeManager::cmd_field_load() {
   int num = GetInt();
-  Debug::Log("cmd_field_load(%d)", num);
-  s_sceneName = num > 0 ? "worldmap" : s_sceneName;
-  if (num > 0) {
+  l_info("cmd_field_load(%d)", num);
+  s_sceneName = num >= 0 ? "worldmap" : s_sceneName;
+  if (num >= 0) {
     if (m_fld_load) { m_fld_load = false; m_fld.Term(); }
     if (m_camera_mode != 0) { m_camera_mode = 0; Global::InitCamera(0); }
-    Field::Init();
+    Field::Init(num);
   } else {
     Field::Release();
   }
@@ -115,20 +119,19 @@ void NativeManager::cmd_field_load() {
   Cleaner::Cleaning();
 }
 void NativeManager::cmd_field() {
-  int startX = GetInt(), startY = GetInt(), width = GetInt();
-  int len = GetInt();
-  std::vector<int> array(m_output + m_output_offset, m_output + m_output_offset + len);
-  m_output_offset += len;
-  float x = GetFloat(), y = GetFloat();
-  Field::SetPosition(x, y);
-  Field::SetIndexList(startX, startY, width, array);
+  int num = GetInt();
+  if ((num & 1) == 0) {
+    float x = GetFloat();
+    float y = GetFloat();
+    Field::SetPosition(x, y);
+  }
+  Field::SetIndexList(GetVector3(), num);
 }
 void NativeManager::cmd_field_symbol() {
   int num = GetInt();
   if (num < 32768) {
     float x = GetFloat(), y = GetFloat(), alpha = GetFloat();
     Field::SetSymbol(num & 0xFF, num >> 8, x, y, alpha);
-    Field::SetSymbolVisible(num & 0xFF, true);
   } else if (btst(num, 4096)) {
     float s = GetFloat();
     Field::SetSymbolScale(num & 0xFF, s);
@@ -140,20 +143,21 @@ void NativeManager::cmd_field_symbol() {
 }
 void NativeManager::cmd_field_scale() {
   int num = GetInt();
-  if (num >= 0) { if (Slot(m_chara, num)) Field::SetFloatingObject(m_chara[num]->m_chara); }
+  if (num >= 0) {
+    if (num >= 16384) { if (Slot(m_chara, num & 0xFF)) Field::RemoveFloatingObject(m_chara[num & 0xFF]->m_chara); }
+    else if (Slot(m_chara, num)) Field::SetFloatingObject(m_chara[num]->m_chara);
+  }
   else Field::SetScale(GetFloat());
 }
 void NativeManager::cmd_fld_common_anim() {
   int num = GetInt();
   m_fld.SetCommonAnimation(num & 0xFFFF, num >> 16);
-  Debug::Log("SetCommonAnimation(%d) num = %d", num & 0xFFFF, num >> 16);
   if ((num >> 16) >= 2) m_anim_list.push_back(num & 0xFFFF);
 }
 void NativeManager::cmd_fld_event_anim() {
   int num = GetInt();
   if (num < 16384) m_fld.SetEventAnimation(num);
   else m_fld.SetCameraNo(num & 0x3FFF, 0);
-  Debug::Log("SetEventAnimation(%d) num = %d", num, m_fld.GetEventAnimationNum());
 }
 void NativeManager::cmd_fld_alpha() { int num = GetInt(); m_fld.SetMapObjAlpha(num & 0xFFFF, (num >> 16) & 0xFF, num >> 24); }
 void NativeManager::cmd_fld_pos() { int obj_id = GetInt(); m_fld.SetMapObjPos(obj_id, GetVector3()); }
@@ -204,7 +208,9 @@ void NativeManager::cmd_chara_shadow() {
   if (btst(num, 3072)) { if (chara) chara->SetSeparateShadow(btst(num, 1024)); }
   if (btst(num, 4096)) { Vector3 v = GetVector3(); if (chara) chara->SetShadowPosition(v); }
   if (btst(num, 8192)) { float a = GetFloat(); if (chara) chara->SetShadowAlpha(a); }
-  if (btst(num, 16384)) { Vector3 v = GetVector3(); if (chara) chara->SetFieldShadowPosition(v); }
+  // DQ6: bit 16384 no longer carries the field shadow position (a vector) but a hue (one float): the operand width changed
+  if (btst(num, 32768)) { float h = GetFloat(); if (chara) chara->SetupHue(btst(num, 16384), h); }
+  else if (btst(num, 16384)) { float h = GetFloat(); if (chara) chara->SetHue(h); }
 }
 void NativeManager::cmd_chara_sleep_pose() {
   int num = GetInt();
@@ -217,7 +223,6 @@ void NativeManager::cmd_chara_pose() { int num = GetInt(); if (Slot(m_chara, num
 
 void NativeManager::cmd_fbx_load() {
   int num = GetInt(), num2 = GetInt();
-  Debug::Log("cmd_fbx_load(%d) : %d", num, num2);
   if ((unsigned)num >= 16) { l_error("cmd_fbx_load: bad slot %d", num); return; }
   if (num2 >= 0) {
     if (m_model[num]) { m_model[num]->Release(); delete m_model[num]; }
@@ -290,8 +295,20 @@ void NativeManager::cmd_mesh() {
     mc->SetVisible(true);
   }
 }
-void NativeManager::cmd_mesh_on_off() { int slot = GetInt(); int vis = GetInt(); if (Slot(m_dssa, slot)) m_dssa[slot]->SetVisible(vis != 0); }
-void NativeManager::cmd_mesh_shader() { int num = GetInt(); if (Slot(m_dssa, num & 0xFF)) m_dssa[num & 0xFF]->SetShader(num >> 8); }
+void NativeManager::cmd_mesh_on_off() { int num = GetInt(); if (Slot(m_dssa, num & 0xFF)) m_dssa[num & 0xFF]->SetVisible(btst(num, 4096)); }       // DQ6: one operand (slot | visible << 12), was two
+void NativeManager::cmd_mesh_shader() {
+  int num = GetInt();
+  if (btst(num, 1073741824)) {
+    num &= 0xFF;
+    if ((unsigned)num >= 40) { l_error("cmd_mesh_shader: bad slot %d", num); return; }
+    if (m_dssa[num]) { m_dssa[num]->Release(); delete m_dssa[num]; }      // (C#: the old object is just dropped)
+    m_dssa[num] = new MeshChara523();
+    m_dssa[num]->m_material->color = Color(1.f, 1.f, 1.f, 1.f);
+    m_dssa[num & 0xFF]->m_chara->transform->setRotation(Quaternion::Euler(323.5f, 180.f, -5.33921f));
+  } else if (Slot(m_dssa, num & 0xFF)) {
+    m_dssa[num & 0xFF]->SetShader(num >> 8);
+  }
+}
 void NativeManager::cmd_mesh_color() {
   MeshChara* mc = Slot(m_dssa, GetInt());
   Color c; c.r = GetFloat(); c.g = GetFloat(); c.b = GetFloat(); c.a = 1.f;
@@ -318,7 +335,7 @@ void NativeManager::cmd_camera_sub() {
   if (btst(a, 1)) SceneCamera::SetNear(GetFloat());
   if (btst(a, 2)) SceneCamera::SetFar(GetFloat());
   if (btst(a, 4)) SceneCamera::SetFOV2(GetFloat());
-  if (btst(a, 16)) SceneCamera::SetYOffset(GetFloat());
+  if (btst(a, 16)) { SceneCamera::SetYOffset(GetFloat()); SceneCamera::UpdateProjection(); }
   if (btst(a, 32)) SceneCamera::SetLookDownAdjust(GetFloat());
   if (btst(a, 128)) SceneCamera::SetTargetCamera(false);
 }
@@ -345,7 +362,6 @@ void NativeManager::cmd_back_color() {
   BackColor::SetColor(up, down);
 }
 void NativeManager::cmd_screen_effect() {
-  Debug::Log("cmd_screen_effect()");
   int v = GetInt();
   Capture::ScreenEffect(v);
 }
@@ -378,7 +394,12 @@ void NativeManager::Update(int padPress, int padToggle) {
     for (int item : m_anim_list) {
       bool flag = false;
       if (item < 4096) { if (m_fld.IsCommonAnimationEnd(item) != 0) flag = true; }
-      else if (Slot(m_model, item & 0xFF)) flag = Slot(m_model, item & 0xFF)->IsEndAnimation();
+      else if (item < 16384) { if (Slot(m_model, item & 0xFF)) flag = Slot(m_model, item & 0xFF)->IsEndAnimation(); }
+      else {                                       // DQ6: map object animation: report the displayed position every frame (the item stays in the list)
+        Vector3 mapObjDispPos = m_fld.GetMapObjDispPos(item & 0x1FFF);
+        SetInt(2); SetInt(item);
+        SetInt((int)(mapObjDispPos.x * 4096.f)); SetInt((int)(mapObjDispPos.y * 4096.f)); SetInt((int)(mapObjDispPos.z * -4096.f));
+      }
       if (flag) { ended.push_back(item); SetInt(1); SetInt(item); }
     }
     for (int item : ended) m_anim_list.remove(item);
@@ -440,8 +461,16 @@ void NativeManager::Update(int padPress, int padToggle) {
   }
   s_frame++;
 
+  if (m_camera_flag > 0) SceneCamera::Update();
+  if (m_fld_load) {
+    m_fld.Update();
+    if (m_fld.m_billboard_flag) {                    // DQ6: the event camera moved: re-billboard everything this frame
+      m_fld.m_billboard_flag = false;
+      m_camera_flag = 1;
+      SceneCamera::s_billboardRot = MainLoop::m_camera->transform()->rotation() * SceneCamera::s_yReverse;      // Camera.main
+    }
+  }
   if (m_camera_flag > 0) {
-    SceneCamera::Update();
     Chara::UpdateBillboardShadows();
     for (Chara* c : m_chara) if (c) c->SetBillboard();
     for (Riseup* r : m_rise) if (r) r->SetBillboard();
@@ -451,23 +480,7 @@ void NativeManager::Update(int padPress, int padToggle) {
   }
   for (int n = 0; n < 24; n++)
     if (m_dssa[n]) m_dssa[n]->SetBillboard();
-  if (m_fld_load) {
-    m_fld.Update();
-    if (m_fld_etc == 0 && m_fld.m_map_objs.size() > 38) {            // attach chara[0] to map object 38 (NativeManager.cs:865-885)
-      Transform* model = m_fld.m_map_objs[38]->model;
-      if (model) {
-        Vector3 vector = model->rotation() * Vector3::up * 0.3f;
-        Vector3 position = model->position();
-        if (vector.z >= 0.0001f) {
-          vector.y = vector.y * vector.z / 0.212f;
-          position = position + vector;
-          position = position + model->rotation() * Vector3::forward * (vector.z * 0.15f / 0.212f);
-        }
-        if (m_chara[0]) { m_chara[0]->SetPosition(position); m_chara[0]->SetBillboard(); }
-      }
-    }
-  }
-  if (Sound::s_bgmState != 0) Sound::SystemUpdate();
+  if (Sound::s_bgmState != 0 || (Global::Flag & 0x200) != 0) Sound::SystemUpdate();
 }
 
 const char* DqvCurrentScene() { return NativeManager::s_sceneName.c_str(); }       // input script `sync` command (platform/vita_input.cpp)

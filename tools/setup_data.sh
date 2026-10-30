@@ -18,7 +18,7 @@ BASE=/Users/frangar/Fun/dqvi/work
 ROOT="${DQVI_ROOT:-/Users/frangar/Fun/vita3k/build/macos/bin/portable/fs/ux0/data/dqvi}"
 LIBS="${DQVI_LIBS:-$BASE/re/bin}"
 APK_ASSETS="${DQVI_APK_ASSETS:-$BASE/extract/apk/assets}"
-OBB="${DQVI_OBB:-$BASE/extract/cache/com.square_enix.android_googleplay.dq6/main.105.com.square_enix.android_googleplay.dq6.obb}"
+OBB="${DQVI_OBB:-$BASE/extract/cache/com.square_enix.android_googleplay.dq6/main.112.com.square_enix.android_googleplay.dq6.obb}"
 PACK="${DQVI_PACK:-$BASE/extract/pack}"
 
 mkdir -p "$ROOT/lib" "$ROOT/assets" "$ROOT/saves"
