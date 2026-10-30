@@ -40,11 +40,17 @@ static const ShaderDesc k_table[] = {
   // ---- image effects (clip-space)
   { "Custom/Capture",             3000, ONE(P(0,0,CMP_ALWAYS,BLEND_ALPHA,AT_NONE,OP_RGB_A1)), 1,1,0, 1 },
   { "Custom/CaptureBlur",         1000, ONE(P(0,0,CMP_ALWAYS,BLEND_ADD,AT_NONE,OP_RGB_A1)),   0,1,0, 1 },
+  { "Custom/CaptureBlur2",        3001, ONE(P(0,0,CMP_ALWAYS,BLEND_ALPHA,AT_NONE,OP_MUL)),    0,1,0, 1, UVGEN_HALF },      // DQ6 (Pegasus/Ido blur layer): uv = xy*0.5+0.5
+  { "Custom/Pegasus",             3000, ONE(P(0,0,CMP_ALWAYS,BLEND_ALPHA,AT_NONE,OP_MUL)),    0,1,0, 1, UVGEN_PEGASUS },   // DQ6 warp swirl: uv pulled by _Bias * |v|^2
+  { "Custom/Ido",                 3000, ONE(P(0,0,CMP_ALWAYS,BLEND_ALPHA,AT_NONE,OP_MUL)),    0,1,0, 1, UVGEN_IDO },       // DQ6 "Ido" screen ripple: _BiasA/_BiasB blend by z
+  { "Custom/ScreenMask",          3000, ONE(P(0,0,CMP_ALWAYS,BLEND_ALPHA,AT_NONE,OP_MUL)),    0,0,0, 1 },                  // DQ6 etc/ccmsk wipe: plain texture (no _Color), clip-space
   { "Custom/Sepia",               3950, ONE(P(1,0,CMP_ALWAYS,BLEND_NONE,AT_NONE,OP_SEPIA_SCR)), 0,0,0, 1 },
   { "Custom/Pre-Spotlight",       3950, ONE(P(1,0,CMP_ALWAYS,BLEND_ALPHA,AT_NONE,OP_INV_A)),  0,1,0, 1 },
   { "Custom/Post-Spotlight",      3951, ONE(P(1,0,CMP_ALWAYS,BLEND_ALPHA,AT_NONE,OP_POST_A)), 0,1,0, 1 },
   // ---- billboards / sprites
   { "Custom/Chara",               3000, ONE(P(0,1,CMP_LEQUAL,BLEND_ALPHA,AT_GREATER0,OP_MUL)), 0,1,2, 0 },
+  { "Custom/CharaHueGray",        3000, ONE(P(0,1,CMP_LEQUAL,BLEND_ALPHA,AT_GREATER0,OP_HUE_GRAY)), 0,1,2, 0 },    // DQ6 Chara petrify/gray
+  { "Custom/CharaHueIce",         3000, ONE(P(0,1,CMP_LEQUAL,BLEND_ALPHA,AT_GREATER0,OP_HUE_ICE)),  0,1,2, 0 },    // DQ6 Chara frozen
   { "Custom/CharaEx",             3000, 2, { P(0,1,CMP_LEQUAL,BLEND_NONE,AT_EQUAL1,OP_MUL), P(0,0,CMP_LEQUAL,BLEND_ALPHA,AT_NONE,OP_MUL) }, 0,1,2, 0 },
   { "Custom/CharaShadow",         2999, ONE(P(1,0,CMP_LEQUAL,BLEND_ALPHA,AT_NONE,OP_MUL)),    0,1,0, 0 },
   { "Custom/Riseup",              3850, ONE(P(0,0,CMP_ALWAYS,BLEND_ALPHA,AT_NONE,OP_MUL)),    1,1,2, 0 },
@@ -96,6 +102,7 @@ static const struct { const char* alias; const char* name; } k_alias[] = {
 const ShaderDesc* FindShader(const char* name) {
   for (const ShaderDesc& d : k_table)
     if (!strcasecmp(d.name, name)) return &d;
+  if (!strcasecmp(name, "Diffuse")) return &k_default;          // Unity's built-in default shader (pack materials of the FBX importer): intentional, not an unknown shader
   for (const auto& a : k_alias)
     if (!strcasecmp(a.alias, name))
       for (const ShaderDesc& d : k_table) if (!strcasecmp(d.name, a.name)) return &d;

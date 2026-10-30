@@ -1,0 +1,15 @@
+# BUTTONS ONLY (no touch), Dragon Quest VI: boot -> TapToStart -> New Game -> slot -> name "abc" -> OK -> intro (cross-mashing) -> first scenes
+0 log padonly_dq6_intro
+300 tap cross
+345 tap cross
+390 tap cross
+470 tap cross
+500 tap right
+515 tap cross
+545 tap right
+560 tap cross
+620 tap start
+680 tap cross
+720 tap cross
+760 tap cross
+800-4000/40 tap cross

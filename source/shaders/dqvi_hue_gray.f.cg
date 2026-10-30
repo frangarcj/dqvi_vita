@@ -1,0 +1,8 @@
+// CharaHueGray (Custom/CharaHueGray): c = tex * (_Color); a == 0 -> discard; g = mean(c.rgb) * _Hue; rgb = g + c.rgb * _UnHue   (Chara.SetupHue: _Hue = v, _UnHue = 1 - v)
+float4 main(float2 vTex : TEXCOORD0, float4 vColor : COLOR0, uniform sampler2D tex : TEXUNIT0, uniform float hue, uniform float unhue) : COLOR
+{
+  float4 c = tex2D(tex, vTex) * vColor;
+  if (c.w == 0.0) discard;
+  float g = (c.x * 0.3333 + c.y * 0.3333 + c.z * 0.3333) * hue;
+  return float4(g + c.x * unhue, g + c.y * unhue, g + c.z * unhue, c.w);
+}

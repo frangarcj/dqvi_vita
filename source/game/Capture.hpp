@@ -11,18 +11,16 @@ class Capture : public Component {
 public:
   static void SystemInit();
   static void ScreenEffect(int effect);        // reads extra floats with NativeManager::GetFloatEx for the spotlight sub-commands
-  static void Snap();
-  static bool IsEndSnap();
-  static void SetVisible(bool show);
   bool HasCoStart() const override { return true; }
   Coroutine StartCo() override;
   void Awake() override;
   void LateUpdate() override;
 private:
-  static Coroutine DummyFunc(), BattleEffect(), DarkLamp(bool morning), Riremito(), Tabi(bool reverse);
+  static void DummyFunc();
+  static Coroutine BattleEffect(), DarkLamp(bool morning), Riremito(), Tabi(bool reverse), Pegasus(bool bOut), IDO(bool bOut);   // Pegasus/IDO/mask: DQ6
   static void SetMesh(std::vector<Vector3>& vertices, std::vector<Color32>& colors);
-  static void SetBlur(bool b);
   void Caputer();
-  void SnapShot();
+  void SetupMaskEffect();
+  void ReleaseMaskEffect();
   bool m_ready = false;
 };
