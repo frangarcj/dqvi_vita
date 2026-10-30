@@ -3,20 +3,19 @@
 #include "game/Field.hpp"
 #include "game/SceneCamera.hpp"
 #include "utils/logger.h"
+#include <algorithm>
 #include <cstdio>
 
 static const float s_defScale = 1.8f, c_lieDefNear = 0.27f, c_lieDefOffset = 0.194f, c_FieldScale = 51.839996f;
-static const float s_vtxDepthU = 0.44677734f, s_vtxDepthD = 0.2f, s_shadowVertexY = 1.f / 160.f;
-static const int c_defaultPriority = 3000;
+static const float s_vtxDepthU = 0.6925f, s_vtxDepthD = 0.1875f, s_shadowVertexY = 1.f / 160.f;
 
 static Mesh* s_meshList[8]; static Vector2 s_uvSizeList[8];
 static Mesh* s_meshLie4 = nullptr; static Mesh* s_meshLie8 = nullptr; static Mesh* s_shadowMesh = nullptr;
 static Shader* s_charaShader = nullptr; static Shader* s_charaShaderEx = nullptr; static Material* s_matCharaShadow = nullptr;
 static float s_lieCamNear = c_lieDefNear; static float s_lieTiltOffsets[2];
 static Quaternion s_lieBillboardRot = Quaternion::identity;
-static int s_priority = c_defaultPriority;
 static const int c_triangles[6] = { 0, 1, 3, 3, 1, 2 };
-static Vector3 c_lieOffset[4] = { Vector3(0.f, 0.f, 0.25f), Vector3(-0.05f, 0.f, 0.f), Vector3(0.f, 0.f, -0.25f), Vector3(0.05f, 0.f, 0.f) };
+static Vector3 c_lieOffset[4] = { Vector3(0.f, 0.f, -0.125f), Vector3(0.025f, 0.f, 0.f), Vector3(0.f, 0.f, 0.125f), Vector3(-0.025f, 0.f, 0.f) };
 static Vector3 s_FieldScale(-c_FieldScale, c_FieldScale, c_FieldScale);
 static Vector3 s_shadowDefScale(0.347f, 10.f, 0.206f);
 static Vector3 s_shadowDepth(0.f, 0.f, 0.25f);
@@ -52,14 +51,22 @@ void Chara::CalcLieBillboard(Quaternion camRot) {
 void Chara::SetSleepPose(bool bSleep) {
   MeshFilter* mf = m_chara->GetComponent<MeshFilter>();
   if ((l_bSleep = bSleep)) {
-    l_sleepPosition = m_charaT->position();
     l_sleepDigitalDir = 0; l_sleepRotation = Quaternion::identity;
     mf->sharedMesh = l_patternYmax != 4 ? s_meshLie8 : s_meshLie4;
   } else {
-    SetPosition(l_sleepPosition);                  // l_setPosition already switched back to normal
+    l_billboardCalc2 = false;                      // l_setBillboard = normalBillboard
     mf->sharedMesh = s_meshList[l_sizeType];
   }
   m_billboard_request = true;
+}
+void Chara::SetupHue(bool bType, float value) {
+  m_material->shader = Shader::Find(!bType ? "Custom/CharaHueGray" : "Custom/CharaHueIce");
+  m_material->SetFloat("_Hue", value);
+  m_material->SetFloat("_UnHue", 1.f - value);
+}
+void Chara::SetHue(float value) {
+  m_material->SetFloat("_Hue", value);
+  m_material->SetFloat("_UnHue", 1.f - value);
 }
 void Chara::SetSleepDir(int dir) {
   l_sleepDigitalDir = (dir >> 14) & 3;
@@ -80,7 +87,6 @@ void Chara::SetTexture(int no) {
   Texture2D* tex = Resources::Load<Texture2D>(path);
   m_material->shader = (no & 0x800000) ? s_charaShaderEx : s_charaShader;
   m_material->mainTexture = tex;
-  m_material->renderQueue = s_priority;
   l_patternYmax = (no >> 16) & 0xF;
   l_sizeType = (no >> 20) & 7;
   mf->sharedMesh = l_bSleep ? (l_patternYmax != 4 ? s_meshLie8 : s_meshLie4) : s_meshList[l_sizeType];
@@ -106,32 +112,45 @@ void Chara::SetShadowAlpha(float a) {
   if (!l_shadowMatMade) {                                               // SetShadowAlphaDefault
     l_shadowMat = new Material(*s_matCharaShadow);
     m_shadow->transform->renderer()->setMaterial(l_shadowMat);
-    l_shadowMat->renderQueue = s_priority - 1;
     l_shadowMatMade = true;
   }
   SetShadowAlphaThereafter(a);
 }
 void Chara::SetShadowAlphaThereafter(float a) { s_workShadowColor.a = a; l_shadowMat->color = s_workShadowColor; }
 void Chara::SetPosition(Vector3 pos) {
-  if (l_bSleep) { l_sleepPosition = pos; m_billboard_request = true; }  // lieSetPosition
-  else m_charaT->setPosition(pos);                                        // normalSetPosition
+  if (l_bSleep) { m_position = pos; m_billboard_request = true; }        // lieSetPosition
+  else m_position = pos;                                                    // normalSetPosition
 }
-void Chara::SetScale(float scale) { scale *= s_defScale; m_charaT->localScale = Vector3(scale, scale, s_defScale); }
+void Chara::SetScale(float scale) { scale *= s_defScale; m_charaT->localScale = Vector3(scale, scale, 1.f); }
 void Chara::SetShadowPosition(Vector3 pos) { m_shadow->transform->setPosition(pos + m_charaT->rotation() * s_shadowDepth); }
-void Chara::normalBillboard() {
+void Chara::ChangeBillboardCalc() {
+  if (!l_bSleep && !l_billboardCalc2) l_billboardCalc2 = true;               // l_setBillboard == normalBillboard -> normalBillboard2
+}
+void Chara::normalBillboard2() {
+  Camera* cam = Camera::main();
+  Vector3 vector = cam->transform()->position() - m_position;
+  float num = 1.8f * vector.magnitude() / SceneCamera::s_distance;
+  vector.Set(0.f, 0.f, std::max(0.5f * (num / 1.8f) + num - 1.8f, 0.375f));
+  m_charaT->setPosition(m_position + SceneCamera::s_billboardRot * vector);
   m_charaT->setRotation(SceneCamera::s_billboardRot);
-  if (!m_bSeparateShadow) m_shadow->transform->setPosition(m_charaT->position() + m_charaT->rotation() * s_shadowDepth);
+  if (!m_bSeparateShadow) m_shadow->transform->setPosition(m_position + m_charaT->rotation() * s_shadowDepth);
+  m_shadow->transform->setRotation(BillboardObject::s_shadowRot);
+}
+void Chara::normalBillboard() {
+  m_charaT->setPosition(m_position);
+  m_charaT->setRotation(SceneCamera::s_billboardRot);
+  if (!m_bSeparateShadow) m_shadow->transform->setPosition(m_position + m_charaT->rotation() * s_shadowDepth);
   m_shadow->transform->setRotation(BillboardObject::s_shadowRot);
 }
 void Chara::lieBillboard() {
   float num = s_lieTiltOffsets[l_sleepDigitalDir & 1];
-  m_charaT->setPosition(l_sleepPosition + c_lieOffset[l_sleepDigitalDir]);
+  m_charaT->setPosition(m_position + c_lieOffset[l_sleepDigitalDir]);
   m_charaT->setRotation(s_lieBillboardRot * l_sleepRotation);
   m_charaT->Translate(0.f, s_lieCamNear + num, 0.f);
   if (!m_bSeparateShadow) m_shadow->transform->setPosition(m_charaT->position() + Vector3::down * 64.f);
 }
 void Chara::SetBillboard() {
-  if (l_bSleep) lieBillboard(); else normalBillboard();
+  if (l_bSleep) lieBillboard(); else if (l_billboardCalc2) normalBillboard2(); else normalBillboard();
   m_billboard_request = false;
 }
 void Chara::SetFieldMode() {
@@ -169,10 +188,10 @@ void Chara::SystemInit() {
   SetSharedMesh(1, 0.32f, 0.64f, 0.25f, 0.125f, 0.25f, 0.125f, 0.001f);
   SetSharedMesh(2, 0.4f, 0.64f, 0.625f, 0.125f, 0.f, 0.125f, 0.f);
   SetSharedMesh(3, 0.32f, 0.48f, 0.125f, 3.f / 32.f, 0.125f, 0.125f, 0.f);
-  SetSharedMesh(4, 0.64f, 1.28f, 0.25f, 0.125f, 0.25f, 0.125f, 0.f);
+  SetSharedMesh(4, 0.64f, 0.64f, 0.25f, 0.125f, 0.25f, 0.125f, 0.f);
   SetSharedMesh(5, 0.4f, 0.96f, 5.f / 32.f, 0.1875f, 0.25f, 0.25f, 0.f);
   SetSharedMesh(6, 0.64f, 1.28f, 1.f, 1.f, 1.f, 1.f, 0.f);
-  SetSharedMesh(7, 0.64f, 1.28f, 0.5f, 0.5f, 0.5f, 0.5f, 0.f);
+  SetSharedMesh(7, 0.64f, 1.28f, 0.25f, 1.f, 0.25f, 1.f, 0.f);
   s_meshLie4 = new Mesh(); s_meshLie8 = new Mesh(); s_shadowMesh = new Mesh();
   s_meshLie4->vertices = { Vector3(-0.32f, 0.f, 0.32f), Vector3(0.32f, 0.f, 0.32f), Vector3(0.32f, 0.f, -0.32f), Vector3(-0.32f, 0.f, -0.32f) };
   s_meshLie4->uv = s_meshList[0]->uv; s_meshLie4->SetSubMeshCount(1); s_meshLie4->SetTriangles(c_triangles, 6, 0);
@@ -183,6 +202,5 @@ void Chara::SystemInit() {
   s_shadowMesh->SetSubMeshCount(1); s_shadowMesh->SetTriangles(c_triangles, 6, 0);
   Object::DontDestroyOnLoad(s_charaShader); Object::DontDestroyOnLoad(s_charaShaderEx); Object::DontDestroyOnLoad(s_matCharaShadow);
   Object::DontDestroyOnLoad(s_shadowMesh); Object::DontDestroyOnLoad(s_meshLie4); Object::DontDestroyOnLoad(s_meshLie8);
-  s_priority = c_defaultPriority;
 }
-void Chara::SetPriorityShader(int priority) { s_priority = c_defaultPriority + priority; s_matCharaShadow->renderQueue = s_priority - 1; }
+

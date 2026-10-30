@@ -7,6 +7,10 @@
 //  * Material.renderQueue == 3000 is tested on the effective queue (custom queue, else the shader's default),
 //  * `mesh` reads use sharedMesh (no per-model instance copy of the mesh just to look at colours / vertices),
 //  * Material / Mesh pointers kept across frames are checked with engine::IsLive() before use (instances can be swept after UnloadUnusedAssets).
+//
+// DQ6 delta (FldObject.cs of Dragon Quest VI): shaders cached in SystemInit (s_shader*), the `.fld` prefab is no longer re-shaded by init_model (the pack materials already carry
+// Custom/fld_*), vertex-animation shapes live in FLD_MESH_VTX/FLD_VTX_DATA (copied streams) instead of child GameObjects of every instance, motions carry an `updater` + UpdateChecker,
+// event camera first-key/back move, FixSlotPosition. BitArray = std::vector<bool>. Deep copies (FLD_MESH_VTX mesh/materials) are owned by m_mesh_vtx_all and destroyed in Term.
 #include "game/Layout.hpp"
 #include "game/FldObject.hpp"
 
@@ -33,13 +37,77 @@ void SetSampler(Texture* t, FilterMode f, TextureWrapMode w, bool setWrap) {
   if (changed) if (Texture2D* t2 = dynamic_cast<Texture2D*>(t)) if (t2->glId) t2->ApplySampler();
 }
 bool TexNameHas(Texture* t, const char* s) { return t && t->name.find(s) != std::string::npos; }
+std::vector<Material*> SharedMats(Transform* t) { Renderer* r = RendererOf(t); return r ? r->mats : std::vector<Material*>(); }      // C# renderer.sharedMaterials
+Color32 Color32Lerp(Color32 a, Color32 b, float t) {
+  t = t < 0.f ? 0.f : (t > 1.f ? 1.f : t);
+  return Color32((uint8_t)(a.r + (b.r - a.r) * t), (uint8_t)(a.g + (b.g - a.g) * t), (uint8_t)(a.b + (b.b - a.b) * t), (uint8_t)(a.a + (b.a - a.a) * t));
+}
 }  // namespace
+
+Shader* FldObject::s_shaderAtest = nullptr; Shader* FldObject::s_shaderNormal = nullptr; Shader* FldObject::s_shaderTrans = nullptr; Shader* FldObject::s_shaderTransZ = nullptr;
+
+void FldObject::SystemInit() {
+  Object::DontDestroyOnLoad(s_shaderAtest = Shader::Find("Custom/fld_atest"));
+  Object::DontDestroyOnLoad(s_shaderNormal = Shader::Find("Custom/fld_normal"));
+  Object::DontDestroyOnLoad(s_shaderTrans = Shader::Find("Custom/fld_trans"));
+  Object::DontDestroyOnLoad(s_shaderTransZ = Shader::Find("Custom/fld_transz"));
+}
+
+FldObject::BitArray FldObject::GetTransMaterialFlag(const std::vector<Material*>& materials) {
+  BitArray bitArray(materials.size(), false);
+  int num = 0;
+  for (Material* material : materials) bitArray[num++] = material && material->mainTexture && material->mainTexture->name.find("tz_") != std::string::npos;
+  return bitArray;
+}
+
+FldObject::FLD_VTX_DATA::FLD_VTX_DATA(Mesh* src, int flag) {
+  if (!src) return;
+  if (btst(flag, 536870912)) { vertices = src->vertices; has_vertices = true; }
+  if (btst(flag, 1073741824)) { uv = src->uv; has_uv = true; }
+  if (btst(flag, 268435456)) { colors32 = src->colors32; has_colors32 = true; }
+}
+
+FldObject::FLD_MESH_VTX::FLD_MESH_VTX(Transform* src, int flag) {
+  int childCount = src->GetChildCount();
+  MeshFilter* mf = src->GetComponent<MeshFilter>();
+  if (mf && mf->sharedMesh) { mesh = Object::Instantiate(mf->sharedMesh); if (mesh) mesh->engineOwned = false; }   // own copy: the prefab (pack) mesh may be swept once the prefab clone is destroyed
+  for (Material* m : SharedMats(src)) { Material* c = m ? Object::Instantiate(m) : nullptr; if (c) c->engineOwned = false; materials.push_back(c); }
+  transbits = GetTransMaterialFlag(materials);
+  vtxs.resize(childCount);
+  for (int i = 0; i < childCount; i++) {
+    MeshFilter* cf = src->GetChild(i)->GetComponent<MeshFilter>();
+    vtxs[i] = std::make_shared<FLD_VTX_DATA>(cf ? cf->sharedMesh : nullptr, flag);
+  }
+}
+
+std::vector<Material*> FldObject::FLD_MESH_VTX::CloneMaterials() {
+  std::vector<Material*> array = materials;
+  for (size_t i = 0; i < array.size(); i++) if (array[i]) { Material* c = Object::Instantiate(array[i]); if (c) c->engineOwned = true; array[i] = c; }
+  return array;
+}
+
+std::shared_ptr<FldObject::FLD_MESH_VTX> FldObject::NewMeshVtx(Transform* src, int flag) {
+  auto v = std::make_shared<FLD_MESH_VTX>(src, flag);
+  m_mesh_vtx_all.push_back(v);
+  return v;
+}
+
+// `meshFilter.mesh = Object.Instantiate(src) as Mesh`: the filter owns the new instance (a later `.mesh` read returns it, no second copy)
+void FldObject::SetMeshInstance(FLD_MAP_OBJ* o, Mesh* src) {
+  if (!o->meshFilter || !src) return;
+  Mesh* m = Object::Instantiate(src);
+  if (!m) return;
+  m->engineOwned = true; m->instanceOwner = o->meshFilter; m->packId = 0;
+  o->meshFilter->setMesh(m); o->meshFilter->meshIsInstance = true;
+}
 
 // ------------------------------------------------------------------------------------------------ small data types
 std::shared_ptr<FldObject::FLD_MOTION> FldObject::FLD_MOTION::Clone() const {
   auto m = std::make_shared<FLD_MOTION>();
   m->flag = flag; m->nkey = nkey; m->repeat_num = repeat_num; m->key_size = key_size; m->cur_frame = cur_frame; m->end_frame = end_frame;
   m->obj_id = obj_id; m->_start_delay = _start_delay; m->_repeat_num = _repeat_num; m->key = key;
+  m->updater = updater;
+  if (ucheck) m->ucheck = std::make_shared<UpdateChecker>();
   return m;
 }
 
@@ -90,20 +158,24 @@ FldObject::FLD_MAP_OBJ* FldObject::GetMapObjPtr(int obj_id) {
 int FldObject::GetMapObjUid(int obj_id) { FLD_MAP_OBJ* o = GetMapObjPtr(obj_id); return o ? o->uid : 0; }
 
 void FldObject::set_obj_material_alpha(FLD_MAP_OBJ* obj, float alpha) {
-  Shader* shader = Shader::Find("Custom/fld_trans");
-  if (btst(obj->flag, 134217728)) shader = Shader::Find("Custom/fld_transz");
+  Shader* shader = s_shaderTrans;
+  if (btst(obj->flag, 134217728)) shader = s_shaderTransZ;
+  (void)shader;                                                  // C#: computed but the colour<1 branch uses s_shaderTrans
+  int num = 0;
+  const BitArray& transbits = obj->transbits;
   for (Material* material : MaterialsOf(obj->model)) {
     Color color = material->GetColor("_OrgColor");
-    color.a = alpha;
-    if (alpha < 1.f) {
-      material->shader = shader;
+    color.a *= alpha;
+    if (color.a < 1.f) {
+      material->shader = s_shaderTrans;
     } else {
       material->color = color;
       set_shader(material);
     }
-    material->SetColor("_OrgColor", color);
+    if (num >= (int)transbits.size() || !transbits[num]) color = color * m_color;
+    num++;
+    material->color = color;
   }
-  m_updateColor = true;
 }
 
 void FldObject::SetMapObjAlpha(int obj_id, int alpha, int keep_priority) {
@@ -170,35 +242,6 @@ void FldObject::AddMapUidScl(int uid_id, Vector3 scl) { FOR_UID(uid_id, AddMapOb
 
 void FldObject::SetVanishFlag(int flag) { m_vanish_flag = flag; }
 
-// ------------------------------------------------------------------------------------------------ model replacement shared by SetCommonAnimation
-void FldObject::DestroySeqMeshes(FLD_MAP_OBJ* o) {
-  if (Live(o->seq_mesh1)) Object::Destroy(o->seq_mesh1);
-  if (Live(o->seq_mesh2)) Object::Destroy(o->seq_mesh2);
-  o->seq_mesh1 = o->seq_mesh2 = nullptr;
-}
-void FldObject::MakeSeqMeshes(FLD_MAP_OBJ* o) {
-  MeshFilter* mf = o->model ? o->model->GetComponent<MeshFilter>() : nullptr;
-  if (!mf || !mf->sharedMesh) return;
-  o->seq_mesh1 = Object::Instantiate(mf->sharedMesh); o->seq_mesh2 = Object::Instantiate(mf->sharedMesh);
-  if (o->seq_mesh1) o->seq_mesh1->engineOwned = false;           // referenced from FldObject only: must not be swept (flip-flop leaves one unreferenced by the scene)
-  if (o->seq_mesh2) o->seq_mesh2->engineOwned = false;
-}
-// Instantiate the `.fld` child `mdl_id` at the object's position/rotation in place of the current model (same parent and name).
-void FldObject::ReplaceModel(FLD_MAP_OBJ* o, int mdl_id) {
-  if (!m_fld_model || mdl_id < 0 || mdl_id >= m_fld_model->GetChildCount()) return;
-  Transform* child = m_fld_model->GetChild(mdl_id);
-  Quaternion rotation = rotateXZY(o->rot);
-  Transform* transform = Object::Instantiate(child, o->pos, rotation);
-  if (!transform) return;
-  if (o->model) {
-    transform->SetParent(o->model->parent());
-    transform->name = o->model->name;
-    Object::Destroy(o->model->gameObject);
-  }
-  o->model = transform;
-  for (Transform* item : o->model->children()) item->gameObject->setActive(false);
-}
-
 int FldObject::SetEventAnimation(int no) {
   if (!m_has_ean || no < 0 || no > (int)m_ean.size()) return 0;
   m_event_anim_id = no;
@@ -230,7 +273,7 @@ int FldObject::SetEventAnimation(int no) {
           mot->repeat_num = (int16_t)mot->_repeat_num;
           mot->start_delay = (int16_t)mot->_start_delay;
           mot->cur_frame = 0;
-          fld_motion_update(mot, SRA, nullptr);
+          fld_motion_update(mot, nullptr);
         }
       }
     }
@@ -254,32 +297,43 @@ int FldObject::SetCommonAnimation(int obj_id, int no) {
   if (num <= -1 || num >= (int)m_map_objs.size()) return 0;
   FLD_MAP_OBJ* o = m_map_objs[num].get();
   if (o->seq_obj_id == -1 || o->seq_obj_id >= (int)m_seq_obj.size()) return 0;
+  if (!o->model) return 0;
   if (no == 0) {
     if (o->mdl_id != o->org_mdl_id) {
-      ReplaceModel(o, o->org_mdl_id);
-      DestroySeqMeshes(o); MakeSeqMeshes(o);
+      o->cur_seq = o->org_seq;
+      if (!o->cur_seq) return 0;
+      o->flag &= -1879048193;
+      o->flag |= 0x70000000 & (o->flag << 18);
+      o->transbits = o->cur_seq->transbits;
+      SetMeshInstance(o, o->cur_seq->mesh);
+      if (btst(o->flag, 1879048192) && o->meshFilter && o->meshFilter->sharedMesh) o->meshFilter->mesh()->MarkDynamic();
+      if (Renderer* r = RendererOf(o->model)) r->setMaterials(o->cur_seq->CloneMaterials());
     }
     o->mdl_id = o->org_mdl_id;
     o->pmv_id = o->org_pmv_id;
     o->dirty = 7;
     fld_set_obj_matrix(o);
     if (o->alpha != 31) set_obj_material_alpha(o, (float)o->alpha / 31.f);
-    update_obj_material_color(o);
     m_seq_obj[o->seq_obj_id].seq_id = o->org_seq_id;
   } else {
     if (o->canim_id < 0 || o->canim_id >= (int)m_canim.size()) return 0;
     if (no > m_canim[o->canim_id].ndata) return 0;
     const FLD_COMMON_ANIM_DATA& cad = m_canim[o->canim_id].data[no - 1];
     if (o->mdl_id != cad.mdl_id) {
-      ReplaceModel(o, cad.mdl_id);
+      if (!cad.seq) return 0;
+      o->cur_seq = cad.seq;
+      o->flag &= -1879048193;
+      o->flag |= 0x70000000 & (cad.flag << 18);
+      o->transbits = o->cur_seq->transbits;
+      SetMeshInstance(o, o->cur_seq->mesh);
+      if (Renderer* r = RendererOf(o->model)) r->setMaterials(o->cur_seq->CloneMaterials());
+      if (btst(o->flag, 1879048192) && o->meshFilter && o->meshFilter->sharedMesh) o->meshFilter->mesh()->MarkDynamic();
       o->dirty = 7;
       fld_set_obj_matrix(o);
-      DestroySeqMeshes(o); MakeSeqMeshes(o);
     }
     o->mdl_id = cad.mdl_id;
     o->pmv_id = cad.pmv_id;
     if (o->alpha != 31) set_obj_material_alpha(o, (float)o->alpha / 31.f);
-    update_obj_material_color(o);
     if (o->pmv_id != -1 && m_pmv_mot && o->pmv_id < (int)m_pmv_mot->size()) o->m_motion = (*m_pmv_mot)[o->pmv_id]->Clone();
     FLD_SEQ_OBJ& so = m_seq_obj[o->seq_obj_id];
     if (cad.seq_obj_id == -1 || cad.seq_obj_id >= (int)m_seq_obj.size()) {
@@ -289,6 +343,15 @@ int FldObject::SetCommonAnimation(int obj_id, int no) {
       so.seq_id = so2.seq_id; so.grp_id = so2.grp_id; so.start_delay = so2.start_delay; so.repeat_delay = so2.repeat_delay;
       so.repeat_num = so2.repeat_num; so._repeat_num = so2._repeat_num; so.cur_frame = 0;
     }
+  }
+  if (o->ucheck_seq) o->ucheck_seq->Clear();
+  if (o->ucheck_pmv) o->ucheck_pmv->Clear();
+  int num2 = 0;
+  const BitArray& transbits = o->transbits;
+  for (Material* material : SharedMats(o->model)) {
+    if (num2 < (int)transbits.size() && transbits[num2]) material->color = material->GetColor("_OrgColor");
+    else material->color = material->GetColor("_OrgColor") * m_color;
+    num2++;
   }
   o->canim_no = (int16_t)no;
   return 1;
@@ -329,21 +392,6 @@ void FldObject::Pause(int sw) { if (sw != 0) m_flags |= 4; else m_flags &= -5; }
 void FldObject::SetDispScale(float sx, float sy, float sz) { m_scale.x = sx; m_scale.y = sy; m_scale.z = sz; }
 
 // ------------------------------------------------------------------------------------------------ materials
-void FldObject::update_obj_material_color(FLD_MAP_OBJ* obj) {
-  std::vector<Material*> list, list2;
-  obj->mat_normal.clear(); obj->mat_transz.clear();
-  if (!obj->model) return;
-  std::vector<Renderer*> rs; obj->model->GetComponentsInChildren<Renderer>(rs);
-  for (Renderer* renderer : rs) {
-    for (Material* material : renderer->materials()) {
-      Color color = material->GetColor("_OrgColor");
-      if (material->mainTexture && !TexNameHas(material->mainTexture, "tz_")) { list.push_back(material); material->color = color * m_color; }
-      else { list2.push_back(material); material->color = color; }
-    }
-  }
-  obj->mat_normal = list; obj->mat_transz = list2;
-}
-
 void FldObject::set_priority(FLD_MAP_OBJ* obj, int priority) {
   for (Material* material : MaterialsOf(obj->model)) if (EffectiveQueue(material) == 3000) material->renderQueue = 3000 + priority;
 }
@@ -359,7 +407,7 @@ std::vector<Material*> FldObject::get_material_list(const std::string& name) {
       size_t at = material->name.find(name);
       if (at != std::string::npos && at > 0) {                 // IndexOf(name) > 0
         list.push_back(material);
-        material->shader = Shader::Find(btst(o->flag, 134217728) ? "Custom/fld_transz" : "Custom/fld_trans");
+        material->shader = btst(o->flag, 134217728) ? s_shaderTransZ : s_shaderTrans;
       }
     }
   }
@@ -379,15 +427,15 @@ void FldObject::set_shader(Material* mtl) {
   if (!tex) return;
   if (tex->name.find(".tim") != std::string::npos) {
     if (mtl->color.a != 1.f) {
-      mtl->shader = Shader::Find("Custom/fld_trans");
+      mtl->shader = s_shaderTrans;
     } else {
       Texture2D* t2 = dynamic_cast<Texture2D*>(tex);
       bool rgba32 = t2 ? (t2->origFormat == (int)TextureFormat::RGBA32) : false;
-      if (!rgba32) { mtl->shader = Shader::Find("Custom/fld_normal"); mtl->SetVector("_TexScale", 1.f, 1.f, 0.f, 0.f); }
-      else mtl->shader = Shader::Find("Custom/fld_atest");
+      if (!rgba32) { mtl->shader = s_shaderNormal; mtl->SetVector("_TexScale", 1.f, 1.f, 0.f, 0.f); }
+      else mtl->shader = s_shaderAtest;
     }
   } else {
-    mtl->shader = Shader::Find("Custom/fld_trans");
+    mtl->shader = s_shaderTrans;
   }
 }
 
@@ -412,24 +460,30 @@ void FldObject::init_fld() {
   m_scale = Vector3::one;
   m_color = Color::white;
   disable_game_object(m_fld_model, false);
-  m_root_obj = new GameObject("fld_root");
+  m_root_obj = new GameObject();
   for (size_t i = 0; i < m_map_objs.size(); i++) {
     FLD_MAP_OBJ* o = m_map_objs[i].get();
     std::string text = D3(o->mdl_id);
     Transform* transform = m_fld_model;
     if (m_fld_model->GetChildCount() > 0) transform = (o->mdl_id >= 0 && o->mdl_id < m_fld_model->GetChildCount()) ? m_fld_model->GetChild(o->mdl_id) : nullptr;
     if (transform) {
-      Quaternion rotation = rotateXZY(o->rot);
-      o->model = Object::Instantiate(transform, o->pos, rotation);
-      o->model->localScale = o->scl;
-      o->model->SetParent(m_root_obj->transform);
-      o->model->name = D3((int)i) + "_" + text;
-      disable_game_object(o->model, false);
-      o->model->gameObject->setActive(true);
-      if (o->model->GetChildCount() > 0) {
-        MeshFilter* mf = o->model->GetComponent<MeshFilter>();
-        if (mf && mf->sharedMesh && (!mf->sharedMesh->colors.empty() || !mf->sharedMesh->colors32.empty())) bset(o->flag, 268435456);
+      if (transform->GetChildCount() > 0) {
+        // the shapes (children) are not cloned with every instance: detach them around the Instantiate
+        std::vector<Transform*> array(transform->children());
+        for (Transform* t2 : array) t2->SetParent(nullptr, false);
+        o->model = Object::Instantiate(transform, o->pos, rotateXZY(o->rot));
+        o->model->localScale = o->scl;
+        o->model->SetParent(m_root_obj->transform);
+        for (Transform* t2 : array) t2->SetParent(transform, false);
+      } else {
+        o->model = Object::Instantiate(transform, o->pos, rotateXZY(o->rot));
+        o->model->localScale = o->scl;
+        o->model->SetParent(m_root_obj->transform);
       }
+      o->meshFilter = o->model->GetComponent<MeshFilter>();
+      if (o->seq_obj_id != -1 || o->org_seq_id != -1) o->ucheck_seq = std::make_shared<UpdateChecker>();
+      o->transbits = GetTransMaterialFlag(SharedMats(o->model));
+      o->model->gameObject->setActive(true);
     } else {
       Debug::Log("model not found %s", text.c_str());
     }
@@ -456,17 +510,45 @@ void FldObject::init_fld() {
     FLD_MAP_OBJ* o = m_map_objs[i].get();
     if (!o->model) continue;
     set_priority(o, o->priority);
-    std::vector<Material*> list, list2;
-    std::vector<Renderer*> rs; o->model->GetComponentsInChildren<Renderer>(rs);
-    for (Renderer* renderer : rs)
-      for (Material* material : renderer->materials()) {
-        if (material->mainTexture && !TexNameHas(material->mainTexture, "tz_")) list.push_back(material); else list2.push_back(material);
-      }
-    o->mat_normal = list; o->mat_transz = list2;
   }
-  m_updateColor = true;
   save_org_color();
   init_seq();
+  if (m_has_canim) {
+    for (FLD_COMMON_ANIM_TBL& tbl : m_canim) {
+      for (FLD_COMMON_ANIM_DATA& cad : tbl.data) {
+        if (cad.mdl_id == -1) continue;
+        std::shared_ptr<FLD_MESH_VTX> vtx;
+        for (auto& op : m_map_objs) {
+          FLD_MAP_OBJ* o3 = op.get();
+          if (cad.mdl_id == o3->mdl_id) { vtx = o3->cur_seq; break; }
+          if (cad.mdl_id == o3->org_mdl_id) { vtx = o3->org_seq; break; }
+        }
+        if (!vtx) {
+          for (FLD_COMMON_ANIM_TBL& tbl2 : m_canim) {
+            for (FLD_COMMON_ANIM_DATA& cad2 : tbl2.data) {
+              if (&cad != &cad2 && cad.mdl_id == cad2.mdl_id) { vtx = cad2.seq; break; }       // (C#: no outer break either)
+            }
+          }
+        }
+        if (!vtx && m_fld_model && cad.mdl_id >= 0 && cad.mdl_id < m_fld_model->GetChildCount()) vtx = NewMeshVtx(m_fld_model->GetChild(cad.mdl_id), cad.flag << 18);
+        cad.seq = vtx;
+      }
+    }
+  }
+  for (auto& op : m_map_objs) {
+    FLD_MAP_OBJ* o4 = op.get();
+    if (o4->a_matNoBit[0] == 0 && o4->a_matNoBit[1] == 0) continue;
+    int num9 = 0;
+    int renderQueue = 3000 + o4->a_priority;
+    for (Material* material : SharedMats(o4->model)) {
+      if ((o4->a_matNoBit[num9 >> 5] & (1 << num9)) != 0) {         // (C#: num9 is never incremented: only material 0 can match)
+        material->shader = s_shaderTrans;
+        material->renderQueue = renderQueue;
+      }
+    }
+  }
+  if (m_fld_model) { Object::Destroy(m_fld_model->gameObject); m_fld_model = nullptr; }
+  m_update_color_flag = true;
 }
 
 void FldObject::ReplaseShader(FLD_MAP_OBJ* obj, Shader* src, Shader* dst) {
@@ -474,38 +556,54 @@ void FldObject::ReplaseShader(FLD_MAP_OBJ* obj, Shader* src, Shader* dst) {
   for (Material* material : MaterialsOf(obj->model)) if (material->shader == src) material->shader = dst;
 }
 
-void FldObject::FixProblems(int mapId) {
-  if (!m_root_obj) return;
-  auto obj = [&](int i) -> FLD_MAP_OBJ* { return i >= 0 && i < (int)m_map_objs.size() ? m_map_objs[i].get() : nullptr; };
-  switch (mapId) {
-  case 714: {
-    Shader* src = Shader::Find("Custom/fld_trans"); Shader* dst = Shader::Find("Custom/fld_transz");
-    for (int i : { 23, 24, 36, 39, 40, 53, 54, 55 }) ReplaseShader(obj(i), src, dst);
-    break;
-  }
-  case 339: ReplaseShader(obj(2), Shader::Find("Custom/fld_trans"), Shader::Find("Custom/fld_transz")); break;
-  case 91: {
-    Color color = Color(248.f / 255.f, 248.f / 255.f, 248.f / 255.f, 1.f);
-    for (int i : { 6, 7 }) {
-      FLD_MAP_OBJ* o = obj(i); if (!o || !o->model) continue;
-      std::vector<Material*> ms = MaterialsOf(o->model);
-      if (ms.size() > 1) { ms[1]->SetColor("_OrgColor", color); ms[1]->color = color; }
+void FldObject::FixProblem(int mapId) { (void)mapId; }                   // DQ6: empty (the per-map fixes of DQ5 are gone; 707-709 moved to FixSlotPosition)
+
+void FldObject::FixSlotPosition() {
+  Camera* cam = Camera::main();
+  if (m_root_obj && cam) m_root_obj->transform->Translate(0.f, -10.24f * (Layout::Aspect(cam->aspect()) - 0.5625f), 0.f);
+}
+
+void FldObject::MoveToEventCameraFirstKey(int frame, int end_frame, bool back) {
+  int num = 0;
+  if (!m_emv_mot || num < 0 || num >= (int)m_emv_mot->size()) return;
+  FLD_MOTION* mot = (*m_emv_mot)[num].get();
+  if (!mot->key || mot->key->empty()) return;
+  FLD_EMV_KEY* k = static_cast<FLD_EMV_KEY*>((*mot->key)[0].get());
+  Camera* cam = Camera::main();
+  if (!cam) return;
+  if (frame == 1) {
+    Transform* transform = cam->transform();
+    Vector3 key_tag = transform->position() + transform->rotation() * Vector3::forward * Vector3::Distance(k->pos, k->tag);
+    m_key_pos = cam->transform()->position();
+    m_key_tag = key_tag;
+    if (end_frame == 1) {
+      m_emv_back_frame = 0;
+      m_org_pos = m_key_pos;
+      m_org_tag = m_key_tag;
     }
-    break;
   }
-  case 707: case 708: case 709: {
-    Camera* cam = Camera::main();
-    if (cam) m_root_obj->transform->Translate(0.f, -10.24f * (Layout::Aspect(cam->aspect()) - 0.5625f), 0.f);
-    break;
+  float t = (float)frame / (float)end_frame;
+  Vector3 position = Vector3::Lerp(m_key_pos, k->pos, t);
+  Vector3 worldPosition = Vector3::Lerp(m_key_tag, k->tag, t);
+  if (back) {
+    position = Vector3::Lerp(m_key_pos, m_org_pos, t);
+    worldPosition = Vector3::Lerp(m_key_tag, m_org_tag, t);
   }
-  }
+  cam->transform()->setPosition(position);
+  cam->transform()->LookAt(worldPosition, k->vec);
+  m_billboard_flag = true;
 }
 
 void FldObject::Term() {
   if (GetCameraNo() > 0) SetCameraNo(0, 0);
   if (m_fld_model) { Object::Destroy(m_fld_model->gameObject); m_fld_model = nullptr; }
   if (m_root_obj) { Object::Destroy(m_root_obj); m_root_obj = nullptr; }
-  for (auto& o : m_map_objs) if (o) DestroySeqMeshes(o.get());
+  for (auto& v : m_mesh_vtx_all) {
+    if (v->mesh && Live(v->mesh)) Object::Destroy(v->mesh);
+    for (Material* m : v->materials) if (m && Live(m)) Object::Destroy(m);
+    v->mesh = nullptr; v->materials.clear();
+  }
+  m_mesh_vtx_all.clear();
   m_flags = 0;
   m_map_objs.clear(); m_obj_tbl.clear(); m_map = FLD_MAP();
   m_model_data.clear(); m_seq_data.clear(); m_has_seq_data = false; m_seq_obj.clear(); m_has_seq_obj = false;
@@ -517,32 +615,50 @@ void FldObject::Term() {
 // ------------------------------------------------------------------------------------------------ sequences (vertex animation) / keyframes
 void FldObject::init_seq_one(int idx) {
   FLD_MAP_OBJ* o = m_map_objs[idx].get();
-  if (o->seq_obj_id >= 0 && o->seq_obj_id < (int)m_seq_obj.size() && o->model) {
-    if (m_seq_obj[o->seq_obj_id].seq_id >= 0) MakeSeqMeshes(o);
+  if (o->seq_obj_id < 0 || o->seq_obj_id >= (int)m_seq_obj.size() || !o->model) return;
+  FLD_SEQ_OBJ& so = m_seq_obj[o->seq_obj_id];
+  if (so.seq_id < 0 || !btst(o->flag, 1879048192)) return;
+  if (!m_fld_model) return;
+  std::shared_ptr<FLD_MESH_VTX> vtx;
+  for (auto& op : m_map_objs) {
+    FLD_MAP_OBJ* o2 = op.get();
+    if (o2 != o) {
+      if (o->mdl_id == o2->mdl_id && o2->cur_seq) { vtx = o2->cur_seq; break; }
+      if (o->mdl_id == o2->org_mdl_id && o2->org_seq) { vtx = o2->org_seq; break; }
+    }
   }
+  if (!vtx) {
+    if (o->mdl_id < 0 || o->mdl_id >= m_fld_model->GetChildCount()) return;
+    vtx = NewMeshVtx(m_fld_model->GetChild(o->mdl_id), o->flag);
+  }
+  o->cur_seq = vtx;
+  vtx = nullptr;
+  for (auto& op : m_map_objs) {
+    FLD_MAP_OBJ* o3 = op.get();
+    if (o3 != o) {
+      if (o->org_mdl_id == o3->mdl_id && o3->cur_seq) { vtx = o3->cur_seq; break; }
+      if (o->org_mdl_id == o3->org_mdl_id && o3->org_seq) { vtx = o3->org_seq; break; }
+    }
+  }
+  if (!vtx) {
+    if (o->org_mdl_id < 0 || o->org_mdl_id >= m_fld_model->GetChildCount()) return;
+    vtx = NewMeshVtx(m_fld_model->GetChild(o->org_mdl_id), o->flag << 18);
+  }
+  o->org_seq = vtx;
+  if (btst(o->flag, 1879048192) && o->meshFilter) o->meshFilter->mesh()->MarkDynamic();
 }
 void FldObject::init_seq() {
   if (m_has_seq_obj) for (int i = 0; i < m_map.mobj && i < (int)m_map_objs.size(); i++) init_seq_one(i);
 }
 
-int FldObject::fld_motion_update(FLD_MOTION* mot, KEY_TYPE key_type, FLD_MAP_OBJ* obj) {
+int FldObject::fld_motion_update(FLD_MOTION* mot, FLD_MAP_OBJ* obj) {
   int result = -1;
   std::shared_ptr<KeyArray> keyp = mot->key;
   if (btst(mot->flag, 4) && obj && obj->m_motion) keyp = obj->m_motion->key;
   if (!keyp) return result;
   KeyArray& key = *keyp;
   if (mot->nkey != 0 && mot->_repeat_num != 0 && (int)key.size() >= mot->nkey) {
-    auto call = [&](FLD_KEY* k1, FLD_KEY* k2, float t) -> int {
-      switch (key_type) {
-      case EMV: return emv_func(k1, k2, t);
-      case PMV: return pmv_func(k1, k2, t, obj);
-      case CPMV: return c_pmv_func(k1, k2, t, obj);
-      case SEQ: return seq_func(k1, k2, t, obj);
-      case SEQ_SRT: return seq_srt_func(k1, k2, t, obj);
-      case SRA: return sra_func(k1, k2, t, mot);
-      }
-      return 0;
-    };
+    auto call = [&](FLD_KEY* k1, FLD_KEY* k2, float t) -> int { return mot->updater ? mot->updater(k1, k2, t, obj, mot) : 0; };
     if (mot->start_delay > 0) {
       result = call(key[0].get(), key[0].get(), 0.f);
       mot->start_delay -= (int16_t)s_seq_frame_rate_step;
@@ -592,37 +708,42 @@ int FldObject::emv_func(FLD_KEY* _k1, FLD_KEY* _k2, float t) {
 }
 
 void FldObject::seq_build_mesh(FLD_KEY* _k1, FLD_KEY* _k2, float t, FLD_MAP_OBJ* obj) {
-  FLD_SEQ_KEY* k1 = static_cast<FLD_SEQ_KEY*>(_k1); FLD_SEQ_KEY* k2 = static_cast<FLD_SEQ_KEY*>(_k2);
-  Transform* model = obj->model;
-  if (!model) return;
-  Mesh* mesh = m_frame_flip_flop != 0 ? obj->seq_mesh2 : obj->seq_mesh1;
-  if (!Live(mesh)) return;
-  if (k1->shape_id < 0 || k1->shape_id >= model->GetChildCount() || k2->shape_id < 0 || k2->shape_id >= model->GetChildCount()) return;
-  MeshFilter* f2 = model->GetChild(k1->shape_id)->GetComponent<MeshFilter>();
-  MeshFilter* f3 = model->GetChild(k2->shape_id)->GetComponent<MeshFilter>();
-  if (!f2 || !f3 || !f2->sharedMesh || !f3->sharedMesh) return;
-  Mesh* mesh2 = f2->sharedMesh; Mesh* mesh3 = f3->sharedMesh;
-  {
-    if (mesh2->vertices.size() != mesh->vertices.size() || mesh3->vertices.size() != mesh->vertices.size()) return;
-    for (size_t i = 0; i < mesh->vertices.size(); i++) mesh->vertices[i] = Vector3::Lerp(mesh2->vertices[i], mesh3->vertices[i], t);
+  FLD_SEQ_KEY* fLD_SEQ_KEY = static_cast<FLD_SEQ_KEY*>(_k1); FLD_SEQ_KEY* fLD_SEQ_KEY2 = static_cast<FLD_SEQ_KEY*>(_k2);
+  if (!obj->meshFilter) return;
+  Mesh* mesh = obj->meshFilter->mesh();
+  FLD_MESH_VTX* cur_seq = obj->cur_seq.get();
+  if (!mesh || cur_seq == nullptr || cur_seq->vtxs.empty()) return;
+  int nvtx = (int)cur_seq->vtxs.size();
+  if (fLD_SEQ_KEY->shape_id < 0 || fLD_SEQ_KEY->shape_id >= nvtx || fLD_SEQ_KEY2->shape_id < 0 || fLD_SEQ_KEY2->shape_id >= nvtx) return;     // (C#: IndexOutOfRange)
+  if (fLD_SEQ_KEY == fLD_SEQ_KEY2 || fLD_SEQ_KEY->shape_id == fLD_SEQ_KEY2->shape_id || t <= 0.f || t >= 1.f) {
+    FLD_VTX_DATA* d = cur_seq->vtxs[(!(t <= 0.f)) ? fLD_SEQ_KEY2->shape_id : fLD_SEQ_KEY->shape_id].get();
+    if (!d->has_vertices || mesh->vertexCount() == (int)d->vertices.size()) {
+      if (btst(obj->flag, 536870912)) mesh->vertices = d->vertices;
+      if (btst(obj->flag, 1073741824)) mesh->uv = d->uv;
+      if (btst(obj->flag, 268435456)) mesh->colors32 = d->colors32;
+      mesh->SetDirty();
+    }
+    return;
   }
-  {
-    size_t n = std::min(mesh->uv.size(), std::min(mesh2->uv.size(), mesh3->uv.size()));
-    for (size_t j = 0; j < n; j++) mesh->uv[j] = Vector2::Lerp(mesh2->uv[j], mesh3->uv[j], t);
+  size_t vertexCount = (size_t)mesh->vertexCount();
+  FLD_VTX_DATA* d2 = cur_seq->vtxs[fLD_SEQ_KEY->shape_id].get();
+  FLD_VTX_DATA* d3 = cur_seq->vtxs[fLD_SEQ_KEY2->shape_id].get();
+  if ((d2->has_vertices && vertexCount != d2->vertices.size()) || (d3->has_vertices && vertexCount != d3->vertices.size())) return;
+  if (btst(obj->flag, 536870912)) {
+    if (!d2->has_vertices || !d3->has_vertices || mesh->vertices.size() < vertexCount) return;
+    for (size_t i = 0; i < vertexCount; i++) mesh->vertices[i] = Vector3::Lerp(d2->vertices[i], d3->vertices[i], t);
+  }
+  if (btst(obj->flag, 1073741824)) {
+    if (!d2->has_uv || !d3->has_uv) return;
+    size_t n = std::min(mesh->uv.size(), std::min(d2->uv.size(), d3->uv.size()));
+    for (size_t j = 0; j < n; j++) mesh->uv[j] = Vector2::Lerp(d2->uv[j], d3->uv[j], t);
   }
   if (btst(obj->flag, 268435456)) {
-    size_t n = mesh->colors.size();
-    if (n && mesh2->colors.size() >= n && mesh3->colors.size() >= n) {
-      for (size_t k = 0; k < n; k++) mesh->colors[k] = Color::Lerp(mesh2->colors[k], mesh3->colors[k], t);
-    } else {
-      n = std::min(mesh->colors32.size(), std::min(mesh2->colors32.size(), mesh3->colors32.size()));
-      for (size_t k = 0; k < n; k++) mesh->colors32[k] = Color32(Color::Lerp(Color(mesh2->colors32[k].r / 255.f, mesh2->colors32[k].g / 255.f, mesh2->colors32[k].b / 255.f, mesh2->colors32[k].a / 255.f),
-                                                                           Color(mesh3->colors32[k].r / 255.f, mesh3->colors32[k].g / 255.f, mesh3->colors32[k].b / 255.f, mesh3->colors32[k].a / 255.f), t));
-    }
+    if (!d2->has_colors32 || !d3->has_colors32) return;
+    size_t n = std::min(mesh->colors32.size(), std::min(d2->colors32.size(), d3->colors32.size()));
+    for (size_t k = 0; k < n; k++) mesh->colors32[k] = Color32Lerp(d2->colors32[k], d3->colors32[k], t);
   }
   mesh->SetDirty();
-  MeshFilter* mf = model->GetComponent<MeshFilter>();
-  if (mf) mf->setMesh(mesh);
 }
 
 int FldObject::seq_func(FLD_KEY* k1, FLD_KEY* k2, float t, FLD_MAP_OBJ* obj) { seq_build_mesh(k1, k2, t, obj); return 0; }
@@ -647,7 +768,7 @@ int FldObject::sra_func(FLD_KEY* _k1, FLD_KEY* _k2, float t, FLD_MOTION* mot) {
     if (material->mainTexture && !TexNameHas(material->mainTexture, "tz_")) { material->color = color2; material->SetColor("_OrgColor", color2); }
     else { material->color = color; material->SetColor("_OrgColor", color); }
   }
-  m_updateColor = true;
+  m_update_color_flag = true;
   return 0;
 }
 
@@ -675,26 +796,33 @@ int FldObject::c_pmv_func(FLD_KEY* _k1, FLD_KEY* _k2, float t, FLD_MAP_OBJ* obj)
 void FldObject::update_pmv_one(int no) {
   if (no < 0 || no >= (int)m_map_objs.size() || no >= (int)m_obj_tbl.size()) return;
   FLD_MAP_OBJ* o = m_map_objs[no].get();
-  if (m_obj_tbl[no] == -1 || btst(o->flag, 16777216) || o->pmv_id < 0 || !m_pmv_mot || o->pmv_id >= (int)m_pmv_mot->size()) return;
-  FLD_MOTION* mot = (*m_pmv_mot)[o->pmv_id].get();
-  if (btst(mot->flag, 4)) { if (!o->m_motion) return; mot = o->m_motion.get(); }
-  if (btst(o->flag, 4194304)) {
-    bset(mot->flag, 2);
-    if (btst(mot->flag, 4)) fld_motion_update(mot, CPMV, o); else fld_motion_update(mot, PMV, o);
-    bclr(mot->flag, 2);
-  } else if (btst(mot->flag, 4)) {
-    fld_motion_update(mot, CPMV, o);
-  } else {
-    fld_motion_update(mot, PMV, o);
+  if (m_obj_tbl[no] != -1 && !btst(o->flag, 16777216) && o->pmv_id >= 0 && m_pmv_mot && o->pmv_id < (int)m_pmv_mot->size()) {
+    FLD_MOTION* mot = (*m_pmv_mot)[o->pmv_id].get();
+    if (btst(mot->flag, 4)) { if (!o->m_motion) return; mot = o->m_motion.get(); }
+    if (btst(o->flag, 4194304)) {
+      bset(mot->flag, 2);
+      fld_motion_update(mot, o);
+      bclr(mot->flag, 2);
+    } else {
+      fld_motion_update(mot, o);
+    }
   }
 }
 
 void FldObject::update_emv(int idx) {
   int num = m_camera_no[idx];
-  if (m_emv_mot && num != 0 && num <= (int)m_emv_mot->size()) {
-    FLD_MOTION* mot = (*m_emv_mot)[num - 1].get();
+  if (!m_emv_mot || num == 0 || num > (int)m_emv_mot->size()) return;
+  FLD_MOTION* mot = (*m_emv_mot)[num - 1].get();
+  if (mot->cur_frame >= mot->end_frame) {
+    if (m_emv_back_frame >= 0) {
+      m_emv_back_frame++;
+      if (m_emv_back_frame >= 23) MoveToEventCameraFirstKey(m_emv_back_frame - 22, 23, true);
+      if (m_emv_back_frame >= 45) m_emv_back_frame = -1;
+    }
+  } else {
     s_camera_idx = idx;
-    fld_motion_update(mot, EMV, nullptr);
+    m_billboard_flag = true;
+    fld_motion_update(mot, nullptr);
     Camera* cam = Camera::main();
     if (cam) {
       cam->transform()->setPosition(m_x32_camera_pos[0]);
@@ -736,9 +864,8 @@ void FldObject::update_seq_one(int idx) {
   } else {
     mot->nkey--;
   }
-  KEY_TYPE key_type = !btst(mot->flag, 8) ? SEQ : SEQ_SRT;
-  if (btst(o->flag, 4194304)) { bset(mot->flag, 2); fld_motion_update(mot, key_type, o); bclr(mot->flag, 2); }
-  else fld_motion_update(mot, key_type, o);
+  if (btst(o->flag, 4194304)) { bset(mot->flag, 2); fld_motion_update(mot, o); bclr(mot->flag, 2); }
+  else fld_motion_update(mot, o);
   so.start_delay = mot->start_delay;
   so.repeat_delay = mot->repeat_delay;
   so.repeat_num = mot->repeat_num;
@@ -803,7 +930,7 @@ void FldObject::update_sra() {
   if (!m_sra_mot) return;
   for (size_t i = 0; i < m_sra_mot->size(); i++) {
     FLD_MOTION* mot = (*m_sra_mot)[i].get();
-    if (mot->obj_id <= 0 || mot->obj_id == m_event_anim_id) fld_motion_update(mot, SRA, nullptr);
+    if (mot->obj_id <= 0 || mot->obj_id == m_event_anim_id) fld_motion_update(mot, nullptr);
   }
 }
 
@@ -812,8 +939,18 @@ void FldObject::update_material_color_force() { if (m_root_obj) update_material_
 void FldObject::update_material_color() {
   for (auto& op : m_map_objs) {
     FLD_MAP_OBJ* o = op.get();
-    for (Material* material : o->mat_normal) if (Live(material)) material->color = material->GetColor("_OrgColor") * m_color;
-    for (Material* material : o->mat_transz) if (Live(material)) material->color = material->GetColor("_OrgColor");
+    if (!o->model) continue;
+    int num = 0;
+    const BitArray& transbits = o->transbits;
+    float num2 = (float)o->alpha / 31.f;
+    for (Material* material : SharedMats(o->model)) {
+      if (!Live(material)) { num++; continue; }
+      Color color = material->GetColor("_OrgColor");
+      color.a *= num2;
+      if (!(num < (int)transbits.size() && transbits[num])) color = color * m_color;
+      num++;
+      material->color = color;
+    }
   }
 }
 
@@ -824,18 +961,11 @@ void FldObject::Update() {
   Camera* main = Camera::main();
   if (!main || btst(m_flags, 4) || !m_root_obj) return;
   static int s_logged; if (s_logged < 3) { s_logged++; l_info("FldObject::Update #%d (cam no %d)", s_logged, m_camera_no[0]); }
-  m_frame_flip_flop ^= 1;
   if (btst(m_flags, 2)) m_root_obj->transform->localScale = Vector3::zero;
   else m_root_obj->transform->localScale = m_scale;
   s_seq_frame_rate_step = 2;
+  s_camera_idx = -1;
   update_emv(0);
-  if (m_camera_no[0] != m_camera_no[1]) {
-    update_emv(1);
-  } else {
-    m_x32_camera_pos[1] = m_x32_camera_pos[0];
-    m_x32_camera_tag[1] = m_x32_camera_tag[0];
-    m_x32_camera_vec[1] = m_x32_camera_vec[0];
-  }
   update_pmv();
   update_seq();
   for (size_t i = 0; i < m_map_objs.size() && i < m_obj_tbl.size(); i++) {
@@ -851,7 +981,7 @@ void FldObject::Update() {
       o->model->localRotation = Quaternion::AngleAxis(main->transform()->eulerAngles().y, Vector3::up);
     }
   }
-  if (m_updateColor) { update_material_color(); m_updateColor = false; }
+  if (m_update_color_flag) { update_material_color(); m_update_color_flag = false; }
   update_plp();
   update_sra();
 }
@@ -874,19 +1004,28 @@ std::shared_ptr<FldObject::MotionArray> FldObject::ReadMotion(ChunkFile& file, i
     switch (key_type) {
     case EMV:
       for (int k = 0; k < nkey; k++) { auto key = std::make_shared<FLD_EMV_KEY>(); key->frame = file.ReadInt32(); key->pos = file.readPosition(); key->tag = file.readPosition(); key->vec = file.readPosition(); keys[k] = key; }
+      m->updater = [this](FLD_KEY* key1, FLD_KEY* key2, float time, FLD_MAP_OBJ*, FLD_MOTION*) -> int { return emv_func(key1, key2, time); };
       break;
     case PMV:
       for (int k = 0; k < nkey; k++) { auto key = std::make_shared<FLD_PMV_KEY>(); key->frame = file.ReadInt32(); key->pos = file.readPosition(); key->rot = file.readRotation(); key->scl = file.readVector3(); keys[k] = key; }
+      if (btst(m->flag, 4))
+        m->updater = [this](FLD_KEY* key1, FLD_KEY* key2, float time, FLD_MAP_OBJ* obj, FLD_MOTION*) -> int { return obj && obj->ucheck_pmv->check(key1, key2, time) ? c_pmv_func(key1, key2, time, obj) : 0; };
+      else
+        m->updater = [this](FLD_KEY* key1, FLD_KEY* key2, float time, FLD_MAP_OBJ* obj, FLD_MOTION*) -> int { return obj && obj->ucheck_pmv->check(key1, key2, time) ? pmv_func(key1, key2, time, obj) : 0; };
       break;
     case SEQ:
       if (btst(m->flag, 8)) {
         for (int k = 0; k < nkey; k++) { auto key = std::make_shared<FLD_SEQ_KEY_SRT>(); key->frame = file.ReadInt32(); key->shape_id = file.ReadInt32(); key->pos = file.readPosition(); key->rot = file.readRotation(); key->scl = file.readVector3(); keys[k] = key; }
+        m->updater = [this](FLD_KEY* key1, FLD_KEY* key2, float time, FLD_MAP_OBJ* obj, FLD_MOTION*) -> int { return obj && obj->ucheck_seq && obj->ucheck_seq->check(key1, key2, time) ? seq_srt_func(key1, key2, time, obj) : 0; };
       } else {
         for (int k = 0; k < nkey; k++) { auto key = std::make_shared<FLD_SEQ_KEY>(); key->frame = file.ReadInt32(); key->shape_id = file.ReadInt32(); keys[k] = key; }
+        m->updater = [this](FLD_KEY* key1, FLD_KEY* key2, float time, FLD_MAP_OBJ* obj, FLD_MOTION*) -> int { return obj && obj->ucheck_seq && obj->ucheck_seq->check(key1, key2, time) ? seq_func(key1, key2, time, obj) : 0; };
       }
       break;
     case SRA:
       for (int k = 0; k < nkey; k++) { auto key = std::make_shared<FLD_SRA_KEY>(); key->frame = file.ReadInt32(); key->amb = file.readColorf(); key->diffuse = file.readColorf(); key->spec = file.readColorf(); key->emissive = file.readColorf(); keys[k] = key; }
+      m->ucheck = std::make_shared<UpdateChecker>();
+      m->updater = [this](FLD_KEY* key1, FLD_KEY* key2, float time, FLD_MAP_OBJ*, FLD_MOTION* mm) -> int { return mm->ucheck->check(key1, key2, time) ? sra_func(key1, key2, time, mm) : 0; };
       break;
     default: break;
     }
@@ -912,7 +1051,6 @@ bool FldObject::Load(const std::string& fname) {
   Transform* prefab = Resources::Load<Transform>(fname + ".fld");
   if (!prefab) { Debug::LogError("%s.fld not found", fname.c_str()); return false; }
   m_fld_model = Object::Instantiate(prefab);
-  init_model(m_fld_model);
   TextAsset* textAsset = Resources::Load<TextAsset>(fname + ".map");
   if (!textAsset) { Debug::LogError("%s not found", fname.c_str()); return false; }
   ChunkFile chunkFile(textAsset->bytes.data(), textAsset->bytes.size());
@@ -939,8 +1077,8 @@ bool FldObject::Load(const std::string& fname) {
         o->uid = chunkFile.ReadInt32();
         o->flag = chunkFile.ReadInt32();
         o->priority = chunkFile.ReadInt32();
-        chunkFile.skip(4);
-        chunkFile.skip(4);
+        o->a_matNoBit[0] = chunkFile.ReadInt32();
+        o->a_matNoBit[1] = chunkFile.ReadInt32();
         o->seq_obj_id = chunkFile.ReadInt16();
         o->pmv_id = chunkFile.ReadInt16();
         o->org_mdl_id = chunkFile.ReadInt16();
@@ -948,7 +1086,7 @@ bool FldObject::Load(const std::string& fname) {
         o->org_pmv_id = chunkFile.ReadInt16();
         o->canim_id = chunkFile.ReadInt16();
         o->canim_no = chunkFile.ReadInt16();
-        o->btest = chunkFile.ReadInt16();
+        o->a_priority = chunkFile.ReadInt16();
         o->alpha = 31;
       }
       chunkFile.skip(4 * m_map.mobj);
@@ -1050,7 +1188,7 @@ bool FldObject::Load(const std::string& fname) {
         if (t.ndata < 0 || t.ndata > 10000) t.ndata = 0;
         t.data.assign(t.ndata, FLD_COMMON_ANIM_DATA());
         for (int k = 0; k < t.ndata; k++) {
-          t.data[k].mdl_id = chunkFile.ReadInt16(); t.data[k].seq_obj_id = chunkFile.ReadInt16(); t.data[k].pmv_id = chunkFile.ReadInt16(); t.data[k].pad = chunkFile.ReadInt16();
+          t.data[k].mdl_id = chunkFile.ReadInt16(); t.data[k].seq_obj_id = chunkFile.ReadInt16(); t.data[k].pmv_id = chunkFile.ReadInt16(); t.data[k].flag = chunkFile.ReadInt16();
         }
       }
     } else if (id == "FSRA") {
@@ -1084,7 +1222,7 @@ void FldObject::fld_set_obj_matrix(FLD_MAP_OBJ* obj) {
   obj->dirty = 0;
 }
 
-void FldObject::SetMaterialColor(Color color) { m_color = color; m_updateColor = true; }
+void FldObject::SetMaterialColor(Color color) { m_color = color; m_update_color_flag = true; }
 
 void FldObject::SetVertexColor(Color color) {
   if (!m_root_obj) return;
