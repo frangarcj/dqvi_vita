@@ -92,8 +92,8 @@ Cross / Circle / Triangle / Square / L / R / Start / Select are inherited from t
 | Button | Field | Menus |
 |---|---|---|
 | D-pad / left stick | move | move the focus |
-| Cross | confirm / talk-check (A) | confirm |
-| Circle | cancel / talk (B) | cancel / back |
+| Cross | **talk to the NPC in front of you, check / open a chest, pot, statue or door, advance messages** (A, 0x200; `TownPlayerEtc::resetOnFrame` reads this bit) | confirm |
+| Circle | **party chat** (B, 0x400 = the Android "Talk" button, native `TownCommandPartyTalk`: your companions talk to you, "There's no one in the party to talk to at the moment" when alone); it does **not** talk to NPCs | cancel / back |
 | Triangle | command menu (Items, Magic, Attributes, Misc.) | button coded X |
 | Square | map: world map or town map (the native side opens it on the Y bit when the place has one); Circle goes back / closes it | button coded Y |
 | L + Triangle | **Extra Button** (only while riding the gourd, the submarine or the pegasus-ex, the three vehicle modes in which the original shows it): dive / surface, enter the gourd, pegasus change | |
