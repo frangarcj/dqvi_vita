@@ -2,6 +2,7 @@
 # then Triangle -> Misc -> Equip. Each step is 90 frames apart; screenshots every 45 frames.
 0 log play15
 300 syncport 74 tap cross 45
+335 tap down 2
 340 tap cross
 600 tap cross
 610 sync d01uout tap cross 40

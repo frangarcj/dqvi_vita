@@ -1,6 +1,7 @@
 # pad only from the d01uout save (Continue); the harness warps into the house m01um5f1 (setpos (-0.4, 2.9) = next to the pot, fadein): check the pot (push Left + Cross), talk to the man at (-2.5, 1.8) (push Down + Cross).
 0 log play16
 300 syncport 74 tap cross 45
+335 tap down 2
 340 tap cross
 600 tap cross
 610 sync d01uout tap cross 40

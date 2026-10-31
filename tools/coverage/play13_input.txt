@@ -2,6 +2,7 @@
 # then walk to the terrace of the house m01um5f1 (path from tools/re/stg_path.py): check the pot at about (2.9, 9.3), talk to the villager at about (0.7, 9.6), Items / Equip exploration.
 0 log play13
 300 syncport 74 tap cross 45
+335 tap down 2
 340 tap cross
 600 tap cross
 610 sync d01uout tap cross 40

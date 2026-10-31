@@ -2,6 +2,7 @@
 # Continue a suspended adventure (Down + Cross, timed with syncport 74) -> resumed; the shots show whether the world map / hero come back.
 0 log play14
 300 syncport 74 tap cross 45
+335 tap down 2
 340 tap cross
 600 tap cross
 610 sync d01uout tap cross 40
@@ -20,8 +21,9 @@
 2460 tap cross
 2550 log quick save written? waiting for the title menu
 2551 syncport 74 tap cross 120
-2580 log title: Down (Continue -> Continue a suspended adventure), Cross
+2580 log title (focus starts on Load Autosave): Down, Down = Continue a suspended adventure, Cross
 2590 tap down 2
+2620 tap down 2
 2630 tap cross
 2750 tap cross
 2900 log resumed? (shots)

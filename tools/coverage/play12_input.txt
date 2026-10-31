@@ -2,6 +2,7 @@
 # (a `town` warp into an interior leaves the hero outside it). Talk to the keeper at (2.56, 3.35), then buy / sell exploration with Cross, Down and Circle.
 0 log play12
 300 syncport 74 tap cross 45
+335 tap down 2
 340 tap cross
 600 tap cross
 610 sync d01uout tap cross 40
