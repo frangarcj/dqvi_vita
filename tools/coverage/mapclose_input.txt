@@ -1,6 +1,8 @@
-# pad only: Square opens the world map, Circle (the Back button's B toggle) must close it; again once more; then Cross on the focused zoom icon toggles the detail map
+# pad only: Square opens the world map, Cross on the focused zoom icon toggles overview / detail, Circle closes it (PadFocus presses the external Back button with a synthetic tap); then Square / Circle again
 0 log mapclose
 500 tap square
-620 tap circle
+600 tap cross
+700 tap cross
+800 tap circle
 900 tap square
-1020 tap circle
+1000 tap circle

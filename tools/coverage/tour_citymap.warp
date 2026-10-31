@@ -1,11 +1,7 @@
 #input citymap_input.txt
-#shots 355,400,450,605,650,700,855,900,950
-#dur 90
+#shots 340,420,500,580,660,740
+#dur 70
 delay 150
 chapter 1
 town m01uout
-wait 250
-town m10uout
-wait 250
-town m05dout
-wait 250
+wait 600

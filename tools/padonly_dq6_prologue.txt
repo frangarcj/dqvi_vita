@@ -2,7 +2,6 @@
 # Menu timing depends on machine load, so the early presses are repeated instead of being timed to a screen. Cross also drives battles (Fight -> Attack -> target).
 300-1100/45 tap cross
 1150 tap start
-1200 tap cross
 1250-3000/40 tap cross
 0 log padonly_dq6_prologue (closed loop)
 3010 log GOTO closed loop: calibrates Up/Right on each map, then steers to world (x,z) (up = +z). din1 -> din2 at z~8; Carver (NPC) stands at din2 (2.4, 12.8) and blocks the path: go round him on the right; the path end: stand right of Barbara (NPC at -0.2, 18.5), push left and press Cross -> cliff cutscene
@@ -17,50 +16,39 @@
 3019 goto -0.5 18.5 0.3 400 37
 3020 log path end reached: cliff cutscene (Cross every 25 frames)
 3021 sync c00df1a tap cross 25
-3022 log in c00df1a (Murdaw castle throne room)
-3023 log c00df1a: the top door did not open with Cross (pressed in front of it at (5.6,-2.5)); talk to Barbara (-0.2,-5) and Carver (-0.2,-8.8)
-3024 goto 0.4 -5.0 0.2 200 20
-3025 goto 0.4 -8.8 0.2 200 20
-3026 goto 6.0 -2.9 0.3 200 37
-3027 tap cross
-3052 tap cross
-3077 tap cross
-3102 tap cross
-3127 tap cross
-3152 tap cross
-3177 tap cross
-3202 tap cross
-3227 tap cross
-3252 tap cross
-3277 tap cross
-3302 tap cross
-3327 tap cross
-3352 tap cross
-3377 tap cross
-3402 tap cross
-3427 tap cross
-3452 tap cross
-3477 tap cross
-3502 tap cross
-3527 tap cross
-3552 tap cross
-3577 tap cross
-3602 tap cross
-3627 tap cross
-3652 tap cross
-3677 tap cross
-3702 tap cross
-3727 tap cross
-3752 tap cross
-3777 tap cross
-3802 tap cross
-3827 tap cross
-3852 tap cross
-3877 tap cross
-3902 tap cross
-3927 tap cross
-3952 tap cross
-3977 tap cross
-4002 tap cross
-4047 log done
-4057 quit
+3022 log in c00df1a: door and NPC probes (no Cross for the door; Cross only for NPCs)
+3023 log DOOR x=6.0: go below the door then hold Up (no Cross)
+3024 goto 6.0 -4.5 0.3 150 0
+3025 goto 6.0 2 0.3 110 0
+3026 log DOOR x=4.8: go below the door then hold Up (no Cross)
+3027 goto 4.8 -4.5 0.3 150 0
+3028 goto 4.8 2 0.3 110 0
+3029 log DOOR x=5.4: go below the door then hold Up (no Cross)
+3030 goto 5.4 -4.5 0.3 150 0
+3031 goto 5.4 2 0.3 110 0
+3032 log DOOR x=6.6: go below the door then hold Up (no Cross)
+3033 goto 6.6 -4.5 0.3 150 0
+3034 goto 6.6 2 0.3 110 0
+3035 log DOOR x=7.2: go below the door then hold Up (no Cross)
+3036 goto 7.2 -4.5 0.3 150 0
+3037 goto 7.2 2 0.3 110 0
+3038 log Barbara from south
+3039 goto -0.2 -6.6 0.25 150 0
+3040 goto -0.2 -4 0.2 100 20
+3041 log Barbara from north
+3042 goto -0.2 -3.2 0.25 150 0
+3043 goto -0.2 -7 0.2 100 20
+3044 log Barbara from west
+3045 goto -1.9 -5.0 0.25 150 0
+3046 goto 1 -5.0 0.2 100 20
+3047 log Carver from north
+3048 goto -0.2 -7.3 0.25 150 0
+3049 goto -0.2 -11 0.2 100 20
+3050 log Carver from south
+3051 goto -0.2 -10.4 0.25 150 0
+3052 goto -0.2 -7 0.2 100 20
+3053 log Carver from west
+3054 goto -1.9 -8.8 0.25 150 0
+3055 goto 1 -8.8 0.2 100 20
+3056 log done
+3066 quit

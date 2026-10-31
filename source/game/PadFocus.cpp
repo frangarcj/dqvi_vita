@@ -7,6 +7,7 @@
 #include "game/MenuPortItem.hpp"
 #include "game/Sound.hpp"
 #include "game/TouchPad.hpp"
+#include "platform/vita_input.hpp"
 #include "pack/dqvi_pack.h"
 #include "utils/logger.h"
 
@@ -81,11 +82,15 @@ static Vector3 Pos(MenuParts* b) { Vector3 p = b->transform()->position(); retur
 
 static bool HasButtons(MenuPortItem* it) { for (MenuParts* b : it->m_buttonList) if (Usable(b)) return true; return false; }
 
+static bool TapButton(MenuParts* b);
 void BeginFrame() {
   s_live.clear();
   s_ownsNow = false;
   if (s_owner && (TouchPad::m_toggle & 0x400)) {                   // Circle: the owner's cancel button (MenuPortItem::Update handles m_bToggleESC)
-    for (MenuParts* b : s_owner->m_buttonList) if ((b->m_gamepad == 32 || b->m_gamepad == 1024) && Usable(b)) { TouchPad::m_bToggleESC = true; break; }
+    for (MenuParts* b : s_owner->m_buttonList) if ((b->m_gamepad == 32 || b->m_gamepad == 1024) && Usable(b)) {
+      if (!(b->m_externalToggle && TapButton(b))) TouchPad::m_bToggleESC = true;           // external Back: synthetic tap (see TapButton); others: the ESC path
+      break;
+    }
   }
 }
 void Register(MenuPortItem* item) { s_live.push_back(item); }
@@ -139,9 +144,28 @@ static MenuParts* Move(MenuPortItem* it, MenuParts* from, int dx, int dy) {     
   return best;
 }
 
+// Centre of a button in logical surface pixels (bottom-left origin), seen through the camera that draws it: where a finger would have to be.
+static bool ScreenCentre(MenuParts* b, float& x, float& y) {
+  Camera* cam = UiCameras::ForLayer(b->gameObject->layer);
+  BoxCollider* bc = b->gameObject->GetComponent<BoxCollider>();
+  if (!cam || !bc) return false;
+  Transform* t = b->transform();
+  Vector3 h(bc->size.x * 0.5f, 0.f, bc->size.z * 0.5f);
+  Vector3 p0 = cam->WorldToScreenPoint(t->TransformPoint(bc->center - h)), p1 = cam->WorldToScreenPoint(t->TransformPoint(bc->center + h));
+  x = (p0.x + p1.x) * 0.5f; y = (p0.y + p1.y) * 0.5f;
+  return true;
+}
+// External-toggle buttons (world / town map Back ...) hand their key to libdq6core only when pressed the way the original does: a real finger tap (ANY toggle + the external B toggle one frame later).
+// A bare B / A+B / ANY+B from the pad did not close the map (docs/DQ6_TODO.md), so the pad presses them with a synthetic tap at the button, exactly like the pointer cursor does.
+static bool TapButton(MenuParts* b) {
+  float x, y;
+  if (!ScreenCentre(b, x, y)) return false;
+  vita_input::InjectTap(x, y, 4);
+  return true;
+}
 static void Press(MenuPortItem* it, MenuParts* b) {
   if ((b->m_gamepad & (b->m_externalToggle ? 2560 : 2064)) != 0) Sound::PlaySE(300);           // DQ6 MenuPortItem.Update's touch-press sound condition
-  if (b->m_externalToggle) TouchPad::m_externalToggle |= b->m_gamepad;
+  if (b->m_externalToggle) { if (!TapButton(b)) TouchPad::m_externalToggle |= b->m_gamepad; }
   else it->Send(1, b->m_buttonId, b->m_gamepad);
 }
 static MenuParts* ByGamepad(MenuPortItem* it, int code) {
