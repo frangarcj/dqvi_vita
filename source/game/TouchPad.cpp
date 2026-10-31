@@ -64,7 +64,8 @@ void TouchPad::SetActivity(bool) { m_press = 0; m_toggle = 0; }
 void TouchPad::SetPosPadSize(int pos, int size) { l_padPos = pos; l_padSize = size; }
 // DQ6 TouchPad.SetInputMode: modes 0 normal, 1 gourd (HYOUTAN), 2 bed, 3 submarine, 4 pegasus, 5 pegasus-ex select the visible touch buttons through s_InputModeTable
 // {Extra icon (51 + n) visible, Command visible, Talk visible} and the Map/Rot-bar visibility from Global.Flag; no virtual pad here, so only the mode is kept.
-// TODO(controls): the DQ6 "Extra Button" (pad bit PAD_START = 8192, icon 52 + mode) has no physical-button mapping yet (START = quit dialog, SELECT = pointer in vita_input).
+// The DQ6 "Extra Button" (pad bit PAD_START = 8192, icon 52 + mode; native fld::FieldCommandVehicle::isExec: submarine dive / surface, gourd entry, pegasus-ex change) is L + Triangle in the three modes
+// that show it (1, 3, 5): vita_input.cpp ButtonsToPad. START stays the quit dialog and SELECT the pointer.
 static const int s_InputModeTable[6][3] = { {0,1,1}, {1,1,1}, {0,0,0}, {2,1,1}, {0,0,1}, {3,0,1} };
 void TouchPad::SetInputMode(int mode) {
   if (mode < 0 || mode > 5) { l_warn("TouchPad::SetInputMode(%d): out of range", mode); return; }

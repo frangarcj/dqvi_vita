@@ -87,20 +87,22 @@ Install `dqvin.vpk` (from the [Releases](../../releases) page, or build it yours
 The debug keys (`nodamage`, `warp`, ...) are listed under "Debug options" below. They are only for testers; which of them work for DQ6 is tracked in [docs/DQ6_TODO.md](docs/DQ6_TODO.md).
 
 ## Controls
-The mapping is inherited from the DQ5 port (`source/platform/vita_input.cpp`, unchanged) and has not been re-verified in DQ6 gameplay.
+Cross / Circle / Triangle / Square / L / R / Start / Select are inherited from the DQ5 port; the map and Extra rows were checked against the DQ6 native code (see the verification notes in [docs/DQ6_TODO.md](docs/DQ6_TODO.md)).
 
 | Button | Field | Menus |
 |---|---|---|
-| D-pad / left stick | move | move the cursor |
+| D-pad / left stick | move | move the focus |
 | Cross | confirm / talk-check (A) | confirm |
 | Circle | cancel / talk (B) | cancel / back |
-| Triangle | command menu | |
-| Square | area map | |
-| L / R (or right stick) | rotate the camera; L+R or R3 = reset north | |
+| Triangle | command menu (Items, Magic, Attributes, Misc.) | button coded X |
+| Square | map: world map or town map (the native side opens it on the Y bit when the place has one) | button coded Y |
+| L + Triangle | **Extra Button** (only while riding the gourd, the submarine or the pegasus-ex, the three vehicle modes in which the original shows it): dive / surface, enter the gourd, pegasus change | |
+| L / R (or right stick) | rotate the camera; L+R or R3 = reset north | page arrows |
 | Start | quit dialog | |
+| Select | pointer cursor (left stick moves it, Cross = tap) | |
 | touch screen | everything that was touch-only on Android (name entry, shops, battle commands ...) | |
 
-DQ6 specifics: the Slime Curling mini game has a pad mode (d-pad/stick move the stylus, L slow, R fast, Cross = stylus down). The Android "Extra Button" (pad bit 8192) has no key yet, and the Portal-site command of the main menu does nothing on the Vita.
+DQ6 specifics: the Slime Curling mini game has a pad mode (d-pad/stick move the stylus, L slow, R fast, Cross = stylus down). The Portal-site command of the main menu does nothing on the Vita. The Android on-screen buttons (map, command, extra) are drawn by the native menu code; the button icons are the same, the pad shortcuts above replace the taps.
 
 ## Saves
 Written by the game itself to `ux0:data/dqvi/saves1/` (`data<N>.dat`), in the original Android save format. Back that folder up before updating. Writing and re-reading a save has not been verified for DQ6.

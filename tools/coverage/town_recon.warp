@@ -1,0 +1,13 @@
+#cfg heropos=1;scenelog=40
+#shots 333,483,633,783
+#dur 80
+delay 150
+chapter 1
+town m01uout
+wait 150
+town m01dout
+wait 150
+town m06uout
+wait 150
+town m06dout
+wait 150

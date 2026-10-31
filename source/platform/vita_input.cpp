@@ -144,6 +144,7 @@ static std::string g_calScene;
 static unsigned g_steerButtons;
 static const int kProbe = 12;
 
+// NOTE: keep %s arguments before any double in these logs: Vita3K's vsnprintf mis-reads a %s that follows several doubles (crashed the emulator).
 static void SteerStep(int frame) {
   g_steerButtons = 0;
   if (!g_st.on) return;
@@ -173,8 +174,8 @@ static void SteerStep(int frame) {
     return;
   }
   float dxw = g_st.tx - x, dzw = g_st.tz - z, dist = std::sqrt(dxw * dxw + dzw * dzw);
-  if (dist < g_st.tol) { g_st.on = false; l_info("GOTO f%d: reached (%.2f, %.2f) wanted (%.2f, %.2f) on %s", frame, x, z, g_st.tx, g_st.tz, scene.c_str()); return; }
-  if (frame > g_st.deadline) { g_st.on = false; l_info("GOTO f%d: TIMEOUT at (%.2f, %.2f) wanted (%.2f, %.2f) dist %.2f on %s", frame, x, z, g_st.tx, g_st.tz, dist, scene.c_str()); return; }
+  if (dist < g_st.tol) { g_st.on = false; l_info("GOTO f%d: %s reached (%.2f, %.2f) wanted (%.2f, %.2f)", frame, scene.c_str(), x, z, g_st.tx, g_st.tz); return; }
+  if (frame > g_st.deadline) { g_st.on = false; l_info("GOTO f%d: %s TIMEOUT at (%.2f, %.2f) wanted (%.2f, %.2f) dist %.2f", frame, scene.c_str(), x, z, g_st.tx, g_st.tz, dist); return; }
   float ul = std::sqrt(g_ux * g_ux + g_uz * g_uz), rl = std::sqrt(g_rx * g_rx + g_rz * g_rz);
   float best = -2.f; int bu = 0, br = 0;
   for (int u = -1; u <= 1; u++) for (int r = -1; r <= 1; r++) {
@@ -187,7 +188,7 @@ static void SteerStep(int frame) {
   if (g_st.crossEvery > 0 && frame % g_st.crossEvery < 2) g_steerButtons |= SCE_CTRL_CROSS;
   float mv = std::sqrt((x - g_st.bx) * (x - g_st.bx) + (z - g_st.bz) * (z - g_st.bz));
   if (mv > 0.5f) { g_st.bx = x; g_st.bz = z; g_st.lastProgress = frame; }
-  if (frame % 60 == 0) l_info("GOTO f%d: pos (%.2f, %.2f) -> (%.2f, %.2f) dist %.2f dir u%d r%d%s", frame, x, z, g_st.tx, g_st.tz, dist, bu, br, frame - g_st.lastProgress > 90 ? " STUCK" : "");
+  if (frame % 60 == 0) l_info("GOTO f%d:%s pos (%.2f, %.2f) -> (%.2f, %.2f) dist %.2f dir u%d r%d", frame, frame - g_st.lastProgress > 90 ? " STUCK" : "", x, z, g_st.tx, g_st.tz, dist, bu, br);
 }
 
 static void RunScript(int frame) {
@@ -205,7 +206,7 @@ static void RunScript(int frame) {
         s_startedFor = (int)g_scriptNext;
         g_st = Steer(); g_st.on = true; g_st.tx = a.x; g_st.tz = a.y; g_st.tol = (float)a.mask / 100.f; g_st.deadline = frame + a.a; g_st.crossEvery = a.b; g_st.start = frame;
         float x = 0, z = 0; ::DqvHeroPos(&x, &z);
-        l_info("GOTO f%d: start from (%.2f, %.2f) to (%.2f, %.2f) tol %.1f timeout %d cross_every %d on %s", frame, x, z, a.x, a.y, g_st.tol, a.a, a.b, ::DqvCurrentScene());
+        l_info("GOTO f%d: %s start from (%.2f, %.2f) to (%.2f, %.2f) tol %.1f timeout %d cross_every %d", frame, ::DqvCurrentScene(), x, z, a.x, a.y, g_st.tol, a.a, a.b);
       }
       if (g_st.on) return;
       g_scriptBase = frame - a.frame; g_scriptNext++; s_startedFor = -1; continue;

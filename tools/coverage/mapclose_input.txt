@@ -1,0 +1,8 @@
+# pad only: how does the world map close? Square opens; Circle x3 with shots between; then Triangle; then Square / Circle again
+0 log mapclose
+500 tap square
+600 tap circle
+700 tap circle
+800 tap circle
+900 tap square
+1000 tap circle

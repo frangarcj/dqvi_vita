@@ -1,0 +1,4 @@
+#input ../padonly_dq6_prologue.txt
+#cfg heropos=1;scenelog=60
+#shots 1500,2500,3000,3300,3600,3900,4200,4500,5000
+#dur 450

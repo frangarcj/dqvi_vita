@@ -1,0 +1,9 @@
+#input mapclose_input.txt
+#shots 550,650,750,850,950,1050,1150
+#dur 100
+delay 150
+chapter 1
+fieldtype 0
+wait 60
+fieldpos 64 64
+wait 600

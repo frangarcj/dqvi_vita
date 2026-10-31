@@ -1,0 +1,121 @@
+# BUTTONS ONLY (no touch), Dragon Quest VI: boot -> TapToStart -> New Game -> name -> intro (Cross mashing, blind and untimed) -> then CLOSED LOOP (goto, see vita_input.cpp): campfire e01din1 -> cliff path e01din2 -> cutscene -> Murdaw castle c00df1a -> Cross mashing
+# Menu timing depends on machine load, so the early presses are repeated instead of being timed to a screen. Cross also drives battles (Fight -> Attack -> target).
+300-1100/45 tap cross
+1150 tap start
+1200 tap cross
+1250-3000/40 tap cross
+0 log padonly_dq6_prologue (closed loop)
+3010 log GOTO closed loop: calibrates Up/Right on each map, then steers to world (x,z) (up = +z). din1 -> din2 at z~8; din2 path end (z~18) starts the cliff cutscene
+3011 goto 0 7 1.5 300 37
+3012 goto 0 10 1.5 300 37
+3013 goto 0 12 1.5 300 37
+3014 sync e01din2 tap cross 37
+3015 goto 2 0 1.5 300 37
+3016 goto 3 5 1.5 300 37
+3017 goto 3.5 10.6 1.5 300 37
+3018 goto 2.5 14.7 1.5 300 37
+3019 goto 0.5 18.5 1.5 300 37
+3020 log path end reached: cliff cutscene (Cross every 25 frames)
+3021 sync c00df1a tap cross 25
+3022 log in c00df1a (Murdaw castle throne room)
+3023 tap cross
+3048 tap cross
+3073 tap cross
+3098 tap cross
+3123 tap cross
+3148 tap cross
+3173 tap cross
+3198 tap cross
+3223 tap cross
+3248 tap cross
+3273 tap cross
+3298 tap cross
+3323 tap cross
+3348 tap cross
+3373 tap cross
+3398 tap cross
+3423 tap cross
+3448 tap cross
+3473 tap cross
+3498 tap cross
+3523 tap cross
+3548 tap cross
+3573 tap cross
+3598 tap cross
+3623 tap cross
+3648 tap cross
+3673 tap cross
+3698 tap cross
+3723 tap cross
+3748 tap cross
+3773 tap cross
+3798 tap cross
+3823 tap cross
+3848 tap cross
+3873 tap cross
+3898 tap cross
+3923 tap cross
+3948 tap cross
+3973 tap cross
+3998 tap cross
+4023 tap cross
+4048 tap cross
+4073 tap cross
+4098 tap cross
+4123 tap cross
+4148 tap cross
+4173 tap cross
+4198 tap cross
+4223 tap cross
+4248 tap cross
+4273 tap cross
+4298 tap cross
+4323 tap cross
+4348 tap cross
+4373 tap cross
+4398 tap cross
+4423 tap cross
+4448 tap cross
+4473 tap cross
+4498 tap cross
+4523 tap cross
+4548 tap cross
+4573 tap cross
+4598 tap cross
+4623 tap cross
+4648 tap cross
+4673 tap cross
+4698 tap cross
+4723 tap cross
+4748 tap cross
+4773 tap cross
+4798 tap cross
+4823 tap cross
+4848 tap cross
+4873 tap cross
+4898 tap cross
+4923 tap cross
+4948 tap cross
+4973 tap cross
+4998 tap cross
+5023 tap cross
+5048 tap cross
+5073 tap cross
+5098 tap cross
+5123 tap cross
+5148 tap cross
+5173 tap cross
+5198 tap cross
+5223 tap cross
+5248 tap cross
+5273 tap cross
+5298 tap cross
+5323 tap cross
+5348 tap cross
+5373 tap cross
+5398 tap cross
+5423 tap cross
+5448 tap cross
+5473 tap cross
+5498 tap cross
+5623 log done

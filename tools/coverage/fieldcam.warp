@@ -1,0 +1,10 @@
+#shots 420,480,560,700,760,840,940,1040
+#dur 90
+delay 150
+chapter 1
+fieldtype 0
+wait 200
+fieldpos 128 128
+wait 330
+fieldpos 60 60
+wait 300

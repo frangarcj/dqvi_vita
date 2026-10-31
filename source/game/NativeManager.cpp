@@ -52,7 +52,7 @@ MeshChara* NativeManager::m_dssa[40];
 FbxObject* NativeManager::m_model[16];
 NativeManager::FrameStats NativeManager::s_stats;
 static int s_frame = 0;
-static Vector3 s_charaPos[8]; static bool s_charaPosValid[8];      // last position sent per chara slot 0..7 (slot 0 = hero): scenelog and the input script's `goto`
+static Vector3 s_charaPos[40]; static bool s_charaPosValid[40];      // last position sent per chara slot 0..39 (slot 0 = hero): scenelog and the input script's `goto`
 
 NativeManager::NativeCmd NativeManager::m_cmd_tbl[NUM_CMDS] = {
   cmd_fld_load, cmd_fld_color, cmd_fld_alpha, cmd_fld_pos, cmd_fld_rot, cmd_fld_common_anim, cmd_fld_event_anim, cmd_fld_on_off, cmd_fld_etc, cmd_back_color,
@@ -176,6 +176,7 @@ void NativeManager::cmd_fld_color() { m_fld.calculateExecSepia(); }
 void NativeManager::cmd_chara_load() {
   int num = GetInt(), num2 = GetInt();
   if ((unsigned)num >= 40) { l_error("cmd_chara_load: bad slot %d", num); return; }
+  s_charaPosValid[num] = false;
   if (num2 >= 0) {
     Chara* chara = new Chara(num2);
     if (btst(num2, 4096)) { chara->m_billboard_request = false; chara->SetFieldMode(); chara->SetVisible(false); }
@@ -196,7 +197,7 @@ void NativeManager::cmd_chara() {
   if (btst(num, 8192)) {
     Vector3 v = GetVector3();
     if (chara) { chara->SetPosition(v); chara->m_billboard_request = true; }
-    if ((num & 0xFF) < 8) { s_charaPos[num & 0xFF] = v; s_charaPosValid[num & 0xFF] = true; }
+    if ((num & 0xFF) < 40) { s_charaPos[num & 0xFF] = v; s_charaPosValid[num & 0xFF] = true; }
     if ((num & 0xFF) == 0 && DevCheats::HeroPosLog()) { static Vector3 s_last; if ((v - s_last).magnitude() > 0.001f) { l_info("CHARA0 pos f%d (%.3f, %.3f, %.3f)", s_frame, v.x, v.y, v.z); s_last = v; } }   // hero position as sent by the native (walk tests)
   }
   if (btst(num, 16384)) { int n2 = GetInt(); if (chara) chara->SetPattern(n2 & 0xFF, n2 >> 8); }
@@ -472,7 +473,7 @@ void NativeManager::Update(int padPress, int padToggle) {
     static int every = Cfg::GetInt("scenelog", 0);
     if (every > 0 && s_frame % every == 0) {
       std::string line;
-      for (int i = 0; i < 8; i++) if (s_charaPosValid[i] && m_chara[i]) { char b[64]; snprintf(b, sizeof(b), " c%d(%.1f,%.1f,%.1f)", i, s_charaPos[i].x, s_charaPos[i].y, s_charaPos[i].z); line += b; }
+      for (int i = 0; i < 40; i++) if (s_charaPosValid[i] && m_chara[i]) { char b[64]; snprintf(b, sizeof(b), " c%d(%.1f,%.1f,%.1f)", i, s_charaPos[i].x, s_charaPos[i].y, s_charaPos[i].z); line += b; }
       std::string ports;
       for (int i = 0; i < 32; i++) if (MenuPortSystem::s_ports[i]) { char b[16]; snprintf(b, sizeof(b), " %d", i); ports += b; }
       l_info("SCENE f%d %s flag=%05x pad=%03x/%03x ports[%s ]%s", s_frame, s_sceneName.c_str(), Global::Flag, TouchPad::m_press, TouchPad::m_toggle, ports.c_str(), line.c_str());
