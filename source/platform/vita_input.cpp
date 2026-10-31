@@ -34,7 +34,7 @@ bool DqvHeroPos(float* x, float* z);           // game/NativeManager.cpp: last p
  *     <F> drag  <x0> <y0> <x1> <y1> [n=10]   finger swipe             <F> stick <lx> <ly> [<rx> <ry>]   analog sticks 0..255 (128 = centre)
  *     <F> sync  <text> [tap <btn> <period>]                   hold the script until NativeManager's last loaded map path contains <text>; later events are then relative to that moment
  *     <F> log   <text>                  write a marker line to the log   <F> quit                  Application.Quit() (clean end of a headless run)
- *     <F> goto  <x> <z> [tol=1.5] [timeout=900] [cross_every=0]   closed loop: steer the hero (d-pad bits only) to world (x,z) of the native's chara slot 0 position (see `heropos=1` / `scenelog=N`
+ *     <F> goto  <x> <z> [tol=1.5] [timeout=900] [tap_every=0] [button=cross]   closed loop: steer the hero (d-pad bits only) to world (x,z) of the native's chara slot 0 position (see `heropos=1` / `scenelog=N`
  *                                     in the log), tapping Cross every `cross_every` frames (dialogues). The pad->world mapping is measured by a short up/down/right/left probe on the first goto of each
  *                                     map. The script holds until the target is reached or `timeout` frames passed; later events are then relative to that moment (like `sync`).
  */
@@ -126,7 +126,7 @@ static void LoadScript() {
         Add(fr, A_SYNC, m, 0, 0, per, 0, w[2].c_str());
       } else if (cmd == "goto" && w.size() >= 4) {
         float tol = w.size() > 4 ? (float)atof(w[4].c_str()) : 1.5f;
-        Add(fr, A_GOTO, (unsigned)(tol * 100.f), (float)atof(w[2].c_str()), (float)atof(w[3].c_str()), w.size() > 5 ? atoi(w[5].c_str()) : 900, w.size() > 6 ? atoi(w[6].c_str()) : 0);
+        Add(fr, A_GOTO, (unsigned)(tol * 100.f), (float)atof(w[2].c_str()), (float)atof(w[3].c_str()), w.size() > 5 ? atoi(w[5].c_str()) : 900, w.size() > 6 ? atoi(w[6].c_str()) : 0, w.size() > 7 ? w[7].c_str() : "");
       } else if (cmd == "quit") {
         Add(fr, A_QUIT);
       } else { l_warn("input script %s:%d: cannot parse '%s'", path, lineNo, cmd.c_str()); break; }
@@ -138,7 +138,7 @@ static void LoadScript() {
 }
 
 // ---- closed-loop walking (`goto`)
-struct Steer { bool on = false; float tx = 0, tz = 0, tol = 1.5f; int deadline = 0, crossEvery = 0, start = 0, phase = 0, phaseStart = 0, lastProgress = 0; float p0x = 0, p0z = 0, bx = 0, bz = 0; unsigned buttons = 0; };
+struct Steer { bool on = false; float tx = 0, tz = 0, tol = 1.5f; int deadline = 0, crossEvery = 0, start = 0, phase = 0, phaseStart = 0, lastProgress = 0; float p0x = 0, p0z = 0, bx = 0, bz = 0; unsigned buttons = 0; unsigned tapBtn = SCE_CTRL_CROSS; };
 static Steer g_st;
 static float g_ux = 0, g_uz = 1, g_rx = 1, g_rz = 0;          // world displacement per probe for Up and Right (calibrated)
 static std::string g_calScene;
@@ -186,7 +186,7 @@ static void SteerStep(int frame) {
     if (c > best) { best = c; bu = u; br = r; }
   }
   g_steerButtons = (bu > 0 ? SCE_CTRL_UP : bu < 0 ? SCE_CTRL_DOWN : 0) | (br > 0 ? SCE_CTRL_RIGHT : br < 0 ? SCE_CTRL_LEFT : 0);
-  if (g_st.crossEvery > 0 && frame % g_st.crossEvery < 2) g_steerButtons |= SCE_CTRL_CROSS;
+  if (g_st.crossEvery > 0 && frame % g_st.crossEvery < 2) g_steerButtons |= g_st.tapBtn;
   float mv = std::sqrt((x - g_st.bx) * (x - g_st.bx) + (z - g_st.bz) * (z - g_st.bz));
   if (mv > 0.5f) { g_st.bx = x; g_st.bz = z; g_st.lastProgress = frame; }
   if (frame % 60 == 0) l_info("GOTO f%d:%s pos (%.2f, %.2f) -> (%.2f, %.2f) dist %.2f dir u%d r%d", frame, frame - g_st.lastProgress > 90 ? " STUCK" : "", x, z, g_st.tx, g_st.tz, dist, bu, br);
@@ -205,7 +205,7 @@ static void RunScript(int frame) {
       static int s_startedFor = -1;
       if (s_startedFor != (int)g_scriptNext) {
         s_startedFor = (int)g_scriptNext;
-        g_st = Steer(); g_st.on = true; g_st.tx = a.x; g_st.tz = a.y; g_st.tol = (float)a.mask / 100.f; g_st.deadline = frame + a.a; g_st.crossEvery = a.b; g_st.start = frame;
+        g_st = Steer(); g_st.on = true; g_st.tx = a.x; g_st.tz = a.y; g_st.tol = (float)a.mask / 100.f; g_st.deadline = frame + a.a; g_st.crossEvery = a.b; g_st.start = frame; if (!a.text.empty()) g_st.tapBtn = ButtonByName(a.text);
         float x = 0, z = 0; ::DqvHeroPos(&x, &z);
         l_info("GOTO f%d: %s start from (%.2f, %.2f) to (%.2f, %.2f) tol %.1f timeout %d cross_every %d", frame, ::DqvCurrentScene(), x, z, a.x, a.y, g_st.tol, a.a, a.b);
       }

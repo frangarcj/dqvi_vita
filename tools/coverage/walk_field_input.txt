@@ -1,0 +1,6 @@
+# pad only: does the hero walk on the world map? hold Left for 150 frames, then Up
+0 log walk_field
+420 down left
+580 up left
+600 down up
+760 up up

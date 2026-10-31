@@ -16,7 +16,6 @@
 3019 goto -0.5 18.5 0.3 400 37
 3020 log path end reached: cliff cutscene (Cross every 25 frames)
 3021 sync c00df1a tap cross 25
-3022 log in c00df1a: door and NPC probes (no Cross for the door; Cross only for NPCs)
 3023 log DOOR x=6.0: go below the door then hold Up (no Cross)
 3024 goto 6.0 -4.5 0.3 150 0
 3025 goto 6.0 2 0.3 110 0
@@ -24,31 +23,14 @@
 3027 goto 4.8 -4.5 0.3 150 0
 3028 goto 4.8 2 0.3 110 0
 3029 log DOOR x=5.4: go below the door then hold Up (no Cross)
-3030 goto 5.4 -4.5 0.3 150 0
-3031 goto 5.4 2 0.3 110 0
-3032 log DOOR x=6.6: go below the door then hold Up (no Cross)
-3033 goto 6.6 -4.5 0.3 150 0
-3034 goto 6.6 2 0.3 110 0
-3035 log DOOR x=7.2: go below the door then hold Up (no Cross)
-3036 goto 7.2 -4.5 0.3 150 0
-3037 goto 7.2 2 0.3 110 0
-3038 log Barbara from south
-3039 goto -0.2 -6.6 0.25 150 0
-3040 goto -0.2 -4 0.2 100 20
-3041 log Barbara from north
-3042 goto -0.2 -3.2 0.25 150 0
-3043 goto -0.2 -7 0.2 100 20
-3044 log Barbara from west
-3045 goto -1.9 -5.0 0.25 150 0
-3046 goto 1 -5.0 0.2 100 20
-3047 log Carver from north
-3048 goto -0.2 -7.3 0.25 150 0
-3049 goto -0.2 -11 0.2 100 20
-3050 log Carver from south
-3051 goto -0.2 -10.4 0.25 150 0
-3052 goto -0.2 -7 0.2 100 20
-3053 log Carver from west
-3054 goto -1.9 -8.8 0.25 150 0
-3055 goto 1 -8.8 0.2 100 20
-3056 log done
-3066 quit
+3030 log in c00df1a: Circle (B = talk / check in DQ6 towns) probes at the door and the two NPCs
+3031 goto 6.0 -4.0 0.3 150 0
+3032 goto 6.0 2 0.3 150 20 circle
+3033 goto 5.4 -4.0 0.3 150 0
+3034 goto 5.4 2 0.3 100 20 circle
+3035 goto -0.2 -6.6 0.25 150 0
+3036 goto -0.2 -4 0.2 100 20 circle
+3037 goto -0.2 -7.3 0.25 150 0
+3038 goto -0.2 -11 0.2 100 20 circle
+3039 log done
+3050 quit

@@ -1,0 +1,11 @@
+#input randbattle_input.txt
+#cfg scenelog=0
+#shots 3600,3800,4000,4200,4400,4600,4800,5000,5200,5400,5600,5800,6000,6200
+#dur 280
+delay 3300
+chapter 1
+gold 5000
+fieldtype 0
+wait 100
+fieldpos 58 59
+wait 2800

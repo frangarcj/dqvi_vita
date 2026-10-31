@@ -1,0 +1,14 @@
+#input walk_field_input.txt
+#shots 400,500,600,700
+#dur 60
+delay 150
+chapter 1
+fieldtype 0
+wait 60
+fieldpos 64 64
+wait 100
+fieldgetpos
+wait 250
+fieldgetpos
+wait 200
+fieldgetpos

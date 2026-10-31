@@ -1,0 +1,7 @@
+# BUTTONS ONLY (no touch), Dragon Quest VI: boot -> TapToStart -> New Game -> name -> intro (Cross mashing, blind and untimed) -> then CLOSED LOOP (goto, see vita_input.cpp): campfire e01din1 -> cliff path e01din2 -> cutscene -> Murdaw castle c00df1a -> Cross mashing
+# Menu timing depends on machine load, so the early presses are repeated instead of being timed to a screen. Cross also drives battles (Fight -> Attack -> target).
+300-1100/45 tap cross
+1150 tap start
+1200 tap cross
+1250-3480/40 tap cross
+0 log play5

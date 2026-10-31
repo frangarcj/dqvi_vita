@@ -1,0 +1,66 @@
+# BUTTONS ONLY (no touch), Dragon Quest VI: boot -> TapToStart -> New Game -> name -> intro (Cross mashing, blind and untimed) -> then CLOSED LOOP (goto, see vita_input.cpp): campfire e01din1 -> cliff path e01din2 -> cutscene -> Murdaw castle c00df1a -> Cross mashing
+# Menu timing depends on machine load, so the early presses are repeated instead of being timed to a screen. Cross also drives battles (Fight -> Attack -> target).
+300-1100/45 tap cross
+1150 tap start
+1200 tap cross
+1250-3480/40 tap cross
+0 log randbattle: walk the world map (ship) back and forth with Cross taps; no noencount
+3520 down down left
+3610 up down left
+3620 down up right
+3710 up up right
+3720 down up left
+3810 up up left
+3820 down down right
+3910 up down right
+3920 down down left
+4010 up down left
+4020 down up right
+4110 up up right
+4120 down up left
+4210 up up left
+4220 down down right
+4310 up down right
+4320 down down left
+4410 up down left
+4420 down up right
+4510 up up right
+4520 down up left
+4610 up up left
+4620 down down right
+4710 up down right
+4720 down down left
+4810 up down left
+4820 down up right
+4910 up up right
+4920 down up left
+5010 up up left
+5020 down down right
+5110 up down right
+5120 down down left
+5210 up down left
+5220 down up right
+5310 up up right
+5320 down up left
+5410 up up left
+5420 down down right
+5510 up down right
+5520 down down left
+5610 up down left
+5620 down up right
+5710 up up right
+5720 down up left
+5810 up up left
+5820 down down right
+5910 up down right
+5920 down down left
+6010 up down left
+6020 down up right
+6110 up up right
+6120 down up left
+6210 up up left
+6220 down down right
+6310 up down right
+6320 down down left
+6410 up down left
+3520-6400/45 tap cross
