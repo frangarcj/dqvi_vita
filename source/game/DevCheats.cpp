@@ -76,7 +76,7 @@ static void ScriptTraceInstall() {
 // `fntrace=<alias,alias,...|all>` (cfg): log the return value of selected libdq6core functions (ARM, at most 4 integer args, int / bool / void result) whenever it changes
 // (and the first call).  A hook overwrites the first two instructions with `ldr pc, [pc, #-4]; .word thunk`; the thunk logs, restores the two original words, calls the function
 // in place and patches again (single game thread, the traced functions are not recursive).  Aliases: see kFnAlias.
-struct FnAlias { const char* alias; const char* sym; };
+struct FnAlias { const char* alias; const char* sym; bool args = false; };
 static const FnAlias kFnAlias[] = {
   {"talk",       "_ZN3twn17TownPlayerManager20checkTalkToCharacterEv"},
   {"talknear",   "_ZN3twn20TownCharacterManager25checkTalkingNearCharacterERN2ar12Fix32Vector3Esi"},
@@ -92,9 +92,15 @@ static const FnAlias kFnAlias[] = {
   {"linkcheck",  "_ZN3cmn12BasicMapLink19checkTownChangeLinkEi"},
   {"travel",     "_ZN3twn21TownCommandTravelDoor6isExecEv"},
   {"exitidx",    "_ZN3twn16TownStageManager12getExitIndexEv"},
+  {"sysmsg",     "_ZN3twn16TownWindowSystem17openSystemMessageEii", true},
+  {"keytype",    "_ZN3twn20TownPlayerActionUtil14getDoorKeyTypeEi", true},
+  {"havekey",    "_ZN3twn20TownPlayerActionUtil14getHaveKeyTypeEv"},
+  {"evdoor",     "_ZN3twn20TownPlayerActionInfo16getEventDoorTypeEi", true},
+  {"doortype",   "_ZN3twn20TownPlayerActionUtil11getDoorTypeEi", true},
+  {"talkmsg",    "_ZN3twn16TownWindowSystem11openMessageEii", true},
 };
-struct FnHook { uintptr_t addr = 0; uint32_t orig[2] = {0, 0}, jmp[2] = {0, 0}; const char* name = nullptr; int64_t last = INT64_MIN; };
-static const int kMaxFnHooks = 16;
+struct FnHook { bool args = false; uintptr_t addr = 0; uint32_t orig[2] = {0, 0}, jmp[2] = {0, 0}; const char* name = nullptr; int64_t last = INT64_MIN; };
+static const int kMaxFnHooks = 24;
 static FnHook s_fnHooks[kMaxFnHooks];
 static int s_fnHookCount = 0, s_fnFrame = 0;
 static void FnPatch(FnHook& h, const uint32_t* w) { kuKernelCpuUnrestrictedMemcpy((void*)h.addr, w, 8); kuKernelFlushCaches((void*)h.addr, 8); }
@@ -103,12 +109,14 @@ template <int N> static uint32_t FnThunk(uint32_t a, uint32_t b, uint32_t c, uin
   FnPatch(h, h.orig);
   uint32_t r = reinterpret_cast<uint32_t (*)(uint32_t, uint32_t, uint32_t, uint32_t)>(h.addr)(a, b, c, d);
   FnPatch(h, h.jmp);
-  if ((int64_t)r != h.last) { h.last = r; l_info("FNTRACE f%d %s(%x,%x,%x,%x) -> %d", s_fnFrame, h.name, a, b, c, d, (int)r); }
+  int64_t key = ((int64_t)r << 32) ^ (h.args ? (int64_t)(a * 31u + b * 17u) : 0);       // log when the result or the arguments change (void functions: arguments)
+  if (key != h.last) { h.last = key; l_info("FNTRACE f%d %s(%x,%x,%x,%x) -> %d", s_fnFrame, h.name, a, b, c, d, (int)r); }
   return r;
 }
 typedef uint32_t (*FnThunkPtr)(uint32_t, uint32_t, uint32_t, uint32_t);
 static const FnThunkPtr kFnThunks[kMaxFnHooks] = { FnThunk<0>, FnThunk<1>, FnThunk<2>, FnThunk<3>, FnThunk<4>, FnThunk<5>, FnThunk<6>, FnThunk<7>,
-                                                   FnThunk<8>, FnThunk<9>, FnThunk<10>, FnThunk<11>, FnThunk<12>, FnThunk<13>, FnThunk<14>, FnThunk<15> };
+                                                   FnThunk<8>, FnThunk<9>, FnThunk<10>, FnThunk<11>, FnThunk<12>, FnThunk<13>, FnThunk<14>, FnThunk<15>,
+                                                   FnThunk<16>, FnThunk<17>, FnThunk<18>, FnThunk<19>, FnThunk<20>, FnThunk<21>, FnThunk<22>, FnThunk<23> };
 static void FnTraceInstall(const std::string& list) {
   static bool done = false; if (done) return; done = true;
   for (const FnAlias& al : kFnAlias) {
@@ -116,7 +124,7 @@ static void FnTraceInstall(const std::string& list) {
     uintptr_t a = loader_symbol("dq6core", al.sym);
     if (!a || (a & 1) || s_fnHookCount >= kMaxFnHooks) { l_warn("fntrace: cannot hook %s (%p)", al.alias, (void*)a); continue; }
     FnHook& h = s_fnHooks[s_fnHookCount];
-    h.addr = a; h.name = al.alias; memcpy(h.orig, (void*)a, 8);
+    h.addr = a; h.name = al.alias; h.args = al.args; memcpy(h.orig, (void*)a, 8);
     h.jmp[0] = 0xe51ff004u; h.jmp[1] = (uint32_t)(uintptr_t)kFnThunks[s_fnHookCount];     // ldr pc, [pc, #-4]
     FnPatch(h, h.jmp);
     l_info("fntrace: hooked %s at %p (orig %08x %08x)", al.alias, (void*)a, h.orig[0], h.orig[1]);

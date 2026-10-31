@@ -1,0 +1,7 @@
+#input castle_input.txt
+#cfg scenelog=15;scripttrace=1;fntrace=maplink,linkcheck,doorinfo
+#shots 1700,1900,2100,2300,2500,2700,2900,3100,3300,3500,3700,3900
+#dur 400
+delay 1000
+town c00df1a
+wait 4000

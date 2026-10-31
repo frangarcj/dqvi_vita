@@ -138,7 +138,7 @@ static void LoadScript() {
 }
 
 // ---- closed-loop walking (`goto`)
-struct Steer { bool on = false; float tx = 0, tz = 0, tol = 1.5f; int deadline = 0, crossEvery = 0, start = 0, phase = 0, phaseStart = 0, lastProgress = 0; float p0x = 0, p0z = 0, bx = 0, bz = 0; unsigned buttons = 0; unsigned tapBtn = SCE_CTRL_CROSS; };
+struct Steer { bool on = false; float tx = 0, tz = 0, tol = 1.5f; int deadline = 0, crossEvery = 0, start = 0, phase = 0, phaseStart = 0, lastProgress = 0; float p0x = 0, p0z = 0, bx = 0, bz = 0; int lastU = 0, lastR = 0, avoidU = 9, avoidR = 9, avoidUntil = 0; unsigned buttons = 0; unsigned tapBtn = SCE_CTRL_CROSS; };
 static Steer g_st;
 static float g_ux = 0, g_uz = 1, g_rx = 1, g_rz = 0;          // world displacement per probe for Up and Right (calibrated)
 static std::string g_calScene;
@@ -179,12 +179,17 @@ static void SteerStep(int frame) {
   if (frame > g_st.deadline) { g_st.on = false; l_info("GOTO f%d: %s TIMEOUT at (%.2f, %.2f) wanted (%.2f, %.2f) dist %.2f", frame, scene.c_str(), x, z, g_st.tx, g_st.tz, dist); return; }
   float ul = std::sqrt(g_ux * g_ux + g_uz * g_uz), rl = std::sqrt(g_rx * g_rx + g_rz * g_rz);
   float best = -2.f; int bu = 0, br = 0;
+  if (frame - g_st.lastProgress > 40 && frame >= g_st.avoidUntil && (g_st.lastU || g_st.lastR)) {      // stuck against a corner: for 30 frames do not repeat the direction that got us here
+    g_st.avoidU = g_st.lastU; g_st.avoidR = g_st.lastR; g_st.avoidUntil = frame + 30; g_st.lastProgress = frame - 30;
+  }
   for (int u = -1; u <= 1; u++) for (int r = -1; r <= 1; r++) {
     if (!u && !r) continue;
+    if (frame < g_st.avoidUntil && u == g_st.avoidU && r == g_st.avoidR) continue;
     float vx = u * g_ux / ul + r * g_rx / rl, vz = u * g_uz / ul + r * g_rz / rl, vl = std::sqrt(vx * vx + vz * vz);
     float c = (vx * dxw + vz * dzw) / (vl * dist);
     if (c > best) { best = c; bu = u; br = r; }
   }
+  g_st.lastU = bu; g_st.lastR = br;
   g_steerButtons = (bu > 0 ? SCE_CTRL_UP : bu < 0 ? SCE_CTRL_DOWN : 0) | (br > 0 ? SCE_CTRL_RIGHT : br < 0 ? SCE_CTRL_LEFT : 0);
   if (g_st.crossEvery > 0 && frame % g_st.crossEvery < 2) g_steerButtons |= g_st.tapBtn;
   float mv = std::sqrt((x - g_st.bx) * (x - g_st.bx) + (z - g_st.bz) * (z - g_st.bz));

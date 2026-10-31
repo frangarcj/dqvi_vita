@@ -1,0 +1,36 @@
+# pad only: title -> Continue -> slot 1 (campfire save); the harness warps to the hero's village m01uout (saved New Game flags): the script spawns 12 NPCs there.
+# Probes: talk to the villager on the east path, enter the shop door (surface 0x10002 at x -2.1..-0.6, z -5.2 -> m01uk1f1), talk to the shopkeeper (shop menu), buy, leave.
+# After a `goto` the following frame numbers are relative to the moment it finished.
+0 log town npc probe
+300 tap cross
+500 tap cross
+700 tap cross
+900 tap cross
+1100 sync m01uout
+1110 log in m01uout: hero (0, 0.9) behind the shop building; walk round its east side
+1200 goto 3.5 0.9 0.4 200 0
+1201 goto 3.5 -6.0 0.4 300 0
+1202 log talk probe: push Down and tap Cross (villager c12 wanders at (4.3, -7.5))
+1203 down down
+1204-1290/12 tap cross
+1291 up down
+1292 goto 3.5 -6.8 0.4 200 0
+1293 goto -1.35 -6.8 0.4 400 0
+1294 goto -1.35 -4.6 0.3 200 0
+1295 log door probe: push Up into the shop door
+1296 down up
+1297 sync m01uk1f1 tap cross 20
+1300 up up
+1310 log in the shop: walk to the counter, face the keeper (0, 4.5) and talk
+1330 goto 0.0 1.8 0.3 300 0
+1331 down up
+1332-1420/12 tap cross
+1421 up up
+1430 log shop menu: Cross x4 (Buy, first item, confirm)
+1431-1700/45 tap cross
+1710 log leave
+1711 goto 0.0 -2.2 0.4 300 0
+1712 down down
+1713 sync m01uout tap cross 20
+1760 log back in the village
+1900 quit

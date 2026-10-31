@@ -1,0 +1,30 @@
+# pad only: title -> Continue -> slot 1 (the campfire save); then the harness warps to Murdaw's castle antechamber c00df1a (flags of the saved New Game, GLOBAL[51] = 0) and the pad walks the real route.
+# Exits (stg collision, scene coordinates, z = -native z): c00df1a -> c00df1b is the doorway in the NORTH wall at x -3.8..-2.2, z +9.1 (the two double doors at z -2.1 / -12 are locked by the script and
+# lead to a staircase / the world map). c00df1b is a corridor: up the right side, left along z ~ -0.5, then up the left side to z +11.2 (exit to c00df1c).
+# After a `goto` the following frame numbers are relative to the moment it finished.
+0 log castle route
+300 tap cross
+500 tap cross
+700 tap cross
+900 tap cross
+1100 sync c00df1a
+1110 log in c00df1a: wait for the fade-in
+1250 log 1a: walk north past Barbara to the doorway at (-3, 9.1)
+1251 goto 2.0 0.0 0.5 250 0
+1252 goto -2.0 5.0 0.5 250 0
+1253 goto -3.0 8.3 0.4 200 0
+1254 goto -3.0 9.6 0.3 200 0
+1255 sync c00df1b tap cross 20
+1300 log in c00df1b: corridor
+1301 goto 6.4 -10.4 0.25 300 0
+1302 goto 6.4 -1.0 0.4 300 0
+1303 goto -9.0 -0.5 0.5 500 0
+1304 goto -9.0 8.0 0.5 400 0
+1305 goto -8.6 10.4 0.4 200 0
+1306 down up
+1400 up up
+1401 sync c00df1c tap cross 20
+1500 log in c00df1c: cutscene (Cross every 20 frames for 600 frames)
+1501-2100/20 tap cross
+2150 log done
+2160 quit

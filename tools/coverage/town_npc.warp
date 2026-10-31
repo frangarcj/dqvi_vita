@@ -1,0 +1,7 @@
+#input town_npc_input.txt
+#cfg scenelog=30;scripttrace=1;fntrace=talk,talknear,searchobj,doorinfo,sysmsg,maplink,linkcheck
+#shots 1300,1360,1420,1480,1540,1600,1660,1720,1780,1840,1900,1960,2020,2080,2200,2320,2440,2560
+#dur 400
+delay 1000
+town m01uout
+wait 3500
