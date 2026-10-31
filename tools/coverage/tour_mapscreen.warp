@@ -1,5 +1,5 @@
 #input mapscreen_input.txt
-#shots 495,590,690,780,880
+#shots 495,590,640,720,800
 #dur 70
 delay 150
 chapter 1

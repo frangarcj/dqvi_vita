@@ -1,0 +1,10 @@
+# pad only: does the hero walk over the geometry-less courtyard of c01uf1? (heropos / scenelog in the log)
+0 log c01walk
+330 down up
+390 up up
+400 down left
+460 up left
+470 down right
+530 up right
+540 down down
+600 up down

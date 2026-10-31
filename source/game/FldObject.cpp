@@ -1202,7 +1202,7 @@ bool FldObject::Load(const std::string& fname) {
   }
   // Landscape only: the title flyover model (a finite ocean tile) ends inside a 960 px wide view and the right edge shows the black clear colour.
   // Behind the model use a sea blue instead (the model's own sea is lit a little lighter, so the horizon reads as ocean). Portrait is unchanged.
-  if (Layout::Wide() && fname.find("e02din1") != std::string::npos) m_etc.bg_color = Color(0.10f, 0.30f, 0.58f, 1.f);
+  { Color fill; if (Layout::Wide() && LandscapeFill(fname, &fill)) m_etc.bg_color = fill; }
   l_info("FldObject::Load %s: %d map objects, %d models, cameras %d, events %d", fname.c_str(), (int)m_map_objs.size(), m_model_num, GetCameraNoLength(), GetEventAnimationNum());
   init_fld();
 #ifdef DQVI_HOST_DUMP
@@ -1234,9 +1234,44 @@ bool FldObject::Load(const std::string& fname) {
       }
     }
   }
+  {   // XZ raster of every floor-facing triangle (y-up normal) of every object: '0'..'8' = submesh of object 0, '#' = other objects, '.' = nothing (void)
+    const float X0 = -80.f, X1 = 80.f, Z0 = -80.f, Z1 = 80.f, CS = 1.0f; const int W = (int)((X1 - X0) / CS), H = (int)((Z1 - Z0) / CS);
+    std::vector<char> grid((size_t)W * H, '.');
+    for (size_t i = 0; i < m_map_objs.size(); i++) {
+      FLD_MAP_OBJ* o = m_map_objs[i].get(); MeshFilter* mf = o->model ? o->model->GetComponent<MeshFilter>() : nullptr;
+      if (!mf || !mf->sharedMesh) continue;
+      Mesh* m = mf->sharedMesh;
+      for (int k = 0; k < m->subMeshCount(); k++) {
+        auto& t = m->subTriangles[k];
+        for (size_t q = 0; q + 2 < t.size(); q += 3) {
+          Vector3 v[3]; for (int e = 0; e < 3; e++) { Vector3 a = m->vertices[t[q + e]]; v[e] = Vector3(a.x * o->scl.x + o->pos.x, a.y * o->scl.y + o->pos.y, a.z * o->scl.z + o->pos.z); }
+          double ny = (double)(v[1].z - v[0].z) * (v[2].x - v[0].x) - (double)(v[1].x - v[0].x) * (v[2].z - v[0].z);
+          if (std::fabs(ny) < 1e-4) continue;
+          float minx = std::min({v[0].x, v[1].x, v[2].x}), maxx = std::max({v[0].x, v[1].x, v[2].x}), minz = std::min({v[0].z, v[1].z, v[2].z}), maxz = std::max({v[0].z, v[1].z, v[2].z});
+          for (int gz = std::max(0, (int)((minz - Z0) / CS)); gz <= std::min(H - 1, (int)((maxz - Z0) / CS)); gz++) for (int gx = std::max(0, (int)((minx - X0) / CS)); gx <= std::min(W - 1, (int)((maxx - X0) / CS)); gx++) {
+            float px = X0 + (gx + 0.5f) * CS, pz = Z0 + (gz + 0.5f) * CS;
+            auto edge = [&](const Vector3& a, const Vector3& b) { return (double)(b.x - a.x) * (pz - a.z) - (double)(b.z - a.z) * (px - a.x); };
+            double e0 = edge(v[0], v[1]), e1 = edge(v[1], v[2]), e2 = edge(v[2], v[0]);
+            if ((e0 >= 0 && e1 >= 0 && e2 >= 0) || (e0 <= 0 && e1 <= 0 && e2 <= 0)) { char& c = grid[(size_t)gz * W + gx]; if (i == 0) c = (char)('0' + k); else if (c == '.') c = '#'; }
+          }
+        }
+      }
+    }
+    fprintf(stderr, "RASTER x %.0f..%.0f z %.0f..%.0f cell %.1f (rows = z ascending, cols = x ascending)\n", X0, X1, Z0, Z1, CS);
+    for (int gz = 0; gz < H; gz++) { std::string row(grid.begin() + (size_t)gz * W, grid.begin() + (size_t)(gz + 1) * W); fprintf(stderr, "R %s\n", row.c_str()); }
+  }
 #endif
   { int nseq = 0; for (auto& o : m_map_objs) if (o->cur_seq) nseq++; l_info("FldObject::Load %s: init done (%d vertex-animated objects, %d mesh sets)", fname.c_str(), nseq, (int)m_mesh_vtx_all.size()); }
   return true;
+}
+
+// Only the story scenes whose model is a diorama that the 4:3 camera never left. The native sends its own (black) back_color after the load (NativeManager::cmd_back_color), so that path asks too.
+// e02din1: sea blue (the model's sea is lit a little lighter, so the horizon reads as ocean). e01din1 (prologue campfire): the canopy at the left edge renders (7,21,26) of 255.
+// Not made generic: a "black -> edge colour" rule would also paint the void around interiors (c01uf1 courtyard, rooms), where black is the right answer.
+bool FldObject::LandscapeFill(const std::string& fname, Color* out) {
+  static const struct { const char* map; float r, g, b; } kFill[] = { { "e02din1", 0.10f, 0.30f, 0.58f }, { "e01din1", 7.f / 255.f, 21.f / 255.f, 26.f / 255.f } };
+  for (auto& f : kFill) if (fname.find(f.map) != std::string::npos) { *out = Color(f.r, f.g, f.b, 1.f); return true; }
+  return false;
 }
 
 void FldObject::ChangeMapTable(int16_t tbl_id, int16_t obj_id) {

@@ -1,0 +1,8 @@
+# pad only: Square opens the town map (native TownCommandMapDraw::isExec: toggle 0x1000 and the stage has a map icon), Circle closes it; three towns
+0 log citymap
+360 tap square
+440 tap circle
+610 tap square
+690 tap circle
+860 tap square
+940 tap circle

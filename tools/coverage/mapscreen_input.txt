@@ -1,8 +1,5 @@
-# pad only: command menu -> Misc. -> first entry (the map screens), then back out
+# pad only: Square = world area map (native FieldCommandAreaMap::isExec tests toggle 0x1000), Circle then Cross try to close it
 0 log mapscreen
-500 tap triangle
-560 tap down
-575 tap right
-600 tap cross
-680 tap cross
-820 tap circle
+500 tap square
+620 tap circle
+700 tap cross

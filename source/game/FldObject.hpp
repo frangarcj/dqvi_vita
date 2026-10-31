@@ -111,6 +111,8 @@ public:
 
   // ---------------------------------------------------------------------------------------------------- map info / objects
   FLD_MAP_ETC GetMapEtc() const { return m_etc; }
+  // Landscape only: finite story-scene models (title ocean, prologue forest) end inside the 960 px wide view and the clear colour shows beyond them. Colour measured next to the model's edge, else false.
+  static bool LandscapeFill(const std::string& fname, Color* out);
   const FLD_MAP& GetMap() const { return m_map; }
   int GetMapObjNum() const { return (int)m_map_objs.size(); }
   FLD_MAP_OBJ* GetMapObjPtr(int obj_id);

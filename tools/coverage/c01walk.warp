@@ -1,0 +1,8 @@
+#input c01walk_input.txt
+#cfg heropos=1;scenelog=30
+#shots 340,420,500,580,660
+#dur 60
+delay 150
+chapter 1
+town c01uf1
+wait 300

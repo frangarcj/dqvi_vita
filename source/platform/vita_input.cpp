@@ -16,11 +16,13 @@
 #include "pack/dqvi_pack.h"
 #include "platform/cfg.hpp"
 #include "game/Layout.hpp"
+#include "game/TouchPad.hpp"
 #include "game/UiCameras.hpp"
 #include "utils/logger.h"
 
 using namespace miniunity;
 const char* DqvCurrentScene();                 // game/NativeManager.cpp: last map loaded by the native side (script `sync`)
+bool DqvHeroPos(float* x, float* z);           // game/NativeManager.cpp: last position the native sent for chara slot 0 (script `goto`)
 
 /*
  * Input script (headless emulator runs: Vita3K key injection does not reach the guest).  File: ux0:data/dqvi/input_script<slot>.txt (read when it exists).
@@ -32,6 +34,9 @@ const char* DqvCurrentScene();                 // game/NativeManager.cpp: last m
  *     <F> drag  <x0> <y0> <x1> <y1> [n=10]   finger swipe             <F> stick <lx> <ly> [<rx> <ry>]   analog sticks 0..255 (128 = centre)
  *     <F> sync  <text> [tap <btn> <period>]                   hold the script until NativeManager's last loaded map path contains <text>; later events are then relative to that moment
  *     <F> log   <text>                  write a marker line to the log   <F> quit                  Application.Quit() (clean end of a headless run)
+ *     <F> goto  <x> <z> [tol=1.5] [timeout=900] [cross_every=0]   closed loop: steer the hero (d-pad bits only) to world (x,z) of the native's chara slot 0 position (see `heropos=1` / `scenelog=N`
+ *                                     in the log), tapping Cross every `cross_every` frames (dialogues). The pad->world mapping is measured by a short up/down/right/left probe on the first goto of each
+ *                                     map. The script holds until the target is reached or `timeout` frames passed; later events are then relative to that moment (like `sync`).
  */
 namespace vita_input {
 
@@ -49,7 +54,7 @@ static float g_moved;
 struct Sample { bool down; float x, y; };
 
 // ------------------------------------------------------------------------------------------------ script
-enum ActType { A_BTN_ON, A_BTN_OFF, A_TOUCH, A_TOUCH_UP, A_STICK, A_LOG, A_QUIT, A_SYNC };
+enum ActType { A_BTN_ON, A_BTN_OFF, A_TOUCH, A_TOUCH_UP, A_STICK, A_LOG, A_QUIT, A_SYNC, A_GOTO };
 struct Act { int frame; ActType type; unsigned mask; float x, y; int a, b; std::string text; };
 static std::vector<Act> g_script;
 static size_t g_scriptNext;
@@ -118,6 +123,9 @@ static void LoadScript() {
         unsigned m = 0; int per = 0;                                      // optional: `sync <text> tap <btn> <period>` taps while waiting
         if (w.size() >= 6 && w[3] == "tap") { m = ParseButtons(w[4]); per = atoi(w[5].c_str()); }
         Add(fr, A_SYNC, m, 0, 0, per, 0, w[2].c_str());
+      } else if (cmd == "goto" && w.size() >= 4) {
+        float tol = w.size() > 4 ? (float)atof(w[4].c_str()) : 1.5f;
+        Add(fr, A_GOTO, (unsigned)(tol * 100.f), (float)atof(w[2].c_str()), (float)atof(w[3].c_str()), w.size() > 5 ? atoi(w[5].c_str()) : 900, w.size() > 6 ? atoi(w[6].c_str()) : 0);
       } else if (cmd == "quit") {
         Add(fr, A_QUIT);
       } else { l_warn("input script %s:%d: cannot parse '%s'", path, lineNo, cmd.c_str()); break; }
@@ -128,6 +136,60 @@ static void LoadScript() {
   l_success("input script %s: %u events, last at frame %d", path, (unsigned)g_script.size(), g_script.empty() ? 0 : g_script.back().frame);
 }
 
+// ---- closed-loop walking (`goto`)
+struct Steer { bool on = false; float tx = 0, tz = 0, tol = 1.5f; int deadline = 0, crossEvery = 0, start = 0, phase = 0, phaseStart = 0, lastProgress = 0; float p0x = 0, p0z = 0, bx = 0, bz = 0; unsigned buttons = 0; };
+static Steer g_st;
+static float g_ux = 0, g_uz = -1, g_rx = 1, g_rz = 0;          // world displacement per probe for Up and Right (calibrated)
+static std::string g_calScene;
+static unsigned g_steerButtons;
+static const int kProbe = 12;
+
+static void SteerStep(int frame) {
+  g_steerButtons = 0;
+  if (!g_st.on) return;
+  float x, z;
+  if (!::DqvHeroPos(&x, &z)) { if (frame > g_st.deadline) { g_st.on = false; l_info("GOTO f%d: no hero position (timeout)", frame); } return; }
+  std::string scene = ::DqvCurrentScene();
+  if (g_st.phase == 0) {                                          // decide whether a calibration probe is needed on this map
+    if (g_calScene == scene) g_st.phase = 10; else { g_st.phase = 1; g_st.phaseStart = frame; g_st.p0x = x; g_st.p0z = z; }
+  }
+  if (g_st.phase >= 1 && g_st.phase <= 4) {                       // probe: up, down, right, left for kProbe frames each; hero positions lag by a frame
+    static const unsigned dirs[4] = { SCE_CTRL_UP, SCE_CTRL_DOWN, SCE_CTRL_RIGHT, SCE_CTRL_LEFT };
+    static float dx[4], dz[4];
+    int i = g_st.phase - 1;
+    g_steerButtons = dirs[i];
+    if (frame - g_st.phaseStart >= kProbe) {
+      dx[i] = x - g_st.p0x; dz[i] = z - g_st.p0z;
+      g_st.phase++; g_st.phaseStart = frame; g_st.p0x = x; g_st.p0z = z;
+      if (g_st.phase == 5) {
+        g_ux = (dx[0] - dx[1]) * 0.5f; g_uz = (dz[0] - dz[1]) * 0.5f; g_rx = (dx[2] - dx[3]) * 0.5f; g_rz = (dz[2] - dz[3]) * 0.5f;
+        l_info("GOTO f%d: calibrated on %s: Up = (%.2f, %.2f) Right = (%.2f, %.2f) world units per %d frames (raw up %.2f,%.2f down %.2f,%.2f right %.2f,%.2f left %.2f,%.2f)", frame, scene.c_str(), g_ux, g_uz, g_rx, g_rz, kProbe,
+               dx[0], dz[0], dx[1], dz[1], dx[2], dz[2], dx[3], dz[3]);
+        if (std::fabs(g_ux) + std::fabs(g_uz) < 0.05f || std::fabs(g_rx) + std::fabs(g_rz) < 0.05f) { l_warn("GOTO: probe barely moved the hero (blocked? cutscene?): keeping defaults"); g_ux = 0; g_uz = -1; g_rx = 1; g_rz = 0; }
+        g_calScene = scene; g_st.phase = 10; g_st.lastProgress = frame; g_st.bx = x; g_st.bz = z;
+      }
+    }
+    if (frame > g_st.deadline) { g_st.on = false; l_info("GOTO f%d: timeout during the probe", frame); g_steerButtons = 0; }
+    return;
+  }
+  float dxw = g_st.tx - x, dzw = g_st.tz - z, dist = std::sqrt(dxw * dxw + dzw * dzw);
+  if (dist < g_st.tol) { g_st.on = false; l_info("GOTO f%d: reached (%.2f, %.2f) wanted (%.2f, %.2f) on %s", frame, x, z, g_st.tx, g_st.tz, scene.c_str()); return; }
+  if (frame > g_st.deadline) { g_st.on = false; l_info("GOTO f%d: TIMEOUT at (%.2f, %.2f) wanted (%.2f, %.2f) dist %.2f on %s", frame, x, z, g_st.tx, g_st.tz, dist, scene.c_str()); return; }
+  float ul = std::sqrt(g_ux * g_ux + g_uz * g_uz), rl = std::sqrt(g_rx * g_rx + g_rz * g_rz);
+  float best = -2.f; int bu = 0, br = 0;
+  for (int u = -1; u <= 1; u++) for (int r = -1; r <= 1; r++) {
+    if (!u && !r) continue;
+    float vx = u * g_ux / ul + r * g_rx / rl, vz = u * g_uz / ul + r * g_rz / rl, vl = std::sqrt(vx * vx + vz * vz);
+    float c = (vx * dxw + vz * dzw) / (vl * dist);
+    if (c > best) { best = c; bu = u; br = r; }
+  }
+  g_steerButtons = (bu > 0 ? SCE_CTRL_UP : bu < 0 ? SCE_CTRL_DOWN : 0) | (br > 0 ? SCE_CTRL_RIGHT : br < 0 ? SCE_CTRL_LEFT : 0);
+  if (g_st.crossEvery > 0 && frame % g_st.crossEvery < 2) g_steerButtons |= SCE_CTRL_CROSS;
+  float mv = std::sqrt((x - g_st.bx) * (x - g_st.bx) + (z - g_st.bz) * (z - g_st.bz));
+  if (mv > 0.5f) { g_st.bx = x; g_st.bz = z; g_st.lastProgress = frame; }
+  if (frame % 60 == 0) l_info("GOTO f%d: pos (%.2f, %.2f) -> (%.2f, %.2f) dist %.2f dir u%d r%d%s", frame, x, z, g_st.tx, g_st.tz, dist, bu, br, frame - g_st.lastProgress > 90 ? " STUCK" : "");
+}
+
 static void RunScript(int frame) {
   while (g_scriptNext < g_script.size() && g_script[g_scriptNext].frame + g_scriptBase <= frame) {
     const Act& a = g_script[g_scriptNext];
@@ -136,6 +198,17 @@ static void RunScript(int frame) {
       if (!g_scriptWait) { g_scriptWait = true; l_info("SCRIPT f%d: waiting for scene '%s'", frame, a.text.c_str()); }
       if (a.a > 0 && a.mask) { if (frame % a.a == 0) g_sButtons |= a.mask; else if (frame % a.a == 2) g_sButtons &= ~a.mask; }
       return;
+    }
+    if (a.type == A_GOTO) {                     // `<F> goto <x> <z> [tol] [timeout] [cross_every]`: hold the script until the hero is within tol of (x,z) or the timeout passed
+      static int s_startedFor = -1;
+      if (s_startedFor != (int)g_scriptNext) {
+        s_startedFor = (int)g_scriptNext;
+        g_st = Steer(); g_st.on = true; g_st.tx = a.x; g_st.tz = a.y; g_st.tol = (float)a.mask / 100.f; g_st.deadline = frame + a.a; g_st.crossEvery = a.b; g_st.start = frame;
+        float x = 0, z = 0; ::DqvHeroPos(&x, &z);
+        l_info("GOTO f%d: start from (%.2f, %.2f) to (%.2f, %.2f) tol %.1f timeout %d cross_every %d on %s", frame, x, z, a.x, a.y, g_st.tol, a.a, a.b, ::DqvCurrentScene());
+      }
+      if (g_st.on) return;
+      g_scriptBase = frame - a.frame; g_scriptNext++; s_startedFor = -1; continue;
     }
     g_scriptNext++;
     switch (a.type) {
@@ -150,7 +223,7 @@ static void RunScript(int frame) {
     }
   }
 }
-bool ScriptActive() { return g_scriptNext < g_script.size() || g_sButtons || g_sTouchDown; }
+bool ScriptActive() { return g_scriptNext < g_script.size() || g_sButtons || g_sTouchDown || g_st.on; }
 
 // ------------------------------------------------------------------------------------------------ pointer cursor (Select)
 static GameObject* g_cursor[2];
@@ -229,7 +302,12 @@ static int ButtonsToPad(unsigned b, int lx, int ly, int rx) {
   if (rxd > 56) held |= PAD_ROT_R; else if (rxd < -56) held |= PAD_ROT_L;
   if (b & SCE_CTRL_CROSS) held |= g_swapConfirm ? PAD_B : PAD_A;  // confirm (config confirm=circle swaps with Circle)
   if (b & SCE_CTRL_CIRCLE) held |= g_swapConfirm ? PAD_A : PAD_B; // cancel / talk
-  if (b & SCE_CTRL_TRIANGLE) held |= PAD_X;                       // command menu
+  // DQ6 "Extra Button" (pad bit 0x2000 = TouchPad.PAD_START; native FieldCommandVehicle::isExec: dive/surface with the submarine, enter via the gourd,
+  // pegasus-ex change). The on-screen button exists only in input modes 1 (gourd), 3 (submarine), 5 (pegasus-ex); L + Triangle = Extra there. Elsewhere L + Triangle is the command menu as before.
+  int mode = TouchPad::GetInputMode();
+  bool extraMode = mode == 1 || mode == 3 || mode == 5;
+  if ((b & SCE_CTRL_TRIANGLE) && (b & SCE_CTRL_LTRIGGER) && extraMode) held |= TouchPad::PAD_START;
+  else if (b & SCE_CTRL_TRIANGLE) held |= PAD_X;                  // command menu
   if (b & SCE_CTRL_SQUARE) held |= PAD_Y;                         // area map
   return held;
 }
@@ -285,7 +363,8 @@ void Poll() {
   // ---- buttons: hardware | script
   SceCtrlData pad; memset(&pad, 0, sizeof(pad)); pad.lx = pad.ly = pad.rx = pad.ry = 128;
   if (sceCtrlPeekBufferPositive(0, &pad, 1) <= 0) { pad.buttons = 0; pad.lx = pad.ly = pad.rx = pad.ry = 128; }
-  unsigned b = pad.buttons | g_sButtons;
+  SteerStep(frame);
+  unsigned b = pad.buttons | g_sButtons | g_steerButtons;
   int lx = pad.lx, ly = pad.ly, rx = pad.rx;
   if (g_sLx != 128 || g_sLy != 128) { lx = g_sLx; ly = g_sLy; }
   if (g_sRx != 128) rx = g_sRx;
