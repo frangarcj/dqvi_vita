@@ -1,0 +1,69 @@
+# pad only, from the d01uout save via Continue (the harness then forces story flags 51/54/71/73 + gold 900 and warps to m01uout): command menu Down taps, walk to the weapon shop door (path from tools/re/stg_path.py)
+# with Cross taps on the way (roaming villager), shop menu exploration (buy / sell), Triangle menu (equip), Quick Save, title -> Continue a suspended adventure.
+0 log play10
+300 syncport 74 tap cross 45
+340 tap cross
+600 tap cross
+610 sync d01uout tap cross 40
+700 log loaded; harness warps to m01uout
+802 sync m01uout
+850 log command menu: Triangle, Right, Down(2), Up(2), Down(6), Left(6), Down(2)
+900 tap triangle
+1000 tap right 2
+1060 tap down 2
+1120 tap up 2
+1180 tap down 6
+1240 tap left 6
+1300 tap down 2
+1360 tap circle
+1420 tap circle
+1480 tap circle
+1550 log walk to the weapon shop door, Cross every 30 frames (talks to anyone in front)
+1551 goto -0.2 1.1 0.5 400 30
+1552 goto 1.8 5.8 0.5 400 30
+1553 goto 2.3 6.3 0.5 400 30
+1554 goto 3.3 6.3 0.5 400 30
+1555 goto 3.5 6.1 0.5 400 30
+1556 goto 3.8 5.8 0.5 400 30
+1557 goto 7.8 -3.2 0.5 400 30
+1558 goto 8.3 -3.7 0.5 400 30
+1559 goto 8.9 -3.7 0.3 300 0
+1560 down up
+1561 sync m01uw1f1 tap cross 40
+1562 up up
+1563 log in the weapon shop: counter
+1662 goto 2.5 1.8 0.3 300 0
+1663 down up
+1664-1739/25 tap cross
+1740 up up
+1840 log shop menu exploration: Cross every 120, Down every 120 (offset 60)
+1840-3040/120 tap cross
+1900-3100/120 tap down 2
+3140 log leave
+3141 tap circle
+3201 tap circle
+3261 tap circle
+3321 tap circle
+3440 log Triangle menu in the shop: Items
+3441 tap triangle
+3540 tap cross
+3640-4140/100 tap cross
+4340 log Quick Save: Triangle, Right, Down, Cross, Cross, Cross
+4341 tap circle
+4441 tap circle
+4541 tap circle
+4641 tap triangle
+4741 tap right 2
+4841 tap down 2
+4941 tap cross
+5041 tap cross
+5141 tap cross
+5241 tap cross
+5341 tap cross
+5640 syncport 74 tap cross 120
+5680 tap down 2
+5720 tap cross
+5840 tap cross
+5850 sync m01uw1f1 tap cross 40
+6040 log suspended game loaded
+6340 quit

@@ -1,0 +1,29 @@
+# pad only: Continue (d01uout save), harness: chapter forced to 3 + warp to the town m14dout (it has an inn in m14dy1b1, basement of m14dy1f1); walk door (5,-12) -> stairs (-2.5,3.5) -> innkeeper (-0.15, 2.6).
+0 log play11
+300 syncport 74 tap cross 45
+340 tap cross
+600 tap cross
+610 sync d01uout tap cross 40
+700 log loaded; harness warps to m14dout
+802 sync m14dout
+850 log walk to the door of m14dy1f1 at (5.0, -12.1)
+851 goto 5.0 -10.0 0.5 400 30
+852 goto 5.0 -11.6 0.3 300 0
+853 down down
+854 sync m14dy1f1
+855 up down
+900 log in m14dy1f1: walk to the stairs down at (-2.5, 3.5)
+901 goto 0.0 0.0 0.5 400 0
+902 goto -2.5 2.5 0.4 400 0
+903 goto -2.5 3.6 0.3 300 0
+904 down up
+905 sync m14dy1b1
+906 up up
+950 log in the inn basement: innkeeper at (-0.15, 2.6), approach from the west moving right
+951 goto -1.2 2.6 0.3 300 0
+952 down right
+953-1100/20 tap cross
+1101 up right
+1150 log inn dialogue: Cross every 60 frames
+1151-1900/60 tap cross
+1950 quit
