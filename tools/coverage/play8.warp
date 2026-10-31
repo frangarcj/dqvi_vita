@@ -1,0 +1,7 @@
+#input play8_input.txt
+#cfg scenelog=60
+#shots 560,680,1300,1400,1500,1600,1700,1800,1900,2000
+#dur 480
+delay 950
+town m01uout
+wait 2500

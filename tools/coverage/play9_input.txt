@@ -1,0 +1,30 @@
+# pad only from the church save (Continue); the harness warps to the weapon shop m01uw1f1 (story flags 51/54/71/73 forced, gold 900) and later to the chapter-3 inn m14dy1b1 (chapter forced):
+# talk to the keeper, buy / sell / equip exploration with Cross taps and screenshots; talk to the innkeeper and stay.
+0 log play9
+300 syncport 74 tap cross 45
+340 tap cross
+600 tap cross
+610 sync e01din1 tap cross 40
+1100 sync m01uw1f1
+1200 log in the weapon shop: walk to the counter, talk
+1201 goto 2.5 1.8 0.3 300 0
+1202 down up
+1203-1300/20 tap cross
+1301 up up
+1400 log shop menu exploration (Cross every 80 frames, Down at 40)
+1401-2000/160 tap cross
+1441-2041/160 tap down 2
+2050 log leave the shop menu and the shop
+2051 tap circle
+2110 tap circle
+2170 tap circle
+2300 log inn warp next
+2301 sync m14dy1b1
+2400 log in the inn: talk to the innkeeper at (-0.15, 2.6)
+2401 goto -0.15 1.3 0.3 400 0
+2402 down up
+2403-2550/20 tap cross
+2551 up up
+2600 log inn dialogue: Cross every 60 frames
+2601-3300/60 tap cross
+3400 quit

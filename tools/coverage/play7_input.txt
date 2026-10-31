@@ -1,0 +1,35 @@
+# pad only (from the church save via Continue): command menu Down-tap test with PadFocus debug log, then Quick Save write and "Continue a suspended adventure" load-back.
+# Title menu order: Load Autosave (focus 0), Continue your adventure (4, initial focus), Continue a suspended adventure (greyed until a Quick Save exists: Down then wraps to Load Autosave), ...
+0 log play7
+300 syncport 74 tap cross 45
+330 log title menu: Continue your adventure
+340 tap cross
+600 tap cross
+610 sync m01uk1f1 tap cross 40
+700 log loaded slot 1: church; walk out
+800 goto 0.0 -2.2 0.4 400 0
+801 down down
+802 sync m01uout
+850 log village: Triangle, Right, Down(2 frames), Up(2), Down(6), Left(6)
+900 tap triangle
+1000 tap right 2
+1060 tap down 2
+1120 tap up 2
+1180 tap down 6
+1240 tap left 6
+1300 tap down 2
+1360 log now Cross on whatever is focused (Misc expected) and on Quick Save
+1361 tap cross
+1460 tap cross
+1560 tap cross
+1660 tap cross
+1760 tap cross
+1800 log quick save done?
+1801 syncport 74 tap cross 120
+1830 log title again: Down (Continue -> suspended) + Cross
+1840 tap down 2
+1880 tap cross
+2000 tap cross
+2010 sync m01uout tap cross 40
+2100 log suspended game loaded
+2300 quit

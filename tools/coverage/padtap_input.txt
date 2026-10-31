@@ -1,0 +1,25 @@
+# pad only: lost-tap investigation. Title menu: Down / Up as 2-frame and 6-frame taps, then Continue -> slot 1 -> church -> village -> Triangle menu with 2- and 6-frame taps.
+0 log padtap
+300 syncport 74 tap cross 45
+330 log title menu: tap down 2 / up 6 / down 6 / up 6, shots after each
+350 tap down 2
+410 tap up 6
+470 tap down 6
+530 tap up 6
+590 tap cross
+850 tap cross
+860 sync m01uk1f1 tap cross 40
+900 goto 0.0 -2.2 0.4 400 0
+901 down down
+902 sync m01uout
+950 log village: Triangle menu
+960 tap triangle
+1060 tap right 2
+1120 tap down 2
+1180 tap up 2
+1240 tap down 6
+1300 tap left 6
+1360 tap up 2
+1420 tap down 2
+1480 tap triangle
+1500 quit

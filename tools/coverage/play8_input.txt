@@ -1,0 +1,33 @@
+# pad only, from the campfire save (Continue) + warp to m01uout:  command menu with Down taps (PadFocus screen-space fix), Quick Save write, "Continue a suspended adventure" load-back;
+# (2) harness warp to the weapon shop m01uw1f1 with story flags 51/54/71/73 forced and gold 900: talk to the keeper, buy / sell / equip exploration with Cross taps;
+# (3) harness warp to the chapter-3 inn m14dy1b1 (chapter forced): talk to the innkeeper and stay.
+0 log play8
+300 syncport 74 tap cross 45
+330 log title menu: Continue your adventure
+340 tap cross
+600 tap cross
+610 sync e01din1 tap cross 40
+700 log loaded slot 1 (campfire save); the harness warps to m01uout
+802 sync m01uout
+850 log village: Triangle, Right, Down(2), Up(2), Down(6)
+900 tap triangle
+1000 tap right 2
+1060 tap down 2
+1120 tap up 2
+1180 tap down 6
+1240 log Cross = Misc page, then Quick Save
+1241 tap cross
+1340 tap cross
+1440 tap cross
+1540 tap cross
+1640 tap cross
+1700 log quick save done?
+1701 syncport 74 tap cross 120
+1730 log title again: Down (Continue -> suspended) + Cross
+1740 tap down 2
+1780 tap cross
+1900 tap cross
+1910 sync m01uout tap cross 40
+2000 log suspended game loaded; the harness warps to the weapon shop
+2001 log done
+2100 quit
