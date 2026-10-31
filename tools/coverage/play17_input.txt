@@ -1,0 +1,10 @@
+# pad only: after the Quick Save written by play14 (data4/data5): title menu Down, Down = "Continue a suspended adventure", Cross -> does the suspended game resume (world map at the village symbol)?
+0 log play17
+300 syncport 74 tap cross 45
+335 tap down 2
+365 tap down 2
+400 tap cross
+700 tap cross
+1000 tap cross
+1500 log resumed?
+1800 quit
