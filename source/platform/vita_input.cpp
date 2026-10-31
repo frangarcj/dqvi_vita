@@ -383,6 +383,15 @@ void Poll() {
   // ---- buttons: hardware | script
   SceCtrlData pad; memset(&pad, 0, sizeof(pad)); pad.lx = pad.ly = pad.rx = pad.ry = 128;
   if (sceCtrlPeekBufferPositive(0, &pad, 1) <= 0) { pad.buttons = 0; pad.lx = pad.ly = pad.rx = pad.ry = 128; }
+  {   // Latch presses that began and ended between two polls (a short tap during a slow frame: map load, 100+ ms hitch): OR the buttons of every sample newer than the previous poll.
+    // The pulse lasts one frame, so the toggle (rising edge) the native expects is produced like for a normal tap.
+    static uint64_t s_lastTs = 0; SceCtrlData buf[16];
+    int n = sceCtrlPeekBufferPositive(0, buf, 16);
+    unsigned acc = 0; uint64_t newest = s_lastTs;
+    for (int i = 0; i < n; i++) if (buf[i].timeStamp > s_lastTs) { acc |= buf[i].buttons; if (buf[i].timeStamp > newest) newest = buf[i].timeStamp; }
+    s_lastTs = newest;
+    pad.buttons |= acc;
+  }
   SteerStep(frame);
   unsigned b = pad.buttons | g_sButtons | g_steerButtons;
   int lx = pad.lx, ly = pad.ly, rx = pad.rx;
