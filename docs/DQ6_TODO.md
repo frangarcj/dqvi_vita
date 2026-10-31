@@ -58,3 +58,9 @@ Decoded with `tools/re/script_dump.py` (container, command tree, flags, opcode t
 
 ## Removed (DQ6 lacks them)
 `CgController`, `SlimeTouchBehaviour`, `SlimeTouchPort` (`SlimeTouch.{cpp,hpp}`), `Volcano` (`FieldSymbol` falls back to the plain quad). `FxTest slime` effect dropped.
+
+## Full coverage pass (2026-10-31, all 54 `tools/coverage` scenarios)
+- 44 gave screenshots with DABT / STUB / UNPORTED / ERR at 0 in the TURBO pass. `party` faults by design (`party` warp in the title state, FAR=0, no loaded game; not reachable in play).
+- 9 gave no screenshots and were re-run: 4 stopped right after the surface was created, 5 exited early. The cause was not captured. All gave screenshots and no fault when re-run (`party_real`, `play6`, `play7`, `play10` under TURBO; `play3`, `play4`, `play5`, `randbattle`, `town_door` at normal speed), so a TURBO-only problem is not ruled out for the 5 re-run at normal speed.
+- Stale scripts: `play6`, `play7`, `play10` wait for a scene of a save that no longer exists and `party_real` stays at the first screen, so they prove only that nothing faults.
+
