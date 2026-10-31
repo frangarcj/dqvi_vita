@@ -51,7 +51,7 @@ lib/        libdq6core.so, libsdlib_android.so   (taken unchanged from the APK)
 assets/     filelist.bin, ct.inf
 main.obb    your OBB, unchanged
 pack/       index.bin + 4 .pak files             (converted Unity assets, ~200 MB)
-cg/         3 precompiled shader blobs
+cg/         5 precompiled shader blobs
 config.txt  user settings
 ```
 
