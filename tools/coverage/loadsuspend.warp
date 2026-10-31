@@ -1,0 +1,4 @@
+#input loadsuspend_input.txt
+#shots 450,600,700,800,1000,1200,1400
+#dur 100
+delay 100000

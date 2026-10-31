@@ -1,0 +1,4 @@
+# pad only: L+Triangle with the Extra Button's input mode forced (cfg inputmode=3): pad word must carry 0x2000 (and not 0x800)
+0 log extra
+500 tap l,triangle 4
+560 tap triangle 4

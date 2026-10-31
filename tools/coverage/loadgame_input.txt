@@ -1,0 +1,9 @@
+# pad only: title -> Continue (saves1 holds the quick save written by play4) -> the load flow, Cross every 200 frames
+0 log loadgame
+300 tap cross
+500 tap cross
+700 tap cross
+900 tap cross
+1100 tap cross
+1300 tap cross
+1500 tap cross

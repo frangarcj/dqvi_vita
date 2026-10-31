@@ -7,6 +7,7 @@
 
 #include "game/MainLoop.hpp"
 #include "game/NativeManager.hpp"
+#include "game/TouchPad.hpp"
 #include "game/WarpTest.hpp"
 #include "loader/loader.h"
 #include "miniunity.hpp"
@@ -34,9 +35,13 @@ bool PatchNoEncounter() {
 
 class DevDriver : public Component {
 public:
-  bool patched = false, applied = false; int sinceScene = 0; std::string lastScene; int tick = 0;
+  bool patched = false, applied = false; int sinceScene = 0; std::string lastScene; int tick = 0, sepiaWait = 0;
   void Update() override {
     if (!MainLoop::s_ready) return;
+    if (Cfg::Has("inputmode") && (tick++ % 30) == 0) TouchPad::SetInputMode(Cfg::GetInt("inputmode", 0));     // force the DQ6 pad input mode (1 gourd, 3 submarine, 5 pegasus-ex show the Extra Button): test of the L+Triangle mapping
+    if (Cfg::GetInt("fldsepia", 0) && NativeManager::s_sceneName != "(title)" && NativeManager::s_sceneName.find("e02din1") == std::string::npos && ++sepiaWait == 90) {   // test of the fld_*_sepia shaders: what the native's fld_color command does in flashback scenes
+      NativeManager::m_fld.calculateExecSepia(); l_info("cheat: fldsepia applied to %s", NativeManager::s_sceneName.c_str());
+    }
     if (Cfg::GetInt("noencount", 0) && !patched) { patched = true; PatchNoEncounter(); }
     if (Cfg::GetInt("nodamage", 0) && (tick++ % 30) == 0) {
       auto f = reinterpret_cast<void (*)(bool)>(loader_symbol("dq6core", "_ZN6status18PartyStatusUtility17setNoDamageEnableEb"));
@@ -64,7 +69,7 @@ public:
 
 namespace DevCheats {
 void Create() {
-  bool any = Cfg::GetInt("nodamage", 0) || Cfg::GetInt("noencount", 0) || Cfg::Has("gold") || Cfg::Has("party_hp") || Cfg::Has("party_mp");
+  bool any = Cfg::Has("fldsepia") || Cfg::Has("inputmode") || Cfg::GetInt("nodamage", 0) || Cfg::GetInt("noencount", 0) || Cfg::Has("gold") || Cfg::Has("party_hp") || Cfg::Has("party_mp");
   if (any) {
     GameObject* g = new GameObject("DevCheats");
     g->AddComponent<DevDriver>();

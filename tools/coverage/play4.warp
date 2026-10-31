@@ -1,0 +1,13 @@
+#input play4_input.txt
+#shots 3540,3640,3740,3840,3920,4000,4060,4140,4200,4300,4400,4500,4600,4700,5200,5500,5800,6000,6150,6250,6350,6450,6600,6800
+#dur 330
+delay 3300
+chapter 1
+gold 5000
+item 1 5
+fieldtype 0
+wait 100
+fieldpos 64 64
+wait 1560
+battle btl_pl_d 1x1
+wait 800

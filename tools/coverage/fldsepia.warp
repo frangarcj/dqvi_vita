@@ -1,0 +1,7 @@
+#cfg fldsepia=1
+#shots 330,480,600
+#dur 60
+delay 150
+chapter 1
+town m01uout
+wait 400

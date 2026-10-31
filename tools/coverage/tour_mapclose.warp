@@ -1,5 +1,5 @@
 #input mapclose_input.txt
-#shots 550,650,750,850,950,1050,1150
+#shots 550,680,940,1080
 #dur 100
 delay 150
 chapter 1

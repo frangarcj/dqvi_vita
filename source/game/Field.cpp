@@ -110,8 +110,9 @@ void Field::Init(int type) {
   for (auto& s : m_symbols) s = nullptr;
   m_symbolsMaterial = new Material(Shader::Find("Custom/FieldSymbol"));
   m_symbolsMaterial->mainTexture = m_symbolTexture;
-  l_info("Field::Init(0x%x): aspect %.3f, ortho size %.1f, field%d %s, symbol %s, %d cols, second mesh %d", type, m_camera->aspect(), m_orthoOriginalSize, m_type,
-         m_texture ? "ok" : "MISSING", m_symbolTexture ? "ok" : "MISSING", cols, m_meshField[1] ? 1 : 0);
+  // strings and ints before the doubles: Vita3K's sceClibVsnprintf crashed on this line after a real New Game (a %s following doubles)
+  l_info("Field::Init(0x%x): field%d %s, symbol %s, %d cols, second mesh %d, aspect %.3f, ortho size %.1f", type, m_type, m_texture ? "ok" : "MISSING", m_symbolTexture ? "ok" : "MISSING", cols, m_meshField[1] ? 1 : 0,
+         m_camera->aspect(), m_orthoOriginalSize);
 }
 
 void Field::SetSymbol(int ctrl, int picid, float x, float y, float alpha) {

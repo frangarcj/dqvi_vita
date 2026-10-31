@@ -1,0 +1,4 @@
+#input loadgame_input.txt
+#shots 450,650,850,1050,1250,1450,1650,1900
+#dur 110
+delay 100000

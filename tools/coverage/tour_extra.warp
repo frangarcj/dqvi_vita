@@ -1,0 +1,10 @@
+#input extra_input.txt
+#cfg inputmode=3;heropos=1
+#shots 540,620
+#dur 60
+delay 150
+chapter 1
+fieldtype 0
+wait 60
+fieldpos 64 64
+wait 300

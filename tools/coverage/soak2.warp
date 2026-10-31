@@ -1,0 +1,19 @@
+#input soak2_input.txt
+#shots 300,700,1100,1500,1900,2300,2700,3100,3500,3900,4300
+#dur 230
+delay 150
+chapter 1
+gold 99999
+town m01uout
+wait 480
+battle btl_pl_d 1x2
+wait 1320
+fieldtype 0
+wait 480
+town m01dout
+wait 480
+battle btl_mt_d 2x1 3x1
+wait 1320
+fieldtype 0
+wait 480
+wait 600

@@ -1,0 +1,8 @@
+# pad only: title -> "Continue a suspended adventure." (the Quick Save of play4) -> load
+0 log loadsuspend
+300 tap cross
+660 tap down
+720 tap cross
+900 tap cross
+1100 tap cross
+1300 tap cross

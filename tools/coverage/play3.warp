@@ -1,0 +1,12 @@
+#input play3_input.txt
+#cfg scenelog=0
+#shots 3480,3540,3600,3680,3740,3800,3880,3940,4020,4100,4160,4240,4300,4380,4460,4540,4620,4700,4800
+#dur 260
+delay 3300
+chapter 1
+gold 5000
+item 1 5
+fieldtype 0
+wait 100
+fieldpos 64 64
+wait 1500

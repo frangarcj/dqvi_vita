@@ -1,0 +1,7 @@
+#input curling_pad_input.txt
+#shots 380,500,620,740,860,980,1100,1250,1400,1550
+#dur 80
+delay 150
+chapter 1
+curling
+wait 1400

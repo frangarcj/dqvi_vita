@@ -139,7 +139,7 @@ static void LoadScript() {
 // ---- closed-loop walking (`goto`)
 struct Steer { bool on = false; float tx = 0, tz = 0, tol = 1.5f; int deadline = 0, crossEvery = 0, start = 0, phase = 0, phaseStart = 0, lastProgress = 0; float p0x = 0, p0z = 0, bx = 0, bz = 0; unsigned buttons = 0; };
 static Steer g_st;
-static float g_ux = 0, g_uz = -1, g_rx = 1, g_rz = 0;          // world displacement per probe for Up and Right (calibrated)
+static float g_ux = 0, g_uz = 1, g_rx = 1, g_rz = 0;          // world displacement per probe for Up and Right (calibrated)
 static std::string g_calScene;
 static unsigned g_steerButtons;
 static const int kProbe = 12;
@@ -166,7 +166,7 @@ static void SteerStep(int frame) {
         g_ux = (dx[0] - dx[1]) * 0.5f; g_uz = (dz[0] - dz[1]) * 0.5f; g_rx = (dx[2] - dx[3]) * 0.5f; g_rz = (dz[2] - dz[3]) * 0.5f;
         l_info("GOTO f%d: calibrated on %s: Up = (%.2f, %.2f) Right = (%.2f, %.2f) world units per %d frames (raw up %.2f,%.2f down %.2f,%.2f right %.2f,%.2f left %.2f,%.2f)", frame, scene.c_str(), g_ux, g_uz, g_rx, g_rz, kProbe,
                dx[0], dz[0], dx[1], dz[1], dx[2], dz[2], dx[3], dz[3]);
-        if (std::fabs(g_ux) + std::fabs(g_uz) < 0.05f || std::fabs(g_rx) + std::fabs(g_rz) < 0.05f) { l_warn("GOTO: probe barely moved the hero (blocked? cutscene?): keeping defaults"); g_ux = 0; g_uz = -1; g_rx = 1; g_rz = 0; }
+        if (std::fabs(g_ux) + std::fabs(g_uz) < 0.05f || std::fabs(g_rx) + std::fabs(g_rz) < 0.05f) { l_warn("GOTO: probe barely moved the hero (blocked? cutscene?): keeping the DQ6 defaults (Up = +z, Right = +x) and probing again at the next goto"); g_ux = 0; g_uz = 1; g_rx = 1; g_rz = 0; g_st.phase = 10; g_st.lastProgress = frame; g_st.bx = x; g_st.bz = z; g_calScene.clear(); return; }
         g_calScene = scene; g_st.phase = 10; g_st.lastProgress = frame; g_st.bx = x; g_st.bz = z;
       }
     }

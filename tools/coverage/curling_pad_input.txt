@@ -1,0 +1,13 @@
+# pad only: slime curling. Cross walks the select screen (id 104) / start; d-pad aims; R = fast stylus, L = slow, Cross = stylus down
+0 log curling
+380 tap cross
+500 tap down
+520 tap cross
+640 tap cross
+760 tap cross
+880 tap cross
+1000 down right
+1060 up right
+1080 tap cross
+1200 tap cross
+1320 tap cross
