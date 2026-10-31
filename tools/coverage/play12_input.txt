@@ -1,0 +1,29 @@
+# pad only from the d01uout save (Continue); the harness forces story flags 51/54/71/73 + gold 900, warps into the weapon shop m01uw1f1 and places the hero at (2.5, 0.5) with `setpos`
+# (a `town` warp into an interior leaves the hero outside it). Talk to the keeper at (2.56, 3.35), then buy / sell exploration with Cross, Down and Circle.
+0 log play12
+300 syncport 74 tap cross 45
+340 tap cross
+600 tap cross
+610 sync d01uout tap cross 40
+700 log loaded; harness warps into the weapon shop
+701 sync m01uw1f1
+750 log shop: walk to the counter and talk
+751 goto 2.5 1.8 0.3 400 0
+752 down up
+753-850/25 tap cross
+851 up up
+900 log shop menu: Cross every 120 frames, Down every 120 (offset 60)
+901-2100/120 tap cross
+961-2161/120 tap down 2
+2200 log leave the menu with Circle x4, then talk again for Sell
+2201 tap circle
+2260 tap circle
+2320 tap circle
+2380 tap circle
+2450 down up
+2451-2560/25 tap cross
+2561 up up
+2600 log second visit: Down, Cross (Sell?) then items
+2601-3800/120 tap down 2
+2661-3861/120 tap cross
+3900 quit

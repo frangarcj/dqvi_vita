@@ -78,7 +78,14 @@ static bool Usable(MenuParts* b) {
   // DQ6 Make_BattleUpStatus "short cut" border (id -1, pad bit 1): a touch-only hit area over the whole status row, not a focus target
   return true;
 }
-static Vector3 Pos(MenuParts* b) { Vector3 p = b->transform()->position(); return Vector3(p.x, p.z, 0.f); }     // UI plane = XZ, screen y = world z
+static bool ScreenCentre(MenuParts* b, float& x, float& y);
+// Button position used to move the focus: the centre of its collider on the SCREEN (bottom-left origin, y up) as drawn by its own camera. The old world-XZ position assumed
+// screen y = world z, which is mirrored for the cameras of the landscape boot / dialogue layers and the command menu (Down moved focus up, or nowhere).
+static Vector3 Pos(MenuParts* b) {
+  float x, y;
+  if (ScreenCentre(b, x, y)) return Vector3(x, y, 0.f);
+  Vector3 p = b->transform()->position(); return Vector3(p.x, p.z, 0.f);
+}
 
 static bool HasButtons(MenuPortItem* it) { for (MenuParts* b : it->m_buttonList) if (Usable(b)) return true; return false; }
 

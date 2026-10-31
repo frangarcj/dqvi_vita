@@ -47,6 +47,12 @@ public:
     long a = 0, b = 0;
     if (cmd == "wait") { is >> wait; return true; }
     if (cmd == "chapter") { is >> a; std::string s = "C-" + std::to_string(a); NativeCall::DebugSetMapName(s.c_str()); }
+    else if (cmd == "setpos") {      // `setpos <x> <y> <z>`: script::cmdSetPlayerPosition with script coordinates (scene z = -z): puts the hero inside an interior the warp left him outside of
+      double x = 0, y = 0, z = 0; is >> x >> y >> z;
+      auto f = Sym<unsigned (*)(void*)>("_ZN6script20cmdSetPlayerPositionEPv");
+      int args[3] = { (int)(x * 4096.0), (int)(y * 4096.0), (int)(z * 4096.0) };
+      if (f) f(args); else l_warn("setpos: script::cmdSetPlayerPosition not found");
+    }
     else if (cmd == "map") { std::string n; is >> n; NativeCall::DebugSetMapName(n.c_str()); }
     else if (cmd == "flag") { a = 0; b = 1; is >> a >> b; DSV(100, (unsigned)a, (unsigned)b); }
     else if (cmd == "gold") { is >> a; DSV(3, 0, (unsigned)a); }
