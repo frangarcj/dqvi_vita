@@ -69,8 +69,8 @@ public:
       void* fm = gs ? gs() : nullptr;
       if (!fm) { l_error("WarpTest: no FieldPlayerManager"); }
       else if (cmd == "fieldgetpos") {
-        auto gp = Sym<void (*)(int*, void*)>("_ZN3fld18FieldPlayerManager11getPositionEv");
-        int v[3] = {0, 0, 0}; if (gp) gp(v, fm);
+        auto gp = Sym<const int* (*)(void*)>("_ZN3fld18FieldPlayerManager11getPositionEv");      // DQ6: returns a pointer to the Fix32Vector3 (this+0x474), not a struct by value as in DQ5
+        const int* pv = gp ? gp(fm) : nullptr; int v[3] = {0, 0, 0}; if (pv) { v[0] = pv[0]; v[1] = pv[1]; v[2] = pv[2]; }
         l_info("WarpTest: field position raw (%d, %d, %d) = tiles (%.2f, %.2f, %.2f)", v[0], v[1], v[2], v[0] / 65536.0, v[1] / 65536.0, v[2] / 65536.0);
       } else {
         double tx = 0, ty = 0; is >> tx >> ty;

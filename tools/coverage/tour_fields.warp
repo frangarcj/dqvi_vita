@@ -1,14 +1,33 @@
-#shots 438,738,1038,1338,1638
-#dur 111
+#shots 598,998,1398,1798,2198
+#dur 190
 delay 150
 chapter 1
+fieldgetpos
 fieldtype 0
-wait 300
+wait 200
+fieldgetpos
+fieldpos 128 128
+wait 200
+fieldgetpos
 fieldtype 1
-wait 300
+wait 200
+fieldgetpos
+fieldpos 128 128
+wait 200
+fieldgetpos
 fieldtype 2
-wait 300
+wait 200
+fieldgetpos
+fieldpos 128 128
+wait 200
+fieldgetpos
 fieldtype 3
-wait 300
+wait 200
+fieldgetpos
+fieldpos 128 128
+wait 200
+fieldgetpos
 field
-wait 300
+wait 200
+fieldpos 100 100
+wait 200

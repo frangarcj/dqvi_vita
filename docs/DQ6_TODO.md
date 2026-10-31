@@ -2,10 +2,8 @@
 
 Everything below logs a message at run time (`l_warn`), so `build/dqvin.log` shows which one fired.
 
-## Disabled because the DQ5 value is not re-derived (grep `TODO(devtools)`)
-- `WarpTest` (`warp<slot>.on`, cfg `warp=`): DQ5 `DebugSetValue` kinds, `C-<n>`/`B-<map>` debug map names, `Global::start*` names (DQ6 has no `startSlimeRace`, `startSlimeTouch`, `startSurechigai`, `startOpeningStaff`). `kWarpVerified = false`.
-- `BattleTest` (`battletest<slot>.on`): same reason. `kBattleVerified = false`.
-- `DevCheats` `gold`, `party_hp`, `party_mp` (DebugSetValue 3 / 0x11 / 0x12). `noencount` (patches `btl::Encount::brew`, callers `execField`/`execDungeon` checked in Ghidra: nonzero = battle) and `nodamage` (`setNoDamageEnable(bool)` just stores the flag) were re-checked and stay.
+## Dev harness (re-derived and verified, branch `harness`)
+- `WarpTest`, `BattleTest` and `DevCheats` (`gold`, `party_hp`, `party_mp`, `noencount`, `nodamage`) are enabled again. The decoded `DebugSetValue` / `DebugSetMapName` / `Global::start*` tables are in DEVELOPERS.md "Battle"; the coverage scenarios and results in README "Warp harness and Coverage". Still open: `party` faults in the title state (no game loaded, same as DQ5); contest / best-dressed / Dama / arena minigames and vehicles are event-script driven and not reachable by warp.
 
 ## Re-derived
 - `field_patch` (world-map widening): four sites, see `source/native/field_patch.cpp`. In DQ6 the tile list no longer comes from the host: `FieldSet(Vector2[] dst, int opt)` -> `fld::FieldData::setMeshInfo` fills the UVs from the native world map.
