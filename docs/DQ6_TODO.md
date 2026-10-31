@@ -61,6 +61,6 @@ Decoded with `tools/re/script_dump.py` (container, command tree, flags, opcode t
 
 ## Full coverage pass (2026-10-31, all 54 `tools/coverage` scenarios)
 - 44 gave screenshots with DABT / STUB / UNPORTED / ERR at 0 in the TURBO pass. `party` faults by design (`party` warp in the title state, FAR=0, no loaded game; not reachable in play).
-- 9 gave no screenshots and were re-run: 4 stopped right after the surface was created, 5 exited early. The cause was not captured. All gave screenshots and no fault when re-run (`party_real`, `play6`, `play7`, `play10` under TURBO; `play3`, `play4`, `play5`, `randbattle`, `town_door` at normal speed), so a TURBO-only problem is not ruled out for the 5 re-run at normal speed.
+- 9 gave no screenshots; both causes were reproduced and neither is a game fault. The 4 that stopped right after the surface was created: Vita3K's `vk::DeviceLostError` at start (Mac short of memory), and they run on retry. The 5 blind-timed ones (`play3`, `play4`, `play5`, `randbattle`, `town_door`): under TURBO the run time is cut to DUR/3 + 10 s while their New Game section takes 50-200 ms per frame, so the watchdog stops them around frame 1500-1800, before their first shot at frame 3500; at normal speed all 5 give screenshots with no fault. TURBO only gains on sections that were already fast; for those scenarios use normal speed.
 - Stale scripts: `play6`, `play7`, `play10` wait for a scene of a save that no longer exists and `party_real` stays at the first screen, so they prove only that nothing faults.
 
