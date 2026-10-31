@@ -4,7 +4,7 @@
 335 tap down 2
 340 tap cross
 600 tap cross
-610 sync d01uout tap cross 40
+610 sync d01uout|m01uk1f1|e01din1|m01uout tap cross 40
 700 log loaded; harness warps into the house
 701 sync m01um5f1
 800 log pot: push Left, Cross every 20 frames

@@ -207,7 +207,9 @@ static void RunScript(int frame) {
   while (g_scriptNext < g_script.size() && g_script[g_scriptNext].frame + g_scriptBase <= frame) {
     const Act& a = g_script[g_scriptNext];
     if (a.type == A_SYNC) {                    // `<F> sync <map substring>`: hold the script until the native side loaded a map whose path contains the text
-      if (strstr(::DqvCurrentScene(), a.text.c_str())) { g_scriptBase = frame - a.frame; g_scriptWait = false; l_info("SCRIPT f%d: sync '%s' reached", frame, a.text.c_str()); g_scriptNext++; continue; }
+      bool hit = false;                                   // `sync a|b|c`: any of the substrings
+      { size_t st = 0; const std::string& t = a.text; while (st <= t.size() && !hit) { size_t e = t.find('|', st); if (e == std::string::npos) e = t.size(); if (e > st && strstr(::DqvCurrentScene(), t.substr(st, e - st).c_str())) hit = true; st = e + 1; } }
+      if (hit) { g_scriptBase = frame - a.frame; g_scriptWait = false; l_info("SCRIPT f%d: sync '%s' reached", frame, a.text.c_str()); g_scriptNext++; continue; }
       if (!g_scriptWait) { g_scriptWait = true; l_info("SCRIPT f%d: waiting for scene '%s'", frame, a.text.c_str()); }
       if (a.a > 0 && a.mask) { if (frame % a.a == 0) g_sButtons |= a.mask; else if (frame % a.a == 2) g_sButtons &= ~a.mask; }
       return;

@@ -5,7 +5,7 @@
 335 tap down 2
 340 tap cross
 600 tap cross
-610 sync d01uout tap cross 40
+610 sync d01uout|m01uk1f1|e01din1|m01uout tap cross 40
 700 log loaded; harness warps into the weapon shop
 701 sync m01uw1f1
 750 log shop: walk to the counter and talk
