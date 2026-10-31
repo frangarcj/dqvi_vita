@@ -1,6 +1,6 @@
-# pad only, closed loop on screen ids / maps: title -> Continue -> slot 1 (the church save written by town_npc) -> leave the church -> Triangle menu -> Misc -> Quick Save
-# -> (the game suspends to the title) -> "Continue a suspended adventure" (Down + Cross, timed by syncport 74 = the title menu) -> back in the village;
-# then walk across the village to the south exit and fight on the world map (noencount is off).
+# pad only, closed loop on screen ids / maps: title -> Continue -> slot 1 (the church save written by town_npc) -> leave the church -> across the village to the south exit ->
+# world map: walk a square with Cross taps (random battles, noencount off) -> Triangle menu -> Misc -> Quick Save -> (suspend to the title) -> "Continue a suspended adventure"
+# (Down + Cross timed by syncport 74 = the title menu).
 0 log play6
 300 syncport 74 tap cross 45
 330 log title menu: Continue your adventure
@@ -11,79 +11,77 @@
 800 goto 0.0 -2.2 0.4 400 0
 801 down down
 802 sync m01uout
-850 log in the village: Triangle -> Misc -> Quick Save
-900 tap triangle
-1000 tap right
-1060 tap down
-1120 tap cross
-1220 tap cross
-1320 tap cross
-1420 tap cross
-1520 tap cross
-1600 log quick save done?
-1601 syncport 74 tap cross 120
-1630 log back on the title menu: Down + Cross = Continue a suspended adventure
-1640 tap down
-1680 tap cross
-1800 tap cross
-1810 sync m01uout tap cross 40
-1900 log suspended game loaded: walk to the south exit
-1901 goto 1.0 -8.0 0.5 400 0
-1902 goto 1.0 -14.0 0.5 400 0
-1903 goto 1.0 -20.0 0.5 400 0
-1904 goto -5.0 -23.0 0.6 500 0
-1905 down down
-1906 log leaving the village (hold Down at the south exit), then the world map: walk a square, Cross every 14 frames (also drives battles)
-1907 down down
-2040 up down
-2041-4300/14 tap cross
-2050 down up
-2130 up up
-2140 down left
-2220 up left
-2230 down down
-2310 up down
-2320 down right
-2400 up right
-2410 down up
-2490 up up
-2500 down left
-2580 up left
-2590 down down
-2670 up down
-2680 down right
-2760 up right
-2770 down up
-2850 up up
-2860 down left
-2940 up left
-2950 down down
-3030 up down
-3040 down right
-3120 up right
-3130 down up
-3210 up up
-3220 down left
-3300 up left
-3310 down down
-3390 up down
-3400 down right
-3480 up right
-3490 down up
-3570 up up
-3580 down left
-3660 up left
-3670 down down
-3750 up down
-3760 down right
-3840 up right
-3850 down up
-3930 up up
-3940 down left
-4020 up left
-4030 down down
-4110 up down
-4120 down right
-4200 up right
-4300 log done
-4310 quit
+850 log in the village: walk to the south exit
+851 goto 1.0 -8.0 0.5 400 0
+852 goto 1.0 -14.0 0.5 400 0
+853 goto 1.0 -20.0 0.5 400 0
+854 goto -5.0 -23.0 0.6 500 0
+855 down down
+856 log leaving the village (hold Down at the south exit), then the world map: walk a square, Cross every 14 frames (also drives battles)
+1000 up down
+1001-3300/14 tap cross
+1010 down up
+1090 up up
+1100 down left
+1180 up left
+1190 down down
+1270 up down
+1280 down right
+1360 up right
+1370 down up
+1450 up up
+1460 down left
+1540 up left
+1550 down down
+1630 up down
+1640 down right
+1720 up right
+1730 down up
+1810 up up
+1820 down left
+1900 up left
+1910 down down
+1990 up down
+2000 down right
+2080 up right
+2090 down up
+2170 up up
+2180 down left
+2260 up left
+2270 down down
+2350 up down
+2360 down right
+2440 up right
+2450 down up
+2530 up up
+2540 down left
+2620 up left
+2630 down down
+2710 up down
+2720 down right
+2800 up right
+2810 down up
+2890 up up
+2900 down left
+2980 up left
+2990 down down
+3070 up down
+3080 down right
+3160 up right
+3200 log world map walk done: Triangle -> Misc -> Quick Save
+3300 tap triangle
+3400 tap right
+3460 tap down 6
+3520 tap cross
+3620 tap cross
+3720 tap cross
+3820 tap cross
+3920 tap cross
+4000 log quick save done?
+4001 syncport 74 tap cross 120
+4030 log back on the title menu: Down + Cross = Continue a suspended adventure
+4040 tap down 6
+4080 tap cross
+4200 tap cross
+4300 log suspended game loaded
+4800 quit

@@ -1,0 +1,9 @@
+#input randbattle2_input.txt
+#cfg scenelog=60
+#shots 1300,1500,1700,1900,2100,2300,2500,2700,2900,3100,3300,3500,3700,3900,4100
+#dur 420
+delay 1000
+symbol 15
+wait 20
+field
+wait 3200

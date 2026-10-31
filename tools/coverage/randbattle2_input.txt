@@ -1,0 +1,84 @@
+# pad only: title -> Continue -> slot 1 (the church save) via syncport 74; the harness then enters the world map at the village symbol (`symbol 15` + `field`: what leaving m01uout by its south exit does)
+# and the pad walks a square with Cross taps (also drives battles) with encounters ON (noencount is not set).
+0 log world map random battle
+300 syncport 74 tap cross 45
+330 log title menu: Continue your adventure
+340 tap cross
+600 tap cross
+610 sync m01uk1f1 tap cross 40
+700 log loaded (the harness now warps to the world map)
+800-4300/14 tap cross
+800 down up
+880 up up
+890 down left
+970 up left
+980 down down
+1060 up down
+1070 down right
+1150 up right
+1160 down up
+1240 up up
+1250 down left
+1330 up left
+1340 down down
+1420 up down
+1430 down right
+1510 up right
+1520 down up
+1600 up up
+1610 down left
+1690 up left
+1700 down down
+1780 up down
+1790 down right
+1870 up right
+1880 down up
+1960 up up
+1970 down left
+2050 up left
+2060 down down
+2140 up down
+2150 down right
+2230 up right
+2240 down up
+2320 up up
+2330 down left
+2410 up left
+2420 down down
+2500 up down
+2510 down right
+2590 up right
+2600 down up
+2680 up up
+2690 down left
+2770 up left
+2780 down down
+2860 up down
+2870 down right
+2950 up right
+2960 down up
+3040 up up
+3050 down left
+3130 up left
+3140 down down
+3220 up down
+3230 down right
+3310 up right
+3320 down up
+3400 up up
+3410 down left
+3490 up left
+3500 down down
+3580 up down
+3590 down right
+3670 up right
+3680 down up
+3760 up up
+3770 down left
+3850 up left
+3860 down down
+3940 up down
+3950 down right
+4030 up right
+4300 log done
+4310 quit
