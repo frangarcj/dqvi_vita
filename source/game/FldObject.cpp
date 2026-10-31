@@ -1209,7 +1209,7 @@ bool FldObject::Load(const std::string& fname) {
   for (size_t i = 0; i < m_map_objs.size(); i++) {
     FLD_MAP_OBJ* o = m_map_objs[i].get();
     MeshFilter* mf = o->model ? o->model->GetComponent<MeshFilter>() : nullptr;
-    fprintf(stderr, "OBJ %zu mdl %d flag %08x prio %d a_prio %d matbits %x/%x tbl %d verts %d pos(%.1f %.1f %.1f) scl(%.2f %.2f %.2f) mats:", i, o->mdl_id, o->flag, o->priority, o->a_priority, o->a_matNoBit[0], o->a_matNoBit[1], (int)m_obj_tbl[i],
+    fprintf(stderr, "OBJ %zu uid %d cid %d mdl %d flag %08x prio %d a_prio %d matbits %x/%x tbl %d verts %d pos(%.1f %.1f %.1f) scl(%.2f %.2f %.2f) mats:", i, o->uid, o->common_id, o->mdl_id, o->flag, o->priority, o->a_priority, o->a_matNoBit[0], o->a_matNoBit[1], (int)m_obj_tbl[i],
             mf && mf->sharedMesh ? (int)mf->sharedMesh->vertices.size() : -1, o->pos.x, o->pos.y, o->pos.z, o->scl.x, o->scl.y, o->scl.z);
     for (Material* m : SharedMats(o->model)) fprintf(stderr, " [%s tex=%s(%dx%d wrap%d filt%d) col=%.2f,%.2f,%.2f,%.2f q=%d]", m->shader ? m->shader->name.c_str() : "?", m->mainTexture ? m->mainTexture->name.c_str() : "-", m->mainTexture ? m->mainTexture->width : 0, m->mainTexture ? m->mainTexture->height : 0, m->mainTexture ? (int)m->mainTexture->wrapMode : -1, m->mainTexture ? (int)m->mainTexture->filterMode : -1, m->color.r, m->color.g, m->color.b, m->color.a, m->renderQueue);
     fprintf(stderr, "\n");
