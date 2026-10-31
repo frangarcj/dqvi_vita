@@ -1,4 +1,4 @@
-# pad only from the d01uout save (Continue); the harness forces chapter 3, warps into the inn basement m14dy1b1 and places the hero at (-1.3, 2.6) with `setpos`: talk to the innkeeper (-0.15, 2.63) and stay.
+# pad only from the d01uout save (Continue); the harness forces chapter 4, warps into the inn basement m14dy1b1 and places the hero at (-1.3, 2.6) with `setpos`: talk to the innkeeper (-0.15, 2.63) and stay.
 0 log play11
 300 syncport 74 tap cross 45
 340 tap cross
