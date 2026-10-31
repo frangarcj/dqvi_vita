@@ -19,10 +19,7 @@ APPTITLE="Dragon Quest VI"
 [ -f "$VPK" ] || { echo "missing $VPK (build first: cd build && make)"; exit 1; }
 mkdir -p "$HERE/build"
 
-# NOTE: other agents run `pkill -9 -f "MacOS/Vita3K"` before their runs. The emulator is therefore started with a different argv[0]
-# (exec -a v3k-dqvin): their pkill/pgrep patterns do not match it, and we only ever kill our own PID. Two emulators may run at the same time
-# (separate title ids, shared portable fs). Consequences: we cannot truncate/copy portable/vita3k.log (shared) - the emulator log is taken from
-# our own stdout capture - and screenshots are requested by the app itself (ux0:data/dqvi/dqvin$SLOT.cfg: shot_frames=...) so file names are unique.
+# The emulator runs under its own argv[0] (exec -a) and we only ever kill our own PID.######################################################################################################################################################################################
 
 # (Re)install the app by unpacking the VPK (it is a zip).
 rm -rf "$FS/ux0/app/$TITLEID"
