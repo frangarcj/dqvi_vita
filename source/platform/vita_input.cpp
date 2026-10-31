@@ -21,7 +21,8 @@
 #include "utils/logger.h"
 
 using namespace miniunity;
-const char* DqvCurrentScene();                 // game/NativeManager.cpp: last map loaded by the native side (script `sync`)
+const char* DqvCurrentScene();
+bool DqvPortOpen(int type);                    // game/NativeManager.cpp: a MenuPort of this screen id is open (script `syncport`)                 // game/NativeManager.cpp: last map loaded by the native side (script `sync`)
 bool DqvHeroPos(float* x, float* z);           // game/NativeManager.cpp: last position the native sent for chara slot 0 (script `goto`)
 
 /*
@@ -34,6 +35,7 @@ bool DqvHeroPos(float* x, float* z);           // game/NativeManager.cpp: last p
  *     <F> drag  <x0> <y0> <x1> <y1> [n=10]   finger swipe             <F> stick <lx> <ly> [<rx> <ry>]   analog sticks 0..255 (128 = centre)
  *     <F> sync  <text> [tap <btn> <period>]                   hold the script until NativeManager's last loaded map path contains <text>; later events are then relative to that moment
  *     <F> log   <text>                  write a marker line to the log   <F> quit                  Application.Quit() (clean end of a headless run)
+ *     <F> syncport <screen id> [tap <btn> <period>]           hold the script until a MenuPort with that screen id is open (log line `MenuPort: open port N category C type T`); events after it are relative to that moment
  *     <F> goto  <x> <z> [tol=1.5] [timeout=900] [tap_every=0] [button=cross]   closed loop: steer the hero (d-pad bits only) to world (x,z) of the native's chara slot 0 position (see `heropos=1` / `scenelog=N`
  *                                     in the log), tapping Cross every `cross_every` frames (dialogues). The pad->world mapping is measured by a short up/down/right/left probe on the first goto of each
  *                                     map. The script holds until the target is reached or `timeout` frames passed; later events are then relative to that moment (like `sync`).
@@ -55,7 +57,7 @@ static float g_moved;
 struct Sample { bool down; float x, y; };
 
 // ------------------------------------------------------------------------------------------------ script
-enum ActType { A_BTN_ON, A_BTN_OFF, A_TOUCH, A_TOUCH_UP, A_STICK, A_LOG, A_QUIT, A_SYNC, A_GOTO };
+enum ActType { A_BTN_ON, A_BTN_OFF, A_TOUCH, A_TOUCH_UP, A_STICK, A_LOG, A_QUIT, A_SYNC, A_GOTO, A_SYNCPORT };
 struct Act { int frame; ActType type; unsigned mask; float x, y; int a, b; std::string text; };
 static std::vector<Act> g_script;
 static size_t g_scriptNext;
@@ -124,6 +126,10 @@ static void LoadScript() {
         unsigned m = 0; int per = 0;                                      // optional: `sync <text> tap <btn> <period>` taps while waiting
         if (w.size() >= 6 && w[3] == "tap") { m = ParseButtons(w[4]); per = atoi(w[5].c_str()); }
         Add(fr, A_SYNC, m, 0, 0, per, 0, w[2].c_str());
+      } else if (cmd == "syncport" && w.size() >= 3) {
+        unsigned m = 0; int per = 0;                                      // `<F> syncport <screen id> [tap <btn> <period>]`: hold until a MenuPort of that type is open (title menu = 74)
+        if (w.size() >= 6 && w[3] == "tap") { m = ParseButtons(w[4]); per = atoi(w[5].c_str()); }
+        Add(fr, A_SYNCPORT, m, 0, 0, per, atoi(w[2].c_str()), "");
       } else if (cmd == "goto" && w.size() >= 4) {
         float tol = w.size() > 4 ? (float)atof(w[4].c_str()) : 1.5f;
         Add(fr, A_GOTO, (unsigned)(tol * 100.f), (float)atof(w[2].c_str()), (float)atof(w[3].c_str()), w.size() > 5 ? atoi(w[5].c_str()) : 900, w.size() > 6 ? atoi(w[6].c_str()) : 0, w.size() > 7 ? w[7].c_str() : "");
@@ -203,6 +209,12 @@ static void RunScript(int frame) {
     if (a.type == A_SYNC) {                    // `<F> sync <map substring>`: hold the script until the native side loaded a map whose path contains the text
       if (strstr(::DqvCurrentScene(), a.text.c_str())) { g_scriptBase = frame - a.frame; g_scriptWait = false; l_info("SCRIPT f%d: sync '%s' reached", frame, a.text.c_str()); g_scriptNext++; continue; }
       if (!g_scriptWait) { g_scriptWait = true; l_info("SCRIPT f%d: waiting for scene '%s'", frame, a.text.c_str()); }
+      if (a.a > 0 && a.mask) { if (frame % a.a == 0) g_sButtons |= a.mask; else if (frame % a.a == 2) g_sButtons &= ~a.mask; }
+      return;
+    }
+    if (a.type == A_SYNCPORT) {                 // `<F> syncport <screen id>`: hold the script until a MenuPort of that screen id is open; the next events are relative to that moment
+      if (::DqvPortOpen(a.b)) { g_scriptBase = frame - a.frame; g_scriptWait = false; l_info("SCRIPT f%d: syncport %d reached", frame, a.b); g_scriptNext++; continue; }
+      if (!g_scriptWait) { g_scriptWait = true; l_info("SCRIPT f%d: waiting for MenuPort type %d", frame, a.b); }
       if (a.a > 0 && a.mask) { if (frame % a.a == 0) g_sButtons |= a.mask; else if (frame % a.a == 2) g_sButtons &= ~a.mask; }
       return;
     }

@@ -504,4 +504,5 @@ void NativeManager::Update(int padPress, int padToggle) {
 }
 
 bool DqvHeroPos(float* x, float* z) { if (!s_charaPosValid[0]) return false; *x = s_charaPos[0].x; *z = s_charaPos[0].z; return true; }   // input script `goto` (platform/vita_input.cpp)
+bool DqvPortOpen(int type) { for (int i = 0; i < 32; i++) if (MenuPortSystem::s_ports[i] && MenuPortSystem::s_portType[i] == type) return true; return false; }
 const char* DqvCurrentScene() { return NativeManager::s_sceneName.c_str(); }       // input script `sync` command (platform/vita_input.cpp)

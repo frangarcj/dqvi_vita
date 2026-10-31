@@ -16,6 +16,7 @@
 short MenuPortSystem::s_unityBuffer[128];
 short MenuPortSystem::s_nativeBuffer[2048];
 MenuPort* MenuPortSystem::s_ports[32];
+short MenuPortSystem::s_portType[32];
 int MenuPortSystem::s_pushState = 0;
 Ray MenuPortSystem::s_ray = { Vector3::zero, Vector3::up };       // DQ6: new Ray(Vector3.zero, Vector3.up)
 int MenuPortSystem::s_framesRendered = 0;
@@ -112,6 +113,7 @@ void MenuPortSystem::internalUpdate() {
       case 1:
         if (menuPort != nullptr) Debug::LogError("Port%d is allready Opened.", (int)num);
         s_ports[num] = MenuPort::CreateMenuPort(num, param[2], param[3]);
+        if (num >= 0 && num < 32) s_portType[num] = param[3];
         l_info("MenuPort: open port %d category %d type %d -> %s (frame %d)", (int)num, (int)param[2], (int)param[3], s_ports[num] ? "created" : "NULL", Time::frameCount);
         break;
       case 2:

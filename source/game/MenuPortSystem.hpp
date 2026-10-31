@@ -12,6 +12,7 @@ public:
   static short s_unityBuffer[128];        // host -> native
   static short s_nativeBuffer[2048];      // native -> host
   static MenuPort* s_ports[32];
+  static short s_portType[32];            // `type` (screen id) each open port was created with (dev scripts: input script `syncport`)
   static void SystemInit();               // NativeCall.MenuPortInit(32, unity, 128, native, 2048) + spawns the component
   static void ResetNativePacket();
   static void Send(short port, const std::vector<short>& prms);
