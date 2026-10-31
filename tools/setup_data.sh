@@ -1,9 +1,8 @@
 #!/bin/bash
 # Populate Vita3K's emulated memory card (ux0:data/dqvi) for the native port. Idempotent.
 #
-# ux0:data/dqvi/ is SHARED with the Unity+Mono experiment (port/): lib/, main.obb, assets/ are the same files and
-# are normally already there (re/tools_setup_data.sh). This script (re)creates what is missing and ADDS pack/:
-#   lib/libdq6core.so lib/libsdlib_android.so   from the APK (re/bin)
+# Creates what is missing in ux0:data/dqvi/ (developer machine layout: inputs come from work/):
+#   lib/libdq6core.so lib/libsdlib_android.so   from the APK (work/re/bin)
 #   assets/filelist.bin                         from the extracted APK
 #   main.obb                                    symlink (Vita3K follows file symlinks)
 #   pack/                                       the converted asset pack (tools/convert output): symlink or --copy
