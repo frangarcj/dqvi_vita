@@ -1,167 +1,547 @@
-# BUTTONS ONLY (no touch), Dragon Quest VI: boot -> TapToStart -> New Game -> name (cross keeps typing 'a' up to the limit) -> Start = enter -> yes -> intro (cross-mashing)
-# Timing of the menus varies with machine load, so presses are repeated instead of being timed to a screen.
+# BUTTONS ONLY (no touch), Dragon Quest VI: boot -> TapToStart -> New Game -> name (cross keeps typing a up to the limit) -> Start = enter -> yes -> intro (cross-mashing) -> walking cycle biased up/left
+# Menu timing depends on machine load, so the early presses are repeated instead of being timed to a screen. Cross also drives battles (Fight -> Attack -> target).
 0 log padonly_dq6_intro
 300-1100/45 tap cross
 1150 tap start
 1200 tap cross
 1250-3000/40 tap cross
-3000 log WALK up
-3000 down up
-3180 up up
+3000 log WALK up left
+3000 down up left
+3170 up up left
 3010-3190/37 tap cross
 3200 log WALK up
 3200 down up
-3380 up up
+3370 up up
 3210-3390/37 tap cross
-3400 log WALK right
-3400 down right
-3580 up right
+3400 log WALK up left
+3400 down up left
+3570 up up left
 3410-3590/37 tap cross
-3600 log WALK up
-3600 down up
-3780 up up
+3600 log WALK left
+3600 down left
+3770 up left
 3610-3790/37 tap cross
-3800 log WALK left
-3800 down left
-3980 up left
+3800 log WALK up left
+3800 down up left
+3970 up up left
 3810-3990/37 tap cross
-4000 log WALK down
-4000 down down
-4180 up down
+4000 log WALK up right
+4000 down up right
+4170 up up right
 4010-4190/37 tap cross
-4200 log WALK down
-4200 down down
-4380 up down
+4200 log WALK up left
+4200 down up left
+4370 up up left
 4210-4390/37 tap cross
-4400 log WALK right
-4400 down right
-4580 up right
+4400 log WALK down
+4400 down down
+4570 up down
 4410-4590/37 tap cross
-4600 log WALK up
-4600 down up
-4780 up up
+4600 log WALK up left
+4600 down up left
+4770 up up left
 4610-4790/37 tap cross
 4800 log WALK up
 4800 down up
-4980 up up
+4970 up up
 4810-4990/37 tap cross
-5000 log WALK right
-5000 down right
-5180 up right
+5000 log WALK up left
+5000 down up left
+5170 up up left
 5010-5190/37 tap cross
-5200 log WALK up
-5200 down up
-5380 up up
+5200 log WALK left
+5200 down left
+5370 up left
 5210-5390/37 tap cross
-5400 log WALK left
-5400 down left
-5580 up left
+5400 log WALK up left
+5400 down up left
+5570 up up left
 5410-5590/37 tap cross
-5600 log WALK down
-5600 down down
-5780 up down
+5600 log WALK up right
+5600 down up right
+5770 up up right
 5610-5790/37 tap cross
-5800 log WALK down
-5800 down down
-5980 up down
+5800 log WALK up left
+5800 down up left
+5970 up up left
 5810-5990/37 tap cross
-6000 log WALK right
-6000 down right
-6180 up right
+6000 log WALK down
+6000 down down
+6170 up down
 6010-6190/37 tap cross
-6200 log WALK up
-6200 down up
-6380 up up
+6200 log WALK up left
+6200 down up left
+6370 up up left
 6210-6390/37 tap cross
 6400 log WALK up
 6400 down up
-6580 up up
+6570 up up
 6410-6590/37 tap cross
-6600 log WALK right
-6600 down right
-6780 up right
+6600 log WALK up left
+6600 down up left
+6770 up up left
 6610-6790/37 tap cross
-6800 log WALK up
-6800 down up
-6980 up up
+6800 log WALK left
+6800 down left
+6970 up left
 6810-6990/37 tap cross
-7000 log WALK left
-7000 down left
-7180 up left
+7000 log WALK up left
+7000 down up left
+7170 up up left
 7010-7190/37 tap cross
-7200 log WALK down
-7200 down down
-7380 up down
+7200 log WALK up right
+7200 down up right
+7370 up up right
 7210-7390/37 tap cross
-7400 log WALK down
-7400 down down
-7580 up down
+7400 log WALK up left
+7400 down up left
+7570 up up left
 7410-7590/37 tap cross
-7600 log WALK right
-7600 down right
-7780 up right
+7600 log WALK down
+7600 down down
+7770 up down
 7610-7790/37 tap cross
-7800 log WALK up
-7800 down up
-7980 up up
+7800 log WALK up left
+7800 down up left
+7970 up up left
 7810-7990/37 tap cross
 8000 log WALK up
 8000 down up
-8180 up up
+8170 up up
 8010-8190/37 tap cross
-8200 log WALK right
-8200 down right
-8380 up right
+8200 log WALK up left
+8200 down up left
+8370 up up left
 8210-8390/37 tap cross
-8400 log WALK up
-8400 down up
-8580 up up
+8400 log WALK left
+8400 down left
+8570 up left
 8410-8590/37 tap cross
-8600 log WALK left
-8600 down left
-8780 up left
+8600 log WALK up left
+8600 down up left
+8770 up up left
 8610-8790/37 tap cross
-8800 log WALK down
-8800 down down
-8980 up down
+8800 log WALK up right
+8800 down up right
+8970 up up right
 8810-8990/37 tap cross
-9000 log WALK down
-9000 down down
-9180 up down
+9000 log WALK up left
+9000 down up left
+9170 up up left
 9010-9190/37 tap cross
-9200 log WALK right
-9200 down right
-9380 up right
+9200 log WALK down
+9200 down down
+9370 up down
 9210-9390/37 tap cross
-9400 log WALK up
-9400 down up
-9580 up up
+9400 log WALK up left
+9400 down up left
+9570 up up left
 9410-9590/37 tap cross
 9600 log WALK up
 9600 down up
-9780 up up
+9770 up up
 9610-9790/37 tap cross
-9800 log WALK right
-9800 down right
-9980 up right
+9800 log WALK up left
+9800 down up left
+9970 up up left
 9810-9990/37 tap cross
-10000 log WALK up
-10000 down up
-10180 up up
+10000 log WALK left
+10000 down left
+10170 up left
 10010-10190/37 tap cross
-10200 log WALK left
-10200 down left
-10380 up left
+10200 log WALK up left
+10200 down up left
+10370 up up left
 10210-10390/37 tap cross
-10400 log WALK down
-10400 down down
-10580 up down
+10400 log WALK up right
+10400 down up right
+10570 up up right
 10410-10590/37 tap cross
-10600 log WALK down
-10600 down down
-10780 up down
+10600 log WALK up left
+10600 down up left
+10770 up up left
 10610-10790/37 tap cross
-10800 log WALK right
-10800 down right
-10980 up right
+10800 log WALK down
+10800 down down
+10970 up down
 10810-10990/37 tap cross
+11000 log WALK up left
+11000 down up left
+11170 up up left
+11010-11190/37 tap cross
+11200 log WALK up
+11200 down up
+11370 up up
+11210-11390/37 tap cross
+11400 log WALK up left
+11400 down up left
+11570 up up left
+11410-11590/37 tap cross
+11600 log WALK left
+11600 down left
+11770 up left
+11610-11790/37 tap cross
+11800 log WALK up left
+11800 down up left
+11970 up up left
+11810-11990/37 tap cross
+12000 log WALK up right
+12000 down up right
+12170 up up right
+12010-12190/37 tap cross
+12200 log WALK up left
+12200 down up left
+12370 up up left
+12210-12390/37 tap cross
+12400 log WALK down
+12400 down down
+12570 up down
+12410-12590/37 tap cross
+12600 log WALK up left
+12600 down up left
+12770 up up left
+12610-12790/37 tap cross
+12800 log WALK up
+12800 down up
+12970 up up
+12810-12990/37 tap cross
+13000 log WALK up left
+13000 down up left
+13170 up up left
+13010-13190/37 tap cross
+13200 log WALK left
+13200 down left
+13370 up left
+13210-13390/37 tap cross
+13400 log WALK up left
+13400 down up left
+13570 up up left
+13410-13590/37 tap cross
+13600 log WALK up right
+13600 down up right
+13770 up up right
+13610-13790/37 tap cross
+13800 log WALK up left
+13800 down up left
+13970 up up left
+13810-13990/37 tap cross
+14000 log WALK down
+14000 down down
+14170 up down
+14010-14190/37 tap cross
+14200 log WALK up left
+14200 down up left
+14370 up up left
+14210-14390/37 tap cross
+14400 log WALK up
+14400 down up
+14570 up up
+14410-14590/37 tap cross
+14600 log WALK up left
+14600 down up left
+14770 up up left
+14610-14790/37 tap cross
+14800 log WALK left
+14800 down left
+14970 up left
+14810-14990/37 tap cross
+15000 log WALK up left
+15000 down up left
+15170 up up left
+15010-15190/37 tap cross
+15200 log WALK up right
+15200 down up right
+15370 up up right
+15210-15390/37 tap cross
+15400 log WALK up left
+15400 down up left
+15570 up up left
+15410-15590/37 tap cross
+15600 log WALK down
+15600 down down
+15770 up down
+15610-15790/37 tap cross
+15800 log WALK up left
+15800 down up left
+15970 up up left
+15810-15990/37 tap cross
+16000 log WALK up
+16000 down up
+16170 up up
+16010-16190/37 tap cross
+16200 log WALK up left
+16200 down up left
+16370 up up left
+16210-16390/37 tap cross
+16400 log WALK left
+16400 down left
+16570 up left
+16410-16590/37 tap cross
+16600 log WALK up left
+16600 down up left
+16770 up up left
+16610-16790/37 tap cross
+16800 log WALK up right
+16800 down up right
+16970 up up right
+16810-16990/37 tap cross
+17000 log WALK up left
+17000 down up left
+17170 up up left
+17010-17190/37 tap cross
+17200 log WALK down
+17200 down down
+17370 up down
+17210-17390/37 tap cross
+17400 log WALK up left
+17400 down up left
+17570 up up left
+17410-17590/37 tap cross
+17600 log WALK up
+17600 down up
+17770 up up
+17610-17790/37 tap cross
+17800 log WALK up left
+17800 down up left
+17970 up up left
+17810-17990/37 tap cross
+18000 log WALK left
+18000 down left
+18170 up left
+18010-18190/37 tap cross
+18200 log WALK up left
+18200 down up left
+18370 up up left
+18210-18390/37 tap cross
+18400 log WALK up right
+18400 down up right
+18570 up up right
+18410-18590/37 tap cross
+18600 log WALK up left
+18600 down up left
+18770 up up left
+18610-18790/37 tap cross
+18800 log WALK down
+18800 down down
+18970 up down
+18810-18990/37 tap cross
+19000 log WALK up left
+19000 down up left
+19170 up up left
+19010-19190/37 tap cross
+19200 log WALK up
+19200 down up
+19370 up up
+19210-19390/37 tap cross
+19400 log WALK up left
+19400 down up left
+19570 up up left
+19410-19590/37 tap cross
+19600 log WALK left
+19600 down left
+19770 up left
+19610-19790/37 tap cross
+19800 log WALK up left
+19800 down up left
+19970 up up left
+19810-19990/37 tap cross
+20000 log WALK up right
+20000 down up right
+20170 up up right
+20010-20190/37 tap cross
+20200 log WALK up left
+20200 down up left
+20370 up up left
+20210-20390/37 tap cross
+20400 log WALK down
+20400 down down
+20570 up down
+20410-20590/37 tap cross
+20600 log WALK up left
+20600 down up left
+20770 up up left
+20610-20790/37 tap cross
+20800 log WALK up
+20800 down up
+20970 up up
+20810-20990/37 tap cross
+21000 log WALK up left
+21000 down up left
+21170 up up left
+21010-21190/37 tap cross
+21200 log WALK left
+21200 down left
+21370 up left
+21210-21390/37 tap cross
+21400 log WALK up left
+21400 down up left
+21570 up up left
+21410-21590/37 tap cross
+21600 log WALK up right
+21600 down up right
+21770 up up right
+21610-21790/37 tap cross
+21800 log WALK up left
+21800 down up left
+21970 up up left
+21810-21990/37 tap cross
+22000 log WALK down
+22000 down down
+22170 up down
+22010-22190/37 tap cross
+22200 log WALK up left
+22200 down up left
+22370 up up left
+22210-22390/37 tap cross
+22400 log WALK up
+22400 down up
+22570 up up
+22410-22590/37 tap cross
+22600 log WALK up left
+22600 down up left
+22770 up up left
+22610-22790/37 tap cross
+22800 log WALK left
+22800 down left
+22970 up left
+22810-22990/37 tap cross
+23000 log WALK up left
+23000 down up left
+23170 up up left
+23010-23190/37 tap cross
+23200 log WALK up right
+23200 down up right
+23370 up up right
+23210-23390/37 tap cross
+23400 log WALK up left
+23400 down up left
+23570 up up left
+23410-23590/37 tap cross
+23600 log WALK down
+23600 down down
+23770 up down
+23610-23790/37 tap cross
+23800 log WALK up left
+23800 down up left
+23970 up up left
+23810-23990/37 tap cross
+24000 log WALK up
+24000 down up
+24170 up up
+24010-24190/37 tap cross
+24200 log WALK up left
+24200 down up left
+24370 up up left
+24210-24390/37 tap cross
+24400 log WALK left
+24400 down left
+24570 up left
+24410-24590/37 tap cross
+24600 log WALK up left
+24600 down up left
+24770 up up left
+24610-24790/37 tap cross
+24800 log WALK up right
+24800 down up right
+24970 up up right
+24810-24990/37 tap cross
+25000 log WALK up left
+25000 down up left
+25170 up up left
+25010-25190/37 tap cross
+25200 log WALK down
+25200 down down
+25370 up down
+25210-25390/37 tap cross
+25400 log WALK up left
+25400 down up left
+25570 up up left
+25410-25590/37 tap cross
+25600 log WALK up
+25600 down up
+25770 up up
+25610-25790/37 tap cross
+25800 log WALK up left
+25800 down up left
+25970 up up left
+25810-25990/37 tap cross
+26000 log WALK left
+26000 down left
+26170 up left
+26010-26190/37 tap cross
+26200 log WALK up left
+26200 down up left
+26370 up up left
+26210-26390/37 tap cross
+26400 log WALK up right
+26400 down up right
+26570 up up right
+26410-26590/37 tap cross
+26600 log WALK up left
+26600 down up left
+26770 up up left
+26610-26790/37 tap cross
+26800 log WALK down
+26800 down down
+26970 up down
+26810-26990/37 tap cross
+27000 log WALK up left
+27000 down up left
+27170 up up left
+27010-27190/37 tap cross
+27200 log WALK up
+27200 down up
+27370 up up
+27210-27390/37 tap cross
+27400 log WALK up left
+27400 down up left
+27570 up up left
+27410-27590/37 tap cross
+27600 log WALK left
+27600 down left
+27770 up left
+27610-27790/37 tap cross
+27800 log WALK up left
+27800 down up left
+27970 up up left
+27810-27990/37 tap cross
+28000 log WALK up right
+28000 down up right
+28170 up up right
+28010-28190/37 tap cross
+28200 log WALK up left
+28200 down up left
+28370 up up left
+28210-28390/37 tap cross
+28400 log WALK down
+28400 down down
+28570 up down
+28410-28590/37 tap cross
+28600 log WALK up left
+28600 down up left
+28770 up up left
+28610-28790/37 tap cross
+28800 log WALK up
+28800 down up
+28970 up up
+28810-28990/37 tap cross
+29000 log WALK up left
+29000 down up left
+29170 up up left
+29010-29190/37 tap cross
+29200 log WALK left
+29200 down left
+29370 up left
+29210-29390/37 tap cross
+29400 log WALK up left
+29400 down up left
+29570 up up left
+29410-29590/37 tap cross
+29600 log WALK up right
+29600 down up right
+29770 up up right
+29610-29790/37 tap cross
+29800 log WALK up left
+29800 down up left
+29970 up up left
+29810-29990/37 tap cross

@@ -13,8 +13,16 @@ Everything below logs a message at run time (`l_warn`), so `build/dqvin.log` sho
 - Sound, SceneCamera, MeshChara, Spotlight, NetConnection needed no more than the earlier delta (NetConnectionStub is offline: cloud save names / first-data check are never used).
 - Shaders new in DQ6: `CaptureBlur2`, `Pegasus`, `Ido` (FFP, UVs generated on the CPU, `ShaderDesc::uvgen`), `ScreenMask` (plain texture), `CharaHueGray`, `CharaHueIce` (CG programs `dqvi_hue_gray`, `dqvi_hue_ice`; `cg_precompile=1` in the cfg compiles all CG programs once so the blobs can be copied from `ux0:data/dqvi/cg` to `extras/cg`). `Shader::Find("Diffuse")` is Unity's built-in default (no warning).
 
+## Verified in Vita3K (2026-10-31)
+- World map: `tour_fields` / `tour_fieldpos` (land at 960 px with the 59-column patch: towns, castle, bridges, mountains, symbols, no seam, no void), `Field::Init(0xa10)` = field0 + `Field/symbol` + second mesh.
+- Title flyover: the black wedge at the right edge was the clear colour behind the finite ocean model `e02din1` (not `field_patch`); landscape now paints it sea blue (`FldObject::Load`).
+- Endroll (`tour_ceremony`, Retro6 resources), towns / indoor / dungeon FLD tours, minigames, battle_win: no STUB / UNPORTED / ERR / DABT.
+- `FXTEST="all 40"`: Pegasus, IDO, screen mask drawn; `CHARATEST="1 6"`: CharaHueGray / CharaHueIce from the shipped blobs.
+
 ## Still open
 - `MenuPort` port-0 command 6 (open the Dragon Quest Portal site): ignored (no portal on the Vita).
+- `tour_indoor`: `c01uf1` (castle floor 1) shows the floor texture only along the walls, the middle of the room is black (floor mesh is a y=0 plane with a valid texture and normals; cause not found, maybe an event-dependent object).
+- Pad-only play-through reaches the prologue campfire and the cliff path (`e01din1` / `e01din2`) but loops there; the DQ6 map screen (`dq6ds_ulmap0`) and CityMap were not reached (Misc. -> first entry is the quick-save question; the map is probably on the unmapped TouchPad "Extra Button").
 - `TouchPad` "Extra Button" (pad bit 8192): no physical mapping yet.
 - Screen mask effect (11) is a faithful port of the portrait maths; in landscape the mask square is 960 px wide (not adapted, not seen in play).
 

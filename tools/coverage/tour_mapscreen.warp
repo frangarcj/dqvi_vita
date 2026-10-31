@@ -1,0 +1,9 @@
+#input mapscreen_input.txt
+#shots 495,590,690,780,880
+#dur 70
+delay 150
+chapter 1
+fieldtype 0
+wait 60
+fieldpos 64 64
+wait 400

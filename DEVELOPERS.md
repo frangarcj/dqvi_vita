@@ -4,31 +4,36 @@ Android "Dragon Quest VI" (Unity 4.7 + Mono front end, `libdq6core.so` game logi
 
 * `libdq6core.so` (NEON build, all game logic) and `libsdlib_android.so` (audio, OpenSL ES) are loaded with the so-loader and driven
   through their narrow C interface (`GameUpdate(pad)` + int/float packet arrays + the MenuPort mailbox).
-* Everything Unity/Mono did - ~19.5k lines of C# that turn those packets into scenes, UI and effects - is ported line by line to C++20 on top of a
+* Everything Unity/Mono did - ~22k lines of C# (22 165 in the DQ6 decompile) that turn those packets into scenes, UI and effects - is ported line by line to C++20 on top of a
   small **mini-Unity** engine (`include/miniunity*`) that renders with vitaGL.
 * Assets come from the converted pack (`tools/convert`), not from Unity files.
 
-Plan and decisions live in `/Users/frangar/Fun/dqvi/work/re/arch/` (`README.md` indexes 01..06); this repo is phase A of that plan ("header-first").
-This repo is independent of the Unity+Mono experiment in `../port/` (TITLEID `DQVIV00001`); they only share the data directory.
+The design reference is [`docs/arch-dq5/`](docs/arch-dq5/README.md) (indexes 01..07). It was written for the DQ5 port, whose engine this repo inherits: DQ4/DQ5/DQ6 on Android are the same engine family, so the frame loop, packet protocol, mini-Unity contract, shaders and landscape design described there still apply, with the DQ6 deltas listed below and in [docs/DQ6_TODO.md](docs/DQ6_TODO.md). How this repo was derived and the working rules are in [docs/PORTING_FROM_DQ5.md](docs/PORTING_FROM_DQ5.md).
 
-## Status (phase A, 2026-10-27)
+## Status (DQ6, 2026-10-30)
 
-Works in Vita3K (`tools/run_vita3k.sh`):
+Checked in Vita3K only (no real hardware, ever):
 
-* so-loader: libdq6core + libsdlib_android load, link (0 unresolved imports), run constructors and `JNI_OnLoad` (`IsLoadNativeCode() = 1`).
-* boot sequence of the C# `Boot`/`MainLoop`: `LoadFileList` (fake asset manager, `assets/filelist.bin`), `DevInit(obb, saves/, lang 1, devInfo 1) = true`,
-  `ParticleSystemInit`, `MenuPortInit`, `GameInit` with the static packet arrays, then **`GameUpdate` every frame at 30 Hz** (vitaGL swap interval 2) followed by
-  `UnityRenderEvent(1)` (exactly the C# order). No crash over 1000+ frames.
-* `NativeManager::Update` parses the 41 native->host commands with the complete operand consumption of the C# (the effects are WP5/WP6 stubs); per-frame packet log + binary recorder.
-* audio: `SdSoundSystem_Create("")` returns 0 with vitasdk OpenSLES at 32 kHz, `FileReadAllBytes("sound/snd_vol.dat")` works, the `AAssetManager_open(NULL, "<obb>/sound/BGM01.akb")` shim returns the right window.
-* mini-Unity slice: object model, coroutines, cameras, renderer, 408x544 logical-surface FBO presented centred on 960x544, `Resources.Load` over the pack (textures, text assets).
-  The Boot logos (`boot/sqex`, `boot/arte_logo720_240`, Picture shader + alpha fades) and a demo overlay (`boot/retro5_copyright` over a dark-blue clear) render through that path.
-* SceCtrl/touch -> pad word -> `TouchPad.m_press/m_toggle` -> `GameUpdate`; touch -> logical coordinates + Unity touch phases (not testable in Vita3K headless; no crash).
+* so-loader: `libdq6core.so` + `libsdlib_android.so` load, link and run; the converted DQ6 pack (44 229 objects) opens; the boot reaches the title screen and the English start menu, which render in landscape (development log and screenshots of 2026-10-30). Audio callbacks ran without underruns in that log.
+* UI: every MenuPort screen id 1-113 builds and renders (see "DQ6 re-run" in the UI section); the table is complete (no `UNPORTED` screen).
+* The Python converter and the web converter produce the same pack (checksums below); the Release build compiles and links (`dqvin.vpk`).
 
-What the native side emits per frame after `GameInit` (observed in Vita3K, no input): frame 0 `fade` (op10, sets `Global.Flag` bit 1), frame 1 `mesh_load`x2 (op22), `mesh_ortho`x2 (op28),
-`back_color` (op9), `fade`; frame 2 `camera` (op11); from frame 3 `mesh` (op23) x2 *every* frame (DSSA quads of the title scene, 36-43 ints / 86-106 floats); ~250 frames later one more `fade`;
-then idle (`flag=0x1` stays set because the `Fade` class is a stub and never reports the end). During the first ~85 frames of the logo phase MenuPort messages appear on port 0
-(`[0,5,127]` BGM volume, `[0,4,127]` SE volume, `[p,1,category,type]` port-open for ports 1..11) - they are logged, not yet consumed.
+Ported from the DQ6 C# but **not verified in play** (what the Coverage table in `README.md` has not reached counts as unverified): `FldObject`, `Chara`, `Field`, `FieldSymbol`, `Endroll`, `Capture` and the new shaders, `SlimeCurling`, the DQ6 `InputName` keyboards. Disabled until re-derived: `WarpTest`, `BattleTest`, `DevCheats` gold/party. Open: Portal command, "Extra Button", landscape screen mask. Details and the grep key (`TODO(devtools)`) are in [docs/DQ6_TODO.md](docs/DQ6_TODO.md).
+
+### Data layout and development machine layout
+
+* **On the Vita** (`ux0:data/dqvi/`, `DATA_PATH` in CMake; produced by `tools/make_data.py` or `web/`): `lib/*.so`, `main.obb`, `assets/{filelist.bin,ct.inf}`, `pack/` (index.bin 3.2 MB, meta.pak 3.8, mesh.pak 43.3, tex.pak 157.4, blob.pak 19.4: about 227 MB; about 432 MB with the OBB), `cg/*.bin` (5 blobs), `config.txt`; written at run time: `saves<slot>/`, `dqvin<slot>.log`, optional `dqvin<slot>.cfg`, `trace.on`, `trace/`.
+* **On the development Mac** (everything under `work/` is gitignored; worktrees live in `work/wt-*`): `work/extract/apk` (extracted APK), `work/extract/cache/com.square_enix.android_googleplay.dq6/main.112...obb`, `work/extract/unity` (staged serialized files), `work/extract/pack` (the reference pack), `work/re/bin/*.so`, `work/re/cs_out/{Assembly-CSharp,Assembly-CSharp-firstpass}` (ILSpy output), `work/re/proj_game` (Ghidra). `tools/setup_data.sh` symlinks these into Vita3K's `ux0:data/dqvi` (`--copy` for hardware staging). The DQ5 reference (read-only) is `/Users/frangar/Fun/dqv/`.
+* **Reference checksums** (`tools/make_data.py`, `web/src/pipeline.ts`): APK md5 `fad02fbb1bd3342a2cc43c33cb0e168b`, OBB md5 `58c3765a843d63a46163cbe21926cf4f`; pack sha256 in those two files. The pack header magic is `DQVI` (the 4-byte truncation of `b"DQVIP"` in `dqvi_convert.py`, which is what `dqvi_pack.c` compares); `web/src/pack.ts` writes the same. (`DQVI_MAGIC_INDEX` in `dqvi_pack.h` says `DQVP` but is not used by the loader.)
+
+### DQ6 vs DQ5: native interface and packets
+
+The native core is not the same binary (12 972 exports vs 13 088); the full list is in [docs/DQ6_TODO.md](docs/DQ6_TODO.md) and `docs/PORTING_FROM_DQ5.md`. What differs in the host <-> native protocol, as ported:
+
+* `DevInit(assetsPath, savePath, lang)` has no `deviceInfo` argument (no GPU name probing in `Boot`); `FieldSet(Vector2[] dst, int opt)` reads the world map itself (`fld::FieldData::setMeshInfo`), so the tile list no longer comes from the host (`field_patch` re-derived: four sites).
+* `NativeManager`: bit 16384 of the character command carries a hue (one float) instead of the shadow position vector; `mesh_on_off` has one operand (slot | visible << 12); map-object animations report the displayed position every frame; an event-camera move re-billboards everything for that frame.
+* MenuPort: the item table has 114 ids (`makeFuncList`), frame ids are mostly +20 against DQ5 (`FRAME_ENUM`, 547 ids); new screens ChangeName, MenuSelect, Status_Detail, Dama, BlackSmith, Contest, Curling (category 5), BattleSlime; port-0 command 6 (Portal) is ignored. Removed vs DQ5: `CgController`, `SlimeTouch*`, `Volcano`, MonG/MonsG screens, Sugoroku, SlimeRace_BetC.
+* Debug entry points: `DebugSetValue` is a different switch (0x11..0x16 / 0..3) and the debug map names / `Global::start*` names differ, hence the disabled harness tools.
 
 > **End users**: see `README.md` (`tools/make_data.py` builds `ux0:data/dqvi` from an APK+OBB; Release builds have no developer tools, `-DDQVI_DEV_TOOLS=ON` / Debug enables test scenes and scripted UI).
 
@@ -36,7 +41,7 @@ then idle (`flag=0x1` stays set because the `Fade` class is a stub and never rep
 
 ```sh
 export VITASDK=/usr/local/vitasdk PATH=$VITASDK/bin:$PATH
-git submodule update --init           # lib/vitaGL (pinned at 76f43e6, same as port/)
+git submodule update --init           # lib/vitaGL (pinned at 76f43e6)
 mkdir -p build && cd build && cmake -DCMAKE_BUILD_TYPE=Debug .. && make -j10     # -> build/dqvin.vpk, eboot.bin
 cd .. && tools/setup_data.sh          # once: libs/filelist/obb/pack into Vita3K's ux0:data/dqvi (symlinks; --copy for hardware staging)
 tools/run_vita3k.sh 40 "300,600"      # install VPK, run 40 s, screenshots at frames 300 and 600
@@ -48,11 +53,11 @@ and screenshots are requested by the app itself at the given *frame numbers* (`u
 
 * Debug builds log everything (`l_debug/info/warn/success`, file reopened per line so a crash loses nothing); Release only errors. `-DDQVI_FAST_BOOT=OFF` restores the real logo timing (1 s / 3 s / 1 s).
 * Packet trace: create `ux0:data/dqvi/trace.on`, run, then `tools/pktdump.py <fs>/ux0/data/dqvi/trace` (per-frame summary, flags desynchronised streams).
-* `tools/check_imports.py` checks `source/loader/dynlib_table.inc` against `refs/imports_*.txt`. `tools/convert/` = pack converter (Python, venv in `../tools/venv`), format in `tools/convert/FORMAT.md`; `web/` = TypeScript port of the same converter that runs in the browser (end-user setup page, see `web/README.md`; it must stay byte-identical to `tools/convert`: after changing either, run `node web/test/convert_node.mjs` and compare), `make -C tools/convert test PACK=...` validates a pack with the runtime loader.
-* Data layout (`ux0:data/dqvi/`, shared with `port/`): `lib/*.so`, `main.obb`, `assets/filelist.bin`, `pack/` (199 MB), `saves/` (DevInit save dir), `dqvin.log`, optional `trace.on`, `trace/`, `dqvin.cfg`.
+* `tools/check_imports.py` checks `source/loader/dynlib_table.inc` against `refs/imports_*.txt`. `tools/convert/` = pack converter (Python; `tools/make_data.py` creates `tools/.venv`, on the development Mac use `/Users/frangar/Fun/dqv/tools/venv/bin/python -I tools/make_data.py --no-venv ...`), format in `tools/convert/FORMAT.md`; `web/` = TypeScript port of the same converter that runs in the browser (end-user setup page, see `web/README.md`; it must stay byte-identical to `tools/convert`: after changing either, run `node web/test/convert_node.mjs` and compare), `make -C tools/convert test PACK=...` validates a pack with the runtime loader.
+* Data layout: see "Data layout and development machine layout" above.
 * Constants (paths, load addresses, 408x544 logical size, language, device info) are in `source/config.h`.
 
-### Screen layout (landscape, 07_LANDSCAPE.md)
+### Screen layout (landscape, docs/arch-dq5/07_LANDSCAPE.md)
 
 Runtime setting `layout=landscape|split|portrait` in `ux0:data/dqvi/config.txt` (read through `platform/cfg`, a per-slot `dqvin<slot>.cfg` overrides it; `ui_side=left` puts the panel on the left). Default **landscape**: the 960x544 surface is the world (cameras keep the vertical extent of the
 game's 0.75 "tablet" layout and widen the horizontal one), the UI is the unchanged 408x544 tablet layout in a rect-clipped `MenuCamera` panel on the right; while a menu/message window is shown the world slides left by half a panel (`Layout::ShiftNdc`) so the party stays visible.
@@ -62,15 +67,15 @@ Input scripts: touch coordinates are UI-panel pixels (`tools/newgame_script.txt`
 
 ## Layout and file ownership
 
-Work packages are the ones of `re/arch/05_PORTING_MAP.md` §3. **One owner per directory/file; headers are contracts** (change them with a note at the top of the header and tell the owner).
+Work packages are the ones of `docs/arch-dq5/05_PORTING_MAP.md` §3. **One owner per directory/file; headers are contracts** (change them with a note at the top of the header and tell the owner).
 `CMakeLists.txt` globs `source/**.c|cpp` (`CONFIGURE_DEPENDS`): adding a file under your directory needs no CMake edit.
 
 | path | owner | content |
 |---|---|---|
-| `include/miniunity.hpp`, `include/miniunity/{math,coroutine,object,assets,components,statics,engine}.hpp` | WP1 owns the file set; WP2 may extend `components.hpp`(Camera/Renderer/TextMesh) and `assets.hpp`(Shader/Font/RenderTexture) | the mini-Unity API (03_MINI_UNITY.md contract, split by owner) |
+| `include/miniunity.hpp`, `include/miniunity/{math,coroutine,object,assets,components,statics,engine}.hpp` | WP1 owns the file set; WP2 may extend `components.hpp`(Camera/Renderer/TextMesh) and `assets.hpp`(Shader/Font/RenderTexture) | the mini-Unity API (docs/arch-dq5/03_MINI_UNITY.md contract, split by owner) |
 | `source/engine/math.cpp object.cpp coroutine.cpp statics.cpp engine_core.cpp pack_glue.cpp stubs.cpp engine_internal.hpp` | **WP1** engine core | Transform/GameObject/lifecycle/Destroy, coroutine runner, Time/Screen/Input/Debug, `Resources` over the pack, stubs for colliders/Animation/Instantiate (TODO) |
 | `source/engine/renderer.cpp backend.hpp backend_vitagl.cpp shaders.cpp assets_gl.cpp` | **WP2** renderer | Camera/Renderer/Material/render loop, vitaGL backend (logical FBO, present, FFP draw), `ShaderDesc` table (FFP subset), Texture2D/RenderTexture GL glue |
-| `source/shaders/` (empty) | WP2 | CG programs (`*.cg`, 04_SHADERS §4) |
+| `source/shaders/` (empty) | WP2 | CG programs (`*.cg`, docs/arch-dq5/04_SHADERS.md §4) |
 | `source/native/` (`native_bridge`, `sdlib_bridge`, `packet_recorder`, `asset_manager`) | **WP3** | typed `so_symbol` bindings of libdq6core/libsdlib, trace recorder, NDK asset shim |
 | `source/platform/vita_input.*` | **WP3** | SceCtrl/touch -> pad bits, Unity touches, logical coordinates (06) |
 | `source/game/{GameMain,GameLoop,Global,Boot,MainLoop,NativeManager,TouchPad,Levels,Sound,Cleaner,ApplicationQuit}.*` | **WP3** | boot orchestration, frame loop, the C# glue classes (Sound and ApplicationQuit are mostly stubs) |
@@ -82,7 +87,7 @@ Work packages are the ones of `re/arch/05_PORTING_MAP.md` §3. **One owner per d
 | `source/game/DemoOverlay.*` | WP2 (dev aid) | copyright quad + colour clear; delete when the real UI draws |
 | `source/loader/`, `source/compat/`, `source/jni/`, `source/utils/`, `source/main.cpp`, `source/config.h`, `lib/` (except vitaGL) | **WP3** platform | so-loader, bionic<->newlib shims, FalsoJNI tables, logger |
 | `source/pack/dqvi_pack.{h,c}` | converter owner | runtime pack loader (C99), identical to `tools/convert` output format |
-| `tools/convert/` | converter owner | pack writer + docs (copied from `../tools/convert`, the original stays there) |
+| `tools/convert/` | converter owner | pack writer + docs (`dqviconv`, identical to the DQ5 converter apart from names) |
 
 Header-first rule: a package's public API (`game/X.hpp`, `include/miniunity/*`) is committed with stub bodies before anyone depends on it; stub bodies call `DQVI_STUB()`
 (`game/stub.hpp`), which logs `STUB <signature>` once - so the dqvin.log of any run lists the unimplemented API that the native side actually used.
@@ -97,11 +102,11 @@ Level builders (`game/Levels.cpp`) stand in for scene loading ("mainData": Main 
 ## Conventions (keep ports diffable against the C#)
 
 * Same class, member and method names as the C# (`NativeManager::cmd_fld_load`, `Chara::SetPattern`, `m_fld`, `s_camera_pos`...), same static/instance split, same control flow; the C# file is the spec and is named in the header comment of every ported file
-  (`re/cs_out/Assembly-CSharp/<Class>.cs`). **Never improve game logic**: the native core expects the exact C# reaction (frame counts, flag bits, message formats).
+  (`work/re/cs_out/Assembly-CSharp/<Class>.cs`). **Never improve game logic**: the native core expects the exact C# reaction (frame counts, flag bits, message formats).
 * C# -> C++: properties are public fields (`localPosition`, `layer`, `enabled`, `color`) except where Unity computes (`position()/setPosition()`, `rotation()`, `eulerAngles()`);
   `null` -> `nullptr`; `List<T>` -> `std::vector`; `IEnumerator` -> `Coroutine` (`yield return 0` -> `co_yield 0`, `WaitForSeconds` -> `co_yield WaitForSeconds{s}`);
   `Debug.Log` -> `Debug::Log(fmt, ...)`; `Object.Destroy` is deferred to the end of the frame.
-  Full table in the header comment of `include/miniunity/object.hpp`; Unity 4.7 semantics that the game relies on: 03_MINI_UNITY.md §2.
+  Full table in the header comment of `include/miniunity/object.hpp`; Unity 4.7 semantics that the game relies on: docs/arch-dq5/03_MINI_UNITY.md §2.
 * Header-first stubs never silently succeed on semantic APIs that return data; they return neutral values and log once.
 * Everything runs on **one** thread (the game thread, 4 MiB stack); libsdlib's update thread and the OpenSL callback are the only others. GL only on the game thread.
   Do not cache GL state across `UnityRenderEvent` (it binds its own texture): the backend re-binds and sets full state in every draw.
@@ -125,10 +130,10 @@ Viewer without the game: create `ux0:data/dqvi/fldtest<slot>.on` with one line p
 
 ### World map (WP5c)
 
-`game/Field` (Field.cs): `Field::Init` (op 29) builds the 25 x 40 quad grid + an orthographic `FieldCamera` (layer 9, mask 512, disables MainLoop's camera); `SetIndexList` (op 30) calls the native `FieldSet` (needs `DevInit`: PowerVR half-texel bias comes from deviceInfo) to fill the tile UVs; `FieldSymbol` = the 42 atlas icons (picid 19 = volcano: plain quad until WP2's `game/Volcano.hpp` exists, picked up automatically via `__has_include`); `BlinkMapSymbol` is the red blinking dots of the city map (MenuPortItemTable ICityMap code 3).
-Viewer: `ux0:data/dqvi/fieldtest<slot>.on` with lines `"<col0> <row0> [scale] [frames]"` (atlas block shown in the grid, all 42 symbols beside it) boots normally but holds NativeManager paused; `tools/run_vita3k.sh 40 "150,270,390"`.
+`game/Field` (Field.cs): `Field::Init` (op 29) builds the 25 x 40 quad grid + an orthographic `FieldCamera` (layer 9, mask 512, disables MainLoop's camera); `SetIndexList` (op 30) calls the native `FieldSet` (needs `DevInit`: PowerVR half-texel bias comes from deviceInfo) to fill the tile UVs; `FieldSymbol` = the atlas icons (DQ6: 53 symbols, `SetInfo`/`ChangeMesh`; `Volcano` does not exist in DQ6, so a plain quad is used; DQ6 `Field` also has `Init(type)`, two `MeshField`s, `Field/field0..3`, `Field/symbol`, camera y 850 / far 950); `BlinkMapSymbol` is the red blinking dots of the city map (MenuPortItemTable ICityMap code 3).
+Viewer: `ux0:data/dqvi/fieldtest<slot>.on` with lines `"<col0> <row0> [scale] [frames]"` (atlas block shown in the grid, all symbols beside it) boots normally but holds NativeManager paused; `tools/run_vita3k.sh 40 "150,270,390"`.
 
-**UI visual checklist (WP4, Vita3K, `ui_tour`, 2026-10-27)** - every screen was built, filled by `MenuPortItem::DebugFill` (sample text, visibility codes) and screenshotted; result = layout/atlas/text sane unless noted.
+**UI visual checklist (DQ5 baseline, WP4, Vita3K, `ui_tour`, 2026-10-27; the DQ6 re-run is below the table)** - every screen was built, filled by `MenuPortItem::DebugFill` (sample text, visibility codes) and screenshotted; result = layout/atlas/text sane unless noted.
 Run: `CFG_EXTRA='ui_tour=150:57,150:58,...' tools/run_vita3k.sh 75 ""` -> `build/shots/dqvin<slot>_ui<ID>.jpg`.
 | family | ids | result |
 |---|---|---|
@@ -175,9 +180,9 @@ Battle layout: `Global.CameraInitParams[1]` view rect (0,0.275,1,0.42) scaled by
 
 ### Config, language, saves (WP4)
 
-* **Config file**: `ux0:data/dqvi/config.txt` (`key=value`, `#` comments; read first by `platform/cfg.cpp`, then the per-slot `dqvin<slot>.cfg` overrides). Keys: `lang=en|ja|ko|zh-tw|zh-cn` (or 0..4; default `en`) -> `GetLangages::Init()` (Boot) -> `DevInit(lang)`, the quit dialog text, MenuParts font (`Menu/SE-GARRIR`, `GMaruGoPro-M`, `FOTK-YDHopeL`, `FZHTK_TL`, `FZHTK_SL`) and every `m_langagesNumber` branch of the screens. Verified in Vita3K: start menu in EN, JA, KO, zh-TW, zh-CN (fonts + native canvas text); the EN atlas' rotated ("flipped") glyphs (star, down-triangle, N) render upright.
-* **Saves**: written by libdq6core itself (`Backup_Write` -> `ux0:data/dqvi/saves<slot>/data1..5.dat` = 15360 bytes each (the 5 adventure logs / autosave), `data9.dat` = 512 bytes (system/options)); the host only provides the directory. Verified end to end: New Game ("Tester") in one boot -> next boot "Continue your adventure" shows `1: Tester LV 1 000:00 Prologue`. "Continue a suspended adventure" is enabled by the native suspend data; the C# never triggers it (`OnApplicationPause` only pauses sound, `ApplicationQuit` only shows the quit dialog): the native writes it from its own menu and then asks the host to quit with port-0 cmd 999 (`ApplicationQuit::Create`), so nothing extra is needed on the Vita beyond that dialog and the PS-button pause (`Sound::SystemPause`).
-* **Cloud Save / Google Drive**: `game/NetConnectionStub` = category-4 port in the C#'s "NotReachable" behaviour (status bit1 off, cloud ops answer 408, SQMK auth silently fails, present codes 801); the native shows "Connection failed. Please check your signal and try again." and returns to the menu (verified, no hang).
+* **Config file**: `ux0:data/dqvi/config.txt` (`key=value`, `#` comments; read first by `platform/cfg.cpp`, then the per-slot `dqvin<slot>.cfg` overrides). Keys: `lang=en|ja|ko|zh-tw|zh-cn` (or 0..4; default `en`) -> `GetLangages::Init()` (Boot) -> `DevInit(lang)`, the quit dialog text, MenuParts font (`Menu/SE-GARRIR`, `GMaruGoPro-M`, `FOTK-YDHopeL`, `FZHTK_TL`, `FZHTK_SL`) and every `m_langagesNumber` branch of the screens. Verified in Vita3K for DQ5: start menu in EN, JA, KO, zh-TW, zh-CN (fonts + native canvas text); for DQ6 only EN has been seen (the OBB has `msg/{en,ja,ko,sl,tl}`; `sl`/`tl` lack `b0200000.mpt` and `opening/` has no `sl` logos); the EN atlas' rotated ("flipped") glyphs (star, down-triangle, N) render upright.
+* **Saves** (sizes and the end-to-end check below are DQ5 measurements, not repeated for DQ6): written by libdq6core itself (`Backup_Write` -> `ux0:data/dqvi/saves<slot>/data1..5.dat` = 15360 bytes each (the 5 adventure logs / autosave), `data9.dat` = 512 bytes (system/options)); the host only provides the directory. Verified end to end: New Game ("Tester") in one boot -> next boot "Continue your adventure" shows `1: Tester LV 1 000:00 Prologue`. "Continue a suspended adventure" is enabled by the native suspend data; the C# never triggers it (`OnApplicationPause` only pauses sound, `ApplicationQuit` only shows the quit dialog): the native writes it from its own menu and then asks the host to quit with port-0 cmd 999 (`ApplicationQuit::Create`), so nothing extra is needed on the Vita beyond that dialog and the PS-button pause (`Sound::SystemPause`).
+* **Cloud Save / Google Drive** (DQ5 verification; the DQ6 stub has the same offline behaviour, not re-run): `game/NetConnectionStub` = category-4 port in the C#'s "NotReachable" behaviour (status bit1 off, cloud ops answer 408, SQMK auth silently fails, present codes 801); the native shows "Connection failed. Please check your signal and try again." and returns to the menu (verified, no hang).
 
 ## Soak test (long-session memory / stability, Vita3K)
 
@@ -212,6 +217,7 @@ Per-iteration floor..ceiling (a leak would be a rising floor):
 Verdict (short run, so only a first look): heap in use 6.8-9.2 MB with the peak stuck at 9.2 MB from frame ~5100 on, arena 9.2 -> 10.9 MB then flat, GameObject / component / material floors return to the same level after every warp (go 117-144, mat 74-100), open fds constant (4), open ports 12-13, frame time 36-39 ms (27 Hz, no trend). The only thing that rises is the number of live `Texture2D` / `Mesh` objects (tex 74 -> 235, mesh 92 -> ~104..169), which follows the number of *distinct* maps / battle stages visited (the lazy pack caches; GL copies `res` are evicted by the sweep: 15-89), not time: the same behaviour as DQ5's soak, but 5 iterations are too few to see it plateau. The `analyze.py` "slope" lines are dominated by the sampling of the high-water marks (go / mat spikes at map loads) and are not a leak verdict. Not measurable in Vita3K: vitaGL pool free sizes (the emulator stubs `sceClibMspaceMallocStats`: bogus 2039 MB); native-side allocations are inside the newlib numbers. Not run: portrait layout, `ui_soak`, a 30+ minute run, real hardware.
 
 ## Tester cheats and pad-only scripts (WP3)
+**DQ6**: `gold`, `party_hp`, `party_mp` and the `WarpTest` commands are disabled until re-derived (docs/DQ6_TODO.md); `noencount` and `nodamage` were re-checked in Ghidra and stay. `tools/padonly_dq6_intro.txt` is the DQ6 intro pad script; the text below describes the DQ5 tools.
 * `game/DevCheats.{hpp,cpp}`: cfg keys `nodamage`, `noencount`, `gold`, `party_hp`, `party_mp`, `warp` (+`warp_chapter`, `warp_delay`), `heropos`; documented in README "Debug options". `noencount` overwrites the first two words of
   `btl::Encount::brew` (ARM, `mov r0,#0; bx lr`) with kuKernelCpuUnrestrictedMemcpy; the callers (`execField`, `execDungeon`) only start a battle when it returns non-zero. `warp` reuses `WarpTest` (`WarpTest::CreateFromCfg`).
   DQ6 status (Vita3K, `tools/coverage/cheats_cfg.warp`): `gold=7777` is `DebugSetValue(3, 0, N)` and shows as 7777G in the field HUD (`cheats_menu.warp`: `gold 12345` -> 12345G); `party_hp=300 party_mp=99` = kinds 0x11/0x12 (`a` = value, `b` = member) and the hero's Attributes page shows Max HP 300 / Max MP 99; `noencount` patch is applied (`brew` first word logged) and `nodamage` re-armed; neither was exercised against a real random encounter in DQ6. `heropos` logs `CHARA0 pos`.
@@ -219,27 +225,21 @@ Verdict (short run, so only a first look): heap in use 6.8-9.2 MB with the peak 
   `tools/coverage/newgame_dq6.txt` (boot -> New Game -> name -> prologue, pad only; used by `party_real.warp`), `tools/coverage/battle_pad.txt` (Cross taps through a battle) and `tools/coverage/cheats_input.txt` (Triangle = command menu, Down, Cross) need no touch at all. (`tools/padonly_to_cabin.txt` is the DQ5 version of this script and its cabin map `snb1a` does not exist in DQ6; `cave_walk.txt` / `newgame_cabin.txt` were removed from `tools/coverage/`.)
 * `PadFocus` (`game/PadFocus.cpp`): physical-button navigation of every MenuPortItem screen (see its header); `InputName` has its own pad path.
 * `tools/link_pad.ld`: pads the text segment so `vita-elf-create` always has room before the 64 KB aligned data segment.
-* Saves: `re/saves/README.txt` (restore a snapshot into `saves<slot>/`).
 
 ## Branches and decisions
 
 - `main`: the native (Unity-free) port.
-- `unity-mono`: the parked Unity 4.7 + Mono 2.6 experiment (imported from the old `port/` repo, last commit 0333070).
-  It boots libunity/libmono through the so-loader (emulated signals for the Boehm GC, RWX heap via kubridge,
-  EGL/GLES2 over vitaGL with attribute compaction) and reaches the title screen and start menu in Vita3K at ~30 fps.
-  Kept as a reference and as a generic route for other Unity 4 Android games; not developed further.
 - Landscape: design A (world full width, menus in the right panel, dialogues bottom-centre) is the default.
-  The sliding-panel variant (design C in re/arch/07_LANDSCAPE.md) is dropped.
+  The sliding-panel variant (design C in docs/arch-dq5/07_LANDSCAPE.md) is dropped.
 
 ## Open problems / next steps
 
-* WP3: real `Sound` (banks, BGM/SE lists, `Sound.SystemUpdate`), `ApplicationQuit` dialog (sceMsgDialog), pointer cursor (Select) + the ePadState/ray machinery for MenuPort buttons, `--replay` of `.pkt` traces, config file (confirm=circle, layout), Global.Flag gating tests with real fades.
-* WP1: prefab `Instantiate` (pack prefab -> GameObject tree incl. `scene/level0`), Material/Mesh/Font/AnimClip loading, Animation + skinning, colliders, `Resources.UnloadUnusedAssets`.
-* WP2: CG programs for the shaders that are not FFP (fld_*, Sepia, Spotlight, ButtonGray/Reverse, ImdShade), TextMesh/Font, A8 texture `GL_ALPHA` behaviour in vitaGL, `Camera.Render`/RenderTexture/OnRenderImage, depth-sorting details; vitaGL FBO texture orientation is currently correct (verified by the upright copyright text).
+* DQ6 items: [docs/DQ6_TODO.md](docs/DQ6_TODO.md). Re-derive the debug harness (WarpTest, BattleTest, gold/party cheats), then run the coverage scenarios and record results in the README Coverage table.
+* The CG blobs in `extras/cg` (5, including `dqvi_hue_gray`/`dqvi_hue_ice`) were generated with `cg_precompile=1` (see `docs/DQ6_TODO.md`); they have not been tried on a real console. Adding a CG program means adding its blob to `extras/cg`, to `vita_create_vpk` in `CMakeLists.txt`, and rebuilding `web/` (its embedded blobs are generated from `extras/cg`).
 * `vglInitExtended` returns GL_TRUE only when the resolution had to be reduced (it is *not* a success flag) - do not check it.
-* Audio threads: vitasdk OpenSLES callback stack (0x10000) vs Vorbis decoding in `CoreAudioOutCallback` is untested; fallback = option B of REPORT_RUNTIME (own audio thread).
-* The memory budget is untested beyond the boot: newlib heap 128 MiB (`DQVI_HEAP_MB`), vitaGL takes the rest minus 6 MiB; textures are uploaded eagerly (no unload yet).
-* Real hardware untested (kubridge + libshacccg not needed so far: only fixed-function GL is used).
+* Audio threads: the vitasdk OpenSLES callback stack (0x10000) vs Vorbis decoding in `CoreAudioOutCallback` has only been run in Vita3K.
+* Memory budget: newlib heap `DQVI_HEAP_MB` = 96 MiB (`source/config.h`), vitaGL takes the rest; measured only in Vita3K (about 8 MB heap at the title). Texture eviction exists (`res` in the soak tables) but is untested at DQ6 map sizes.
+* Real hardware untested: everything above is Vita3K only (it stubs `sceClibMspaceMallocStats` and its timing is not the console's), so hardware performance and memory are unknown.
 
 ## DQ6 game-systems delta (FldObject / Chara / Field / Capture / Endroll / shaders)
 

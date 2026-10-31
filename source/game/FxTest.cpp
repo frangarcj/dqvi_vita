@@ -54,6 +54,12 @@ public:
     frame++;
     if (g_endroll && g_endroll->m_drawInstance == nullptr) g_endroll = nullptr;
     if (frame == 3) Global::Flag &= ~0x10000;           // Capture::Start waits for it
+    if (g_effect == "all") {                                       // DQ6 tour: Pegasus in/out, IDO in/out, mask on/off, 160 frames apart
+      static const int eff[6] = { 9, 9 | 0x8000, 10, 10 | 0x8000, 11, 11 | 0x8000 };
+      int k = (frame - g_start) / 160;
+      if (frame >= g_start && (frame - g_start) % 160 == 0 && k < 6) { l_info("FxTest: all #%d effect %d at frame %d", k, eff[k], frame); Capture::ScreenEffect(eff[k]); }
+      return;
+    }
     if (frame != g_start) return;
     l_info("FxTest: start '%s' at frame %d", g_effect.c_str(), frame);
     const std::string& e = g_effect;
