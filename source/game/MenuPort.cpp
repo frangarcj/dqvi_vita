@@ -77,6 +77,7 @@ MenuPort* MenuPort::CreateMenuPort(short port, short catego, short type) {
   if (result) {
     int layer = 8;
     if (boot) { layer = UiCameras::kBootLayer; result->m_bootCounted = true; UiCameras::s_bootPorts++; }
+    else if (catego == 1 && type == 12 && UiCameras::BootEnabled()) layer = UiCameras::kBootLayer;   // chapter title card: centred, not counted as a boot port
     else if (catego == 1 && type == 1 && UiCameras::BootPhase()) layer = UiCameras::kBootLayer;                 // Yes/No inside the start flow (SaveOverwrite...)
     else if (UiCameras::DialogueEnabled() && (catego == 2 || (catego == 1 && type == 1))) layer = UiCameras::kDialogueLayer;   // message window / Yes/No: bottom-centre
     if (layer != 8) {

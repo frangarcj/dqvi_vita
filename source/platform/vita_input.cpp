@@ -320,8 +320,8 @@ static int ButtonsToPad(unsigned b, int lx, int ly, int rx) {
   if (b & SCE_CTRL_R3) held |= PAD_ROT_RESET;                     // reset camera to north
   int rxd = rx - 128;
   if (rxd > 56) held |= PAD_ROT_R; else if (rxd < -56) held |= PAD_ROT_L;
-  if (b & SCE_CTRL_CROSS) held |= g_swapConfirm ? PAD_B : PAD_A;  // confirm (config confirm=circle swaps with Circle)
-  if (b & SCE_CTRL_CIRCLE) held |= g_swapConfirm ? PAD_A : PAD_B; // cancel / talk
+  if (b & SCE_CTRL_CROSS) held |= g_swapConfirm ? PAD_B : PAD_A;  // confirm, and in the field talk / check (TownPlayerEtc::resetOnFrame uses toggle & 0x200) (config confirm=circle swaps with Circle)
+  if (b & SCE_CTRL_CIRCLE) held |= g_swapConfirm ? PAD_A : PAD_B; // 0x400: menus = cancel / back; field = party chat (TownCommandPartyTalk), NOT NPC talk (NPCs are talked to with the A bit = Cross)
   // DQ6 "Extra Button" (pad bit 0x2000 = TouchPad.PAD_START; native FieldCommandVehicle::isExec: dive/surface with the submarine, enter via the gourd,
   // pegasus-ex change). The on-screen button exists only in input modes 1 (gourd), 3 (submarine), 5 (pegasus-ex); L + Triangle = Extra there. Elsewhere L + Triangle is the command menu as before.
   int mode = TouchPad::GetInputMode();

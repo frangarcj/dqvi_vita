@@ -202,6 +202,7 @@ void EndFrame() {
   (void)dirNow;
   if ((dx || dy) && s_focus) {
     MenuParts* n = Move(s_owner, s_focus, dx, dy);
+    l_debug("PadFocus: dir dx %d dy %d from button %d -> %d (owner port %d type %d, %d buttons)", dx, dy, (int)s_focus->m_buttonId, n ? (int)n->m_buttonId : -1, (int)s_owner->m_port, (int)s_owner->m_type, (int)s_owner->m_buttonList.size());
     if (n && n != s_focus) { s_focus = n; Sound::PlaySE(300); }
   }
   if (t & 0x10) { if (MenuParts* b = ByGamepad(s_owner, 4)) Press(s_owner, b); }             // L: page-left arrow
