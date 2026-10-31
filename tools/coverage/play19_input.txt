@@ -1,0 +1,53 @@
+# pad only from a loaded save (Continue); harness: story flags, gold 900, warp into the weapon shop m01uw1f1, setpos (2.5, 0.5), fadein. Buy a Bamboo spear for the hero (same tap timing as play19, which reached the buy list),
+# then Triangle -> Misc -> Equip. Steps 120 frames apart, screenshots every 40 frames.
+0 log play19
+300 syncport 74 tap cross 45
+335 tap down 2
+340 tap cross
+600 tap cross
+610 sync d01uout|m01uk1f1|e01din1|m01uout tap cross 40
+700 log loaded; harness warps into the weapon shop
+701 sync m01uw1f1
+750 log shop: walk to the counter and talk
+751 goto 2.5 1.8 0.3 400 0
+752 down up
+753-850/25 tap cross
+851 up up
+900 log step: greeting
+901 tap cross
+1020 log step: Do what? -> Buy
+1021 tap cross
+1140 log step: Bamboo spear
+1141 tap down 2
+1260 log step: select item
+1261 tap cross
+1380 log step: who carries: hero
+1381 tap cross
+1500 log step: confirm
+1501 tap cross
+1620 log step: message
+1621 tap cross
+1740 log step: message
+1741 tap cross
+1860 log step: message
+1861 tap cross
+1980 log step: message
+1981 tap cross
+2200 tap circle
+2260 tap circle
+2320 tap circle
+2500 log Triangle -> Misc -> Equip
+2510 tap triangle
+2610 tap right 2
+2710 tap down 2
+2810 tap cross
+2910 tap down 2
+3010 tap cross
+3110 tap cross
+3210 tap cross
+3310 tap cross
+3410 tap cross
+3510 tap circle
+3610 tap circle
+3710 tap circle
+4000 quit
