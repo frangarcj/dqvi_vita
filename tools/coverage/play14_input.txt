@@ -1,0 +1,28 @@
+# pad only from the d01uout save (Continue); the harness enters the world map at the village symbol (`symbol 15` + `field`): Quick Save (Triangle, Right, Down, Cross = Misc, then the Quick Save button) -> title ->
+# Continue a suspended adventure (Down + Cross, timed with syncport 74) -> resumed; the shots show whether the world map / hero come back.
+0 log play14
+300 syncport 74 tap cross 45
+340 tap cross
+600 tap cross
+610 sync d01uout tap cross 40
+700 log loaded; the harness warps to the world map
+900 log Triangle menu on the world map
+901 tap triangle
+1000 tap right 2
+1060 tap down 2
+1120 tap cross
+1250 log Misc page: Quick Save is the bottom button; Down x5 then Cross
+1251-1551/60 tap down 2
+1650 tap cross
+1760 tap cross
+1860 tap cross
+1960 tap cross
+2060 tap cross
+2150 log quick save written? waiting for the title menu
+2151 syncport 74 tap cross 120
+2180 log title: Down (Continue -> Continue a suspended adventure), Cross
+2190 tap down 2
+2230 tap cross
+2350 tap cross
+2500 log resumed? (shots)
+2900 quit

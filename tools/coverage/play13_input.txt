@@ -1,4 +1,4 @@
-# pad only from the d01uout save (Continue) + harness warp to m01uout: Quick Save (Triangle, Right, Down, Cross x3) -> title -> Continue a suspended adventure (Down + Cross) -> resumed in the village;
+# pad only from the d01uout save (Continue) + harness warp to m01uout:
 # then walk to the terrace of the house m01um5f1 (path from tools/re/stg_path.py): check the pot at about (2.9, 9.3), talk to the villager at about (0.7, 9.6), Items / Equip exploration.
 0 log play13
 300 syncport 74 tap cross 45
@@ -7,47 +7,31 @@
 610 sync d01uout tap cross 40
 700 log loaded; harness warps to m01uout
 802 sync m01uout
-850 log Quick Save: Triangle, Right, Down(2), Cross (Misc), Cross (Quick Save), Cross...
-900 tap triangle
-1000 tap right 2
-1060 tap down 2
-1120 tap cross
-1220 tap cross
-1320 tap cross
-1420 tap cross
-1520 tap cross
-1600 log quick save written? waiting for the title menu
-1601 syncport 74 tap cross 120
-1630 log title: Down (Continue -> Continue a suspended adventure), Cross
-1640 tap down 2
-1680 tap cross
-1800 tap cross
-1810 sync m01uout tap cross 40
-1900 log resumed from the Quick Save: walk to the terrace
-1901 goto -0.2 1.1 0.5 400 0
-1902 goto 1.8 5.8 0.5 400 0
-1903 goto 2.3 6.3 0.5 400 0
-1904 goto 6.8 7.3 0.5 400 0
-1905 goto 4.0 9.1 0.4 400 0
-1906 log pot: push Left, Cross
-1907 down left
-1908-1990/20 tap cross
-1991 up left
-2000 goto 3.6 8.4 0.4 300 0
-2001 goto 0.8 8.1 0.4 400 0
-2002 log villager: push Up, Cross
-2003 down up
-2004-2150/25 tap cross
-2151 up up
-2200 log Items menu exploration
-2201 tap triangle
-2300 tap cross
-2400 tap cross
-2500 tap cross
-2600 tap down 2
-2700 tap cross
-2800 tap cross
-2900 tap circle
-3000 tap circle
-3100 tap circle
-3200 quit
+850 log walk to the terrace of the house m01um5f1 (Quick Save is greyed out inside the village: see play14)
+851 goto -0.2 1.1 0.5 400 0
+852 goto 1.8 5.8 0.5 400 0
+853 goto 2.3 6.3 0.5 400 0
+854 goto 6.8 7.3 0.5 400 0
+855 goto 4.0 9.1 0.4 400 0
+856 log pot: push Left, Cross
+857 down left
+858-940/20 tap cross
+941 up left
+950 goto 3.6 8.4 0.4 300 0
+951 goto 0.8 8.1 0.4 400 0
+952 log villager: push Up, Cross
+953 down up
+954-1100/25 tap cross
+1101 up up
+1150 log Items menu exploration
+1151 tap triangle
+1250 tap cross
+1350 tap cross
+1450 tap cross
+1550 tap down 2
+1650 tap cross
+1750 tap cross
+1850 tap circle
+1950 tap circle
+2050 tap circle
+2150 quit
