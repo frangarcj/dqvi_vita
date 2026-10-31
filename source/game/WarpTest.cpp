@@ -47,6 +47,7 @@ public:
     long a = 0, b = 0;
     if (cmd == "wait") { is >> wait; return true; }
     if (cmd == "chapter") { is >> a; std::string s = "C-" + std::to_string(a); NativeCall::DebugSetMapName(s.c_str()); }
+    else if (cmd == "fadein") { is >> a; auto f = Sym<void (*)(void*, int)>("_ZN6Global6fadeInEi"); if (f && G()) f(G(), (int)a); }       // Global::fadeIn(frames): what the door transition / CmdFadein does (an interior warped into stays black otherwise)
     else if (cmd == "setpos") {      // `setpos <x> <y> <z>`: script::cmdSetPlayerPosition with script coordinates (scene z = -z): puts the hero inside an interior the warp left him outside of
       double x = 0, y = 0, z = 0; is >> x >> y >> z;
       auto f = Sym<unsigned (*)(void*)>("_ZN6script20cmdSetPlayerPositionEPv");

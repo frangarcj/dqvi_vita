@@ -6,9 +6,10 @@ delay 950
 flag 51 1
 flag 54 1
 flag 71 1
-flag 73 1
+flag 73 0
 gold 900
 town m01uw1f1
 wait 40
 setpos 2.5 0 -0.5
+fadein 30
 wait 4000
