@@ -6,23 +6,23 @@
 600 tap cross
 610 sync d01uout tap cross 40
 700 log loaded; the harness warps to the world map
-900 log Triangle menu on the world map
-901 tap triangle
-1000 tap right 2
-1060 tap down 2
-1120 tap cross
-1250 log Misc page: Quick Save is the bottom button; Down x5 then Cross
-1251-1551/60 tap down 2
-1650 tap cross
-1760 tap cross
-1860 tap cross
-1960 tap cross
-2060 tap cross
-2150 log quick save written? waiting for the title menu
-2151 syncport 74 tap cross 120
-2180 log title: Down (Continue -> Continue a suspended adventure), Cross
-2190 tap down 2
-2230 tap cross
-2350 tap cross
-2500 log resumed? (shots)
-2900 quit
+1300 log Triangle menu on the world map
+1301 tap triangle
+1400 tap right 2
+1460 tap down 2
+1520 tap cross
+1650 log Misc page: Quick Save is the bottom button; Down x5 then Cross
+1651-1951/60 tap down 2
+2050 tap cross
+2160 tap cross
+2260 tap cross
+2360 tap cross
+2460 tap cross
+2550 log quick save written? waiting for the title menu
+2551 syncport 74 tap cross 120
+2580 log title: Down (Continue -> Continue a suspended adventure), Cross
+2590 tap down 2
+2630 tap cross
+2750 tap cross
+2900 log resumed? (shots)
+3300 quit
