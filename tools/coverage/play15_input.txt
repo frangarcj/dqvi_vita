@@ -1,0 +1,66 @@
+# pad only from the d01uout save (Continue); harness: story flags 51/54/71/73=0, gold 900, warp into the weapon shop m01uw1f1, setpos (2.5, 0.5), fadein. Talk to the keeper, Buy (Bamboo spear 50G, carried by the hero), Sell, leave;
+# then Triangle -> Misc -> Equip. Each step is 90 frames apart; screenshots every 45 frames.
+0 log play15
+300 syncport 74 tap cross 45
+340 tap cross
+600 tap cross
+610 sync d01uout tap cross 40
+700 log loaded; harness warps into the weapon shop
+701 sync m01uw1f1
+750 log counter
+751 goto 2.5 1.8 0.3 400 0
+752 down up
+753 tap cross
+840 log step: greeting
+841 tap cross
+930 log step: Do what? -> Buy
+931 tap cross
+1020 log step: Bamboo spear
+1021 tap down 2
+1110 log step: select item
+1111 tap cross
+1200 log step: who carries: hero
+1201 tap cross
+1290 log step: message
+1291 tap cross
+1380 log step: message
+1381 tap cross
+1470 log step: message
+1471 tap cross
+1560 log step: Sell
+1561 tap right 2
+1650 log step: Sell
+1651 tap cross
+1740 log step: first item
+1741 tap cross
+1830 log step: confirm
+1831 tap cross
+1920 log step: message
+1921 tap cross
+2010 log step: message
+2011 tap cross
+2100 log step: back
+2101 tap circle
+2190 log step: back
+2191 tap circle
+2280 log step: back
+2281 tap circle
+2370 log leave the shop menu
+2371 tap circle
+2431 tap circle
+2491 tap circle
+2670 up up
+2671 log Triangle -> Misc -> Equip
+2680 tap triangle
+2770 tap right 2
+2860 tap down 2
+2950 tap cross
+3040 tap down 2
+3130 tap cross
+3220 tap cross
+3310 tap cross
+3400 tap cross
+3490 tap circle
+3580 tap circle
+3670 tap circle
+3870 quit
