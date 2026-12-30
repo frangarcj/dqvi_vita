@@ -18,7 +18,7 @@ set(DQVIN_SLOT "1" CACHE STRING "Parallel install slot 1-9")
 set(VITA_TITLEID "DQVIN000${DQVIN_SLOT}")
 add_definitions(-DDQVIN_SLOT=${DQVIN_SLOT})
 set(VITA_VPKNAME "dqvin")
-set(VITA_VERSION "01.00")
+set(VITA_VERSION "01.01")
 set(VITA_MKSFOEX_FLAGS "-d ATTRIBUTE2=12")
 
 set(PSVITAIP "192.168.0.25" CACHE STRING "PSVita IP (for FTP access)")
