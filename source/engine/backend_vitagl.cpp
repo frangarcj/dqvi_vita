@@ -62,7 +62,7 @@ static GLuint MakeTexture(int w, int h, int fmt, const void* px) {
 }
 
 static bool LoadCg(int i);
-static void FreeMeshBuffers(unsigned vbo, const std::vector<unsigned>& ibo);
+static void FreeMeshBuffers(unsigned vbo, const std::vector<unsigned>& ibo, size_t bytes);
 
 static bool LoadCg(int i);
 static void LoadCgForWarmup(int i) { LoadCg(i); }
@@ -325,7 +325,8 @@ static inline uint8_t Mul8(uint8_t a, float t) { float v = a * t + 0.5f; return 
 // ---- GL buffer objects for immutable pack meshes (FLD maps, fbx models): uploaded once, drawn without per-frame copies of the vertex arrays into vitaGL's pool.
 static size_t g_vboBytes = 0;
 static constexpr size_t kVboBudget = 24u * 1024 * 1024;       // vitaGL pool bytes spent on static buffers; beyond that meshes keep using client arrays
-static void FreeMeshBuffers(unsigned vbo, const std::vector<unsigned>& ibo) {
+static void FreeMeshBuffers(unsigned vbo, const std::vector<unsigned>& ibo, size_t bytes) {
+  g_vboBytes -= bytes;      // or the maps left behind use the budget up, and every later one is copied each frame
   if (vbo) { GLuint b = vbo; glDeleteBuffers(1, &b); }
   for (unsigned i : ibo) if (i) { GLuint b = i; glDeleteBuffers(1, &b); }
 }
@@ -337,7 +338,8 @@ static bool EnsureMeshBuffers(const Mesh* m) {
   bool uv = m->uv.size() == n, col = m->colors32.size() == n;
   int stride = 12 + (uv ? 8 : 0) + (col ? 4 : 0);
   size_t idxBytes = 0; for (auto& t : m->subTriangles) idxBytes += t.size() * 2;
-  if (n < 16 || n > 65535 || !m->colors.empty() || g_vboBytes + n * stride + idxBytes > kVboBudget) { g.vboFail = 1; return false; }
+  if (n < 16 || n > 65535 || !m->colors.empty()) { g.vboFail = 1; return false; }
+  if (g_vboBytes + n * stride + idxBytes > kVboBudget) return false;      // for now: another map may go
   std::vector<uint8_t> buf(n * stride);
   for (size_t i = 0; i < n; i++) {
     uint8_t* p = &buf[i * stride];
@@ -359,7 +361,7 @@ static bool EnsureMeshBuffers(const Mesh* m) {
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
     g.ibo[k] = ib;
   }
-  g_vboBytes += buf.size() + idxBytes;
+  g.vboBytes = buf.size() + idxBytes; g_vboBytes += g.vboBytes;
   s_arrayBuf = 0;
   return true;
 }

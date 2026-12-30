@@ -11,8 +11,8 @@
 
 namespace miniunity {
 
-void (*g_meshGpuFree)(unsigned, const std::vector<unsigned>&) = nullptr;
-Mesh::~Mesh() { if ((gpu.vbo || !gpu.ibo.empty()) && g_meshGpuFree) g_meshGpuFree(gpu.vbo, gpu.ibo); }
+void (*g_meshGpuFree)(unsigned, const std::vector<unsigned>&, size_t) = nullptr;
+Mesh::~Mesh() { if ((gpu.vbo || !gpu.ibo.empty()) && g_meshGpuFree) g_meshGpuFree(gpu.vbo, gpu.ibo, gpu.vboBytes); }
 
 // ------------------------------------------------------------------------------------------------ Material
 Material::Material(Shader* s) : shader(s) { name = s ? s->name : ""; }
